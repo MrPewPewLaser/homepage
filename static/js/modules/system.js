@@ -545,10 +545,6 @@ function renderDiskModules() {
     if (window.initGraphs) {
       window.initGraphs();
     }
-    // Ensure full-bars class is applied to the new graph
-    if (window.applyFullBarsClass) {
-      window.applyFullBarsClass();
-    }
 
     // Add double-click handler for the timer (first module only)
     if (hasTimer) {

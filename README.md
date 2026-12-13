@@ -182,8 +182,7 @@ All configuration is managed through the dashboard's Preferences system (accessi
   - Disk Refresh interval (5-3600 seconds, default: 15)
   - RSS Refresh interval (60-86400 seconds, default: 300)
 - **Graphs**:
-  - Show full bar height toggle (displays unused portion in dimmed color)
-  - Minimum bar width (2-50 pixels, default: 10)
+  - Minimum point spacing (2-50 pixels, default: 10)
 - **Data**:
   - Clear cached data (resets history graphs and module preferences)
   - Reset module order (restores default layout)

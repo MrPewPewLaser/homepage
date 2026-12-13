@@ -103,7 +103,7 @@ function connect() {
                   }
                 }
                 // Graph settings
-                if (data.key === 'showFullBars' || data.key === 'colorizeBackground' || data.key === 'minBarWidth') {
+                if (data.key === 'minPointSpacing') {
                   if (window.initGraphs) {
                     window.initGraphs();
                   }
