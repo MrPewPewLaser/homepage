@@ -1284,6 +1284,11 @@ function renderHistoryModuleList() {
     `;
     list.appendChild(item);
 
+    // Each disk has its own graph, so disks have these options in the disk module list
+    if (key !== 'disk' && window.createGraphOptions) {
+      item.querySelector('.module-info').append(window.createGraphOptions(key));
+    }
+
     // Handle toggle changes
     const toggle = item.querySelector('.module-toggle');
     toggle.addEventListener('change', () => {

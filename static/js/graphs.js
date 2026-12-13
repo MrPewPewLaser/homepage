@@ -1,11 +1,18 @@
 // Graph rendering and history management
 
 // Graph configuration
-let minPointSpacing = 10; // Minimum horizontal distance between points, in pixels
+let minPointSpacing = 10; // Minimum distance between points, or width of a bar, in pixels
+const barGap = 2; // Gap between bars, in pixels
 const gridLines = [25, 50, 75]; // Percentages marked with a labelled horizontal line
 const defaultMaxPoints = 100; // History limit while a graph has no measurable width
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PLOT_WIDTH = 1000; // Internal SVG width, stretched to the graph's real width
+
+// Graph type per module id ('line' or 'bar'); modules not listed use the line graph
+let graphTypes = {};
+
+// Module ids whose bar graph shows the grid lines and percentages (line graphs always do)
+let barGridLines = {};
 
 // History arrays
 let cpuHistory = [];
@@ -23,6 +30,8 @@ let diskHistory = {};
       }
     }
   } catch (e) {}
+
+  loadGraphOptions();
 
   try {
     const saved = window.loadFromStorage('cpuHistory');
@@ -47,6 +56,80 @@ function saveMinPointSpacing() {
   } catch (e) {}
 }
 
+function loadGraphOptions() {
+  const load = key => {
+    const saved = window.loadFromStorage(key);
+    return saved && typeof saved === 'object' ? saved : {};
+  };
+  graphTypes = load('graphTypes');
+  barGridLines = load('barGridLines');
+}
+
+function getGraphType(moduleId) {
+  return graphTypes[moduleId] === 'bar' ? 'bar' : 'line';
+}
+
+function setGraphType(moduleId, type) {
+  graphTypes[moduleId] = type;
+  window.saveToStorage('graphTypes', graphTypes);
+  renderAllGraphs();
+}
+
+function setBarGridLines(moduleId, show) {
+  barGridLines[moduleId] = show;
+  window.saveToStorage('barGridLines', barGridLines);
+  renderAllGraphs();
+}
+
+// Put the card's graph options on the graph, where the CSS picks them up
+function applyGraphOptions(graph) {
+  const card = graph.closest('[data-module]');
+  const moduleId = card && card.dataset.module;
+  const type = getGraphType(moduleId);
+  graph.dataset.graphType = type;
+  graph.dataset.gridLines = type === 'line' || barGridLines[moduleId] === true ? 'on' : 'off';
+}
+
+// Graph options for a module's row in the preferences: line/bar switch and grid lines for bars
+function createGraphOptions(moduleId) {
+  const options = document.createElement('div');
+  options.className = 'graph-options';
+  options.innerHTML = `
+    <div class="graph-type-toggle">
+      <button type="button" class="graph-option-btn" data-type="line" title="Line graph" aria-label="Line graph"><i class="fas fa-chart-line"></i></button>
+      <button type="button" class="graph-option-btn" data-type="bar" title="Bar graph" aria-label="Bar graph"><i class="fas fa-chart-column"></i></button>
+    </div>
+    <button type="button" class="graph-option-btn grid-lines-btn" aria-label="Lines and percentages in the bar graph"><i class="fas fa-grip-lines"></i></button>
+  `;
+  const typeButtons = options.querySelectorAll('[data-type]');
+  const linesButton = options.querySelector('.grid-lines-btn');
+
+  const setActive = (btn, active) => {
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active);
+  };
+  const refresh = () => {
+    const type = getGraphType(moduleId);
+    typeButtons.forEach(btn => setActive(btn, btn.dataset.type === type));
+    setActive(linesButton, type === 'line' || barGridLines[moduleId] === true);
+    linesButton.disabled = type === 'line';
+    linesButton.title = type === 'line'
+      ? 'The line graph always shows lines and percentages'
+      : 'Show lines and percentages in the bar graph';
+  };
+
+  typeButtons.forEach(btn => btn.addEventListener('click', () => {
+    setGraphType(moduleId, btn.dataset.type);
+    refresh();
+  }));
+  linesButton.addEventListener('click', () => {
+    setBarGridLines(moduleId, barGridLines[moduleId] !== true);
+    refresh();
+  });
+  refresh();
+  return options;
+}
+
 function saveCpuHistory() {
   try {
     window.saveToStorage('cpuHistory', cpuHistory);
@@ -65,21 +148,25 @@ function saveDiskHistory() {
   } catch (e) {}
 }
 
-// How many points fit in a graph at the configured spacing (0 if it has no width yet)
+// How many readings fit in a graph at the configured spacing (0 if it has no width yet)
 function getMaxPoints(graph) {
+  applyGraphOptions(graph);
   // The container's padding reserves the space around the plot, including the label strip
   const style = getComputedStyle(graph);
   const plotWidth = graph.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   if (plotWidth <= 0) return 0;
+  if (graph.dataset.graphType === 'bar') {
+    return Math.max(1, Math.floor((plotWidth + barGap) / (minPointSpacing + barGap)));
+  }
   // n points span n - 1 intervals, and a line needs at least 2 points
   return Math.max(2, Math.floor(plotWidth / minPointSpacing) + 1);
 }
 
 async function trimHistoryArrays() {
-  const graph = document.getElementById("cpuGraph");
-  if (!graph) return false;
-
-  const maxPoints = getMaxPoints(graph);
+  // All histories share one limit here, so use the graph with the most room.
+  // Each graph trims to its own size when it gets its next reading.
+  const graphs = Array.from(document.querySelectorAll('.cpu-graph, .usage-graph'));
+  const maxPoints = Math.max(0, ...graphs.map(getMaxPoints));
   if (maxPoints === 0) return false;
 
   // Use backend to aggregate/trim history
@@ -183,7 +270,11 @@ function createGraph(graph) {
   addSvgElement(svg, 'path', 'line');
   addSvgElement(svg, 'path', 'dot latest-dot');
   addSvgElement(svg, 'path', 'dot hover-dot');
-  graph.append(svg, labels);
+
+  const bars = document.createElement('div');
+  bars.className = 'bars';
+  bars.setAttribute('aria-hidden', 'true');
+  graph.append(svg, bars, labels);
 
   graph.addEventListener('pointermove', e => {
     graphHover = { graph, clientX: e.clientX };
@@ -191,25 +282,49 @@ function createGraph(graph) {
   });
   graph.addEventListener('pointerleave', hideGraphHover);
   graph.addEventListener('pointercancel', hideGraphHover);
-  return svg;
 }
 
-function renderLineGraph(graph, history) {
+function renderGraph(graph, history) {
   if (!graph || history.length === 0) return;
+  if (!graph.querySelector('svg')) createGraph(graph);
 
-  const svg = graph.querySelector('svg') || createGraph(graph);
+  applyGraphOptions(graph);
+  if (graph.dataset.graphType === 'bar') {
+    renderBars(graph, history);
+  } else {
+    renderLine(graph, history);
+  }
+
+  // Keep the readout correct when new data arrives under a resting pointer
+  if (graphHover && graphHover.graph === graph) updateGraphHover();
+}
+
+function renderLine(graph, history) {
+  const svg = graph.querySelector('svg');
   // A single reading has no line to draw yet, so show it as a flat one
   const values = history.length === 1 ? [history[0], history[0]] : history.slice();
-  const last = values.length - 1;
   const linePath = buildLinePath(values);
   graphValues.set(graph, values);
 
   svg.querySelector('.line').setAttribute('d', linePath);
   svg.querySelector('.area').setAttribute('d', `${linePath}V100H0Z`);
-  svg.querySelector('.latest-dot').setAttribute('d', buildDotPath(PLOT_WIDTH, values[last]));
+  svg.querySelector('.latest-dot').setAttribute('d', buildDotPath(PLOT_WIDTH, values[values.length - 1]));
+}
 
-  // Keep the readout correct when new data arrives under a resting pointer
-  if (graphHover && graphHover.graph === graph) updateGraphHover();
+function renderBars(graph, history) {
+  const bars = graph.querySelector('.bars');
+  graphValues.set(graph, history.slice());
+
+  while (bars.children.length > history.length) bars.lastChild.remove();
+  while (bars.children.length < history.length) {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bars.appendChild(bar);
+  }
+
+  history.forEach((value, i) => {
+    bars.children[i].style.setProperty('--fill-pct', (100 - plotY(value)) + '%');
+  });
 }
 
 // Mark the reading nearest the pointer and show its value
@@ -224,10 +339,23 @@ function updateGraphHover() {
   }
 
   const last = values.length - 1;
-  const index = Math.min(last, Math.max(0, Math.round((clientX - rect.left) / rect.width * last)));
-  const x = plotX(index, last);
-  svg.querySelector('.hover-line').setAttribute('d', `M${x} 0V100`);
-  svg.querySelector('.hover-dot').setAttribute('d', buildDotPath(x, values[index]));
+  const clampIndex = i => Math.min(last, Math.max(0, i));
+  let index;
+  let screenX;
+  if (graph.dataset.graphType === 'bar') {
+    const bars = Array.from(graph.querySelectorAll('.bar'));
+    index = clampIndex(Math.floor((clientX - rect.left) / rect.width * bars.length));
+    const bar = bars[index].getBoundingClientRect();
+    screenX = bar.left + bar.width / 2;
+    // An attribute rather than a class, because class changes trigger a card re-layout
+    bars.forEach((bar, i) => bar.toggleAttribute('data-hover', i === index));
+  } else {
+    index = clampIndex(Math.round((clientX - rect.left) / rect.width * last));
+    const x = plotX(index, last);
+    screenX = rect.left + rect.width * x / PLOT_WIDTH;
+    svg.querySelector('.hover-line').setAttribute('d', `M${x} 0V100`);
+    svg.querySelector('.hover-dot').setAttribute('d', buildDotPath(x, values[index]));
+  }
 
   // One shared tooltip on the body, so cards can't clip it and it doesn't trigger a card re-layout
   if (!graphTooltip) {
@@ -237,7 +365,7 @@ function updateGraphHover() {
     document.body.appendChild(graphTooltip);
   }
   graphTooltip.textContent = (Number(values[index]) || 0).toFixed(1) + '%';
-  graphTooltip.style.left = rect.left + rect.width * x / PLOT_WIDTH + 'px';
+  graphTooltip.style.left = screenX + 'px';
   graphTooltip.style.top = rect.top + rect.height * plotY(values[index]) / 100 + 'px';
   graphTooltip.hidden = false;
 }
@@ -245,6 +373,7 @@ function updateGraphHover() {
 function hideGraphHover() {
   if (!graphHover) return;
   graphHover.graph.querySelectorAll('.hover-line, .hover-dot').forEach(el => el.removeAttribute('d'));
+  graphHover.graph.querySelectorAll('.bar[data-hover]').forEach(el => el.removeAttribute('data-hover'));
   graphHover = null;
   if (graphTooltip) graphTooltip.hidden = true;
 }
@@ -260,11 +389,11 @@ function updateGraph(graphId, history, saveFunc, usage) {
   }
   saveFunc();
 
-  renderLineGraph(graph, history);
+  renderGraph(graph, history);
 }
 
 function renderCpuGraph() {
-  renderLineGraph(document.getElementById("cpuGraph"), cpuHistory);
+  renderGraph(document.getElementById("cpuGraph"), cpuHistory);
 }
 
 function updateCpuGraph(usage) {
@@ -272,7 +401,7 @@ function updateCpuGraph(usage) {
 }
 
 function renderRamGraph() {
-  renderLineGraph(document.getElementById("ramGraph"), ramHistory);
+  renderGraph(document.getElementById("ramGraph"), ramHistory);
 }
 
 function updateRamGraph(usage) {
@@ -284,7 +413,7 @@ function renderDiskGraph(mountKey) {
   const graphId = "diskGraph_" + key;
   const graph = document.getElementById(graphId);
   if (!graph) return;
-  renderLineGraph(graph, diskHistory[key] || []);
+  renderGraph(graph, diskHistory[key] || []);
 }
 
 function updateDiskGraph(usage, mountKey) {
@@ -309,8 +438,7 @@ function updateDiskGraph(usage, mountKey) {
   updateGraph(graphId, diskHistory[key], () => saveDiskHistory(key), usage);
 }
 
-async function initGraphs() {
-  const graphsReady = await trimHistoryArrays();
+function renderAllGraphs() {
   renderCpuGraph();
   renderRamGraph();
 
@@ -323,6 +451,13 @@ async function initGraphs() {
       }
     });
   }
+}
+
+async function initGraphs() {
+  // Pick up changes synced from another device
+  loadGraphOptions();
+  const graphsReady = await trimHistoryArrays();
+  renderAllGraphs();
 
   const hasDiskHistory = Object.keys(diskHistory).length > 0 && Object.values(diskHistory).some(h => h.length > 0);
   if (!graphsReady && (cpuHistory.length > 0 || ramHistory.length > 0 || hasDiskHistory)) {
@@ -344,6 +479,7 @@ window.updateRamGraph = updateRamGraph;
 window.renderDiskGraph = renderDiskGraph;
 window.updateDiskGraph = updateDiskGraph;
 window.initGraphs = initGraphs;
+window.createGraphOptions = createGraphOptions;
 
 // Make setters for preferences
 window.setMinPointSpacing = function(val) { minPointSpacing = val; window.minPointSpacing = val; };

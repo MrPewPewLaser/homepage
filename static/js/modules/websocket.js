@@ -103,7 +103,7 @@ function connect() {
                   }
                 }
                 // Graph settings
-                if (data.key === 'minPointSpacing') {
+                if (data.key === 'minPointSpacing' || data.key === 'graphTypes' || data.key === 'barGridLines') {
                   if (window.initGraphs) {
                     window.initGraphs();
                   }

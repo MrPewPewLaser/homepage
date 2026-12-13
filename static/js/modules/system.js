@@ -595,6 +595,10 @@ function renderDiskModuleList() {
     `;
     list.appendChild(item);
 
+    if (window.createGraphOptions) {
+      item.querySelector('.module-info').append(window.createGraphOptions(mod.id));
+    }
+
     const checkbox = item.querySelector('input[type="checkbox"]');
     checkbox.addEventListener('change', () => {
       diskModules[index].enabled = checkbox.checked;

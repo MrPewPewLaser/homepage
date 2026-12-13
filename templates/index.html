@@ -407,7 +407,7 @@ if ('serviceWorker' in navigator) {
               <div class="pref-section">
                 <h3>Graphs</h3>
                 <div class="pref-row">
-                  <label>Minimum point spacing</label>
+                  <label>Minimum point spacing / bar width</label>
                   <div class="location-input">
                     <input type="number" id="pref-min-point-spacing" value="10" min="2" max="50" style="width:80px;">
                     <span class="small">pixels</span>
@@ -1220,6 +1220,63 @@ body {
   shape-rendering: crispEdges;
   vector-effect: non-scaling-stroke;
 }
+.bars {
+  position: absolute;
+  top: var(--graph-inset);
+  bottom: var(--graph-inset);
+  left: var(--graph-inset);
+  right: var(--graph-label-width);
+  display: flex;
+  gap: 2px;
+}
+/* A full-height slot filled from the bottom, with the unused part dimmed */
+.bars .bar {
+  --fill-pct: 0%;
+  --unused: rgba(255,255,255,0.08);
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px;
+  opacity: 0.8;
+  background: linear-gradient(to top, var(--accent) var(--fill-pct), var(--unused) var(--fill-pct));
+}
+.bars .bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, transparent var(--fill-pct), var(--accent) var(--fill-pct));
+  opacity: 0.15;
+}
+.bars .bar:last-child,
+.bars .bar[data-hover] {
+  --unused: rgba(255,255,255,0.12);
+  opacity: 1;
+}
+.bars .bar:last-child::after {
+  opacity: 0.2;
+}
+.bars .bar[data-hover]::after {
+  opacity: 0.3;
+}
+[data-graph-type="line"] .bars,
+[data-graph-type="bar"] :is(.area, .line, .dot, .hover-line),
+[data-grid-lines="off"] :is(.grid-line, .grid-labels) {
+  display: none;
+}
+/* Without labels the plot uses the full width */
+[data-grid-lines="off"] {
+  --graph-inset: 3px;
+  --graph-label-width: 3px;
+}
+/* The slots are full height, so grid lines have to be drawn over them */
+[data-graph-type="bar"] svg {
+  z-index: 1;
+  pointer-events: none;
+}
+[data-graph-type="bar"] .grid-line {
+  stroke: var(--txt);
+  opacity: 0.3;
+}
 .graph-tooltip {
   position: fixed;
   z-index: 100;
@@ -1916,6 +1973,44 @@ body {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+.graph-options {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.graph-type-toggle {
+  display: inline-flex;
+}
+.graph-option-btn {
+  width: 30px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+.graph-type-toggle .graph-option-btn:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.graph-type-toggle .graph-option-btn:last-child {
+  border-radius: 0 6px 6px 0;
+  border-left: none;
+}
+.graph-option-btn:hover:not(:disabled) {
+  color: var(--accent);
+}
+.graph-option-btn.active,
+.graph-option-btn.active:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.graph-option-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .module-layout-controls {
   display: inline-flex;

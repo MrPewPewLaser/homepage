@@ -182,7 +182,7 @@ All configuration is managed through the dashboard's Preferences system (accessi
   - Disk Refresh interval (5-3600 seconds, default: 15)
   - RSS Refresh interval (60-86400 seconds, default: 300)
 - **Graphs**:
-  - Minimum point spacing (2-50 pixels, default: 10)
+  - Minimum point spacing or bar width (2-50 pixels, default: 10)
 - **Data**:
   - Clear cached data (resets history graphs and module preferences)
   - Reset module order (restores default layout)
@@ -194,6 +194,7 @@ All configuration is managed through the dashboard's Preferences system (accessi
 - Manage multiple GitHub modules (repos, PRs, commits, issues)
 - Manage multiple RSS feed modules
 - Manage multiple disk modules (add/remove disks to monitor)
+- Switch between a line and a bar graph for CPU, RAM and each disk, with optional lines and percentages in the bar graph
 
 #### Layout Tab
 - Grid configuration (columns per row)
