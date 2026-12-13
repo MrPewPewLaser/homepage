@@ -17,6 +17,7 @@ function refreshPreferenceListsOnOpen() {
   renderModuleList();
   initDebugSettings();
   if (window.syncCalendarPreferenceWidgets) window.syncCalendarPreferenceWidgets();
+  if (window.renderWorldClockModuleList) window.renderWorldClockModuleList();
   if (window.renderWorldClockList) window.renderWorldClockList();
   syncSingleModuleHeightModeSelectors();
 }
@@ -131,16 +132,14 @@ function initPreferencesModal() {
         if (window.renderSnmpModuleList) window.renderSnmpModuleList();
         if (window.renderHistoryModuleList) window.renderHistoryModuleList();
         if (window.renderSMBIOSModuleList) window.renderSMBIOSModuleList();
+        if (window.renderWorldClockModuleList) window.renderWorldClockModuleList();
+        if (window.renderWorldClockList) window.renderWorldClockList();
         syncSingleModuleHeightModeSelectors();
       }
 
       // Initialize debug settings when debug tab is opened
       if (tabName === 'debug') {
         initDebugSettings();
-      }
-
-      if (tabName === 'modules' && window.renderWorldClockList) {
-        window.renderWorldClockList();
       }
     });
   });
@@ -1460,12 +1459,70 @@ function renderSMBIOSModuleList() {
   });
 }
 
+function renderWorldClockModuleList() {
+  const list = document.getElementById('worldclockModuleList');
+  if (!list || !window.moduleConfig) return;
+
+  list.innerHTML = '';
+
+  const key = 'worldclock';
+  const mod = window.moduleConfig[key];
+  if (!mod) {
+    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No World clock module available</div>';
+    return;
+  }
+
+  const item = document.createElement('div');
+  item.className = 'module-item';
+  item.innerHTML = `
+      <div class="module-icon"><i class="fas ${mod.icon}"></i></div>
+      <div class="module-info">
+        <div class="module-name">${mod.name}</div>
+        <div class="module-desc">${mod.desc}</div>
+      </div>
+      <div class="module-controls">
+        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
+        <input type="checkbox" class="module-toggle" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
+      </div>
+    `;
+  list.appendChild(item);
+
+  const toggle = item.querySelector('.module-toggle');
+  toggle.addEventListener('change', () => {
+    if (window.moduleConfig[key]) {
+      window.moduleConfig[key].enabled = toggle.checked;
+      if (window.saveModulePrefs) window.saveModulePrefs();
+      if (window.applyModuleVisibility) window.applyModuleVisibility();
+      if (!toggle.checked && window.cleanupLayoutConfig) {
+        if (window.cleanupLayoutConfig()) {
+          if (window.layoutSystem) {
+            window.layoutSystem.saveLayoutConfig();
+            window.layoutSystem.renderLayout();
+            window.layoutSystem.renderLayoutEditor();
+          }
+        }
+      }
+    }
+  });
+
+  const heightModeSelect = item.querySelector('.module-height-mode-select');
+  if (heightModeSelect) {
+    heightModeSelect.addEventListener('change', () => {
+      if (window.layoutSystem && window.layoutSystem.setModuleHeightMode) {
+        window.layoutSystem.setModuleHeightMode(key, heightModeSelect.value);
+        if (window.layoutSystem.applyModuleHeights) window.layoutSystem.applyModuleHeights();
+      }
+    });
+  }
+}
+
 // Export
 window.renderSearchEngines = renderSearchEngines;
 window.renderCalendarModuleList = renderCalendarModuleList;
 window.renderTodoModuleList = renderTodoModuleList;
 window.renderHistoryModuleList = renderHistoryModuleList;
 window.renderSMBIOSModuleList = renderSMBIOSModuleList;
+window.renderWorldClockModuleList = renderWorldClockModuleList;
 
 let debugSettingsInitialized = false;
 
