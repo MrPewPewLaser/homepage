@@ -2135,7 +2135,7 @@ type GraphHistoryData struct {
 	CPUHistory  []float64            `json:"cpuHistory"`
 	RAMHistory  []float64            `json:"ramHistory"`
 	DiskHistory map[string][]float64 `json:"diskHistory"`
-	MaxPoints   int                  `json:"maxPoints,omitempty"` // Optional: max points to return
+	MaxBars     int                  `json:"maxBars,omitempty"` // Optional: max bars to return
 }
 
 // AggregateGraphHistory aggregates and trims graph history data.
@@ -2158,17 +2158,17 @@ func AggregateGraphHistory(data GraphHistoryData) GraphHistoryData {
 		copy(result.DiskHistory[key], history)
 	}
 
-	// Trim to maxPoints if specified
-	if data.MaxPoints > 0 {
-		if len(result.CPUHistory) > data.MaxPoints {
-			result.CPUHistory = result.CPUHistory[len(result.CPUHistory)-data.MaxPoints:]
+	// Trim to maxBars if specified
+	if data.MaxBars > 0 {
+		if len(result.CPUHistory) > data.MaxBars {
+			result.CPUHistory = result.CPUHistory[len(result.CPUHistory)-data.MaxBars:]
 		}
-		if len(result.RAMHistory) > data.MaxPoints {
-			result.RAMHistory = result.RAMHistory[len(result.RAMHistory)-data.MaxPoints:]
+		if len(result.RAMHistory) > data.MaxBars {
+			result.RAMHistory = result.RAMHistory[len(result.RAMHistory)-data.MaxBars:]
 		}
 		for key, history := range result.DiskHistory {
-			if len(history) > data.MaxPoints {
-				result.DiskHistory[key] = history[len(history)-data.MaxPoints:]
+			if len(history) > data.MaxBars {
+				result.DiskHistory[key] = history[len(history)-data.MaxBars:]
 			}
 		}
 	}
@@ -2186,13 +2186,13 @@ func (h *Handler) HandleGraphHistoryAggregate(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	maxPoints := 0
-	if maxPointsStr := r.URL.Query().Get("maxPoints"); maxPointsStr != "" {
-		if parsed, err := strconv.Atoi(maxPointsStr); err == nil && parsed > 0 {
-			maxPoints = parsed
+	maxBars := 0
+	if maxBarsStr := r.URL.Query().Get("maxBars"); maxBarsStr != "" {
+		if parsed, err := strconv.Atoi(maxBarsStr); err == nil && parsed > 0 {
+			maxBars = parsed
 		}
 	}
-	data.MaxPoints = maxPoints
+	data.MaxBars = maxBars
 
 	aggregated := AggregateGraphHistory(data)
 	WriteJSON(w, map[string]any{"history": aggregated})
