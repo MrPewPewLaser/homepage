@@ -536,7 +536,7 @@ function initGeneralSettings() {
 }
 
 // The interval field and on/off switch of a module row; interval-input and module-toggle are hooks
-const MODULE_INTERVAL_CLASS = 'interval-input d-input d-input-sm w-16 min-w-0';
+const MODULE_INTERVAL_CLASS = 'interval-input d-input d-input-sm w-24 min-w-0';
 const MODULE_TOGGLE_CLASS = 'module-toggle d-toggle d-toggle-sm d-toggle-primary';
 
 // The Speedplane and DNSPlane rows have a button that opens their settings dialog

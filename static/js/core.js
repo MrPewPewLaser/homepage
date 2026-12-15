@@ -370,7 +370,7 @@ const PREF_CLASS = {
   hint: 'text-xs text-muted',
   empty: 'p-2.5 text-xs text-muted',
   input: 'd-input d-input-sm w-48 min-w-0',
-  inputNarrow: 'd-input d-input-sm w-20 min-w-0',
+  inputNarrow: 'd-input d-input-sm w-24 min-w-0',
   select: 'd-select d-select-sm w-auto min-w-0',
   selectXs: 'd-select d-select-xs w-auto min-w-0',
   toggle: 'd-toggle d-toggle-sm d-toggle-primary',

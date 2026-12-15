@@ -376,15 +376,15 @@ if ('serviceWorker' in navigator) {
                 <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Timers</h3>
                 <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                   <label class="text-[13px] font-medium" for="pref-disk-interval">Disk Refresh</label>
-                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-disk-interval" value="15" min="5" max="3600">
+                  <input type="number" class="d-input d-input-sm w-24 min-w-0" id="pref-disk-interval" value="15" min="5" max="3600">
                 </div>
                 <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                   <label class="text-[13px] font-medium" for="pref-rss-interval">RSS Refresh</label>
-                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-rss-interval" value="300" min="60" max="86400">
+                  <input type="number" class="d-input d-input-sm w-24 min-w-0" id="pref-rss-interval" value="300" min="60" max="86400">
                 </div>
                 <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                   <label class="text-[13px] font-medium" for="pref-github-interval">GitHub Refresh</label>
-                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-github-interval" value="900" min="60" max="3600">
+                  <input type="number" class="d-input d-input-sm w-24 min-w-0" id="pref-github-interval" value="900" min="60" max="3600">
                 </div>
               </div>
               <div class="mb-6 last:mb-0">
@@ -392,7 +392,7 @@ if ('serviceWorker' in navigator) {
                 <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                   <label class="text-[13px] font-medium" for="pref-min-point-spacing">Minimum point spacing / bar width</label>
                   <div class="flex items-center gap-1.5">
-                    <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-min-point-spacing" value="10" min="2" max="50">
+                    <input type="number" class="d-input d-input-sm w-24 min-w-0" id="pref-min-point-spacing" value="10" min="2" max="50">
                     <span class="text-xs text-muted">pixels</span>
                   </div>
                 </div>
@@ -695,7 +695,7 @@ if ('serviceWorker' in navigator) {
                 </div>
                 <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                   <label class="text-[13px] font-medium" for="monitor-timeout">Check timeout (seconds)</label>
-                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="monitor-timeout" min="1" max="120" value="10">
+                  <input type="number" class="d-input d-input-sm w-24 min-w-0" id="monitor-timeout" min="1" max="120" value="10">
                 </div>
                 <div class="module-list flex min-w-0 flex-col gap-2" id="monitorModuleList"></div>
               </div>
