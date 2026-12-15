@@ -4,7 +4,9 @@
 @import "tailwindcss" source(none);
 @import "./legacy.css" layer(legacy);
 @import "./themes.css";
-@import "./components.css" layer(components);
+/* daisyUI 5 puts its components in sublayers of "utilities", which outrank the whole "components"
+   layer, so overrides of daisyUI parts have to sit directly in "utilities" too. */
+@import "./components.css" layer(utilities);
 
 @source "../templates/index.html";
 @source "../static/js";

@@ -10,152 +10,27 @@
   function initPopup() {
     if (popupContainer) return;
 
+    // A daisyUI modal. It stays above preferences (10000) and below the edit dialogs (10002).
     popupContainer = document.createElement('div');
     popupContainer.id = 'popup-container';
+    popupContainer.className = 'd-modal z-[10001] backdrop-blur-[2px]';
     popupContainer.innerHTML = `
-      <div class="popup-overlay" id="popup-overlay"></div>
-      <div class="popup-dialog" id="popup-dialog" role="dialog" aria-modal="true">
-        <div class="popup-header">
-          <h3 class="popup-title" id="popup-title"></h3>
-          <button class="popup-close" id="popup-close" aria-label="Close">&times;</button>
+      <div class="d-modal-box flex max-h-[80vh] max-w-lg flex-col p-0" id="popup-dialog" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+        <div class="flex items-center justify-between border-b border-line px-5 py-4">
+          <h3 class="text-lg font-semibold" id="popup-title"></h3>
+          <button type="button" class="d-btn d-btn-sm d-btn-circle d-btn-ghost text-xl text-muted" id="popup-close" aria-label="Close">&times;</button>
         </div>
-        <div class="popup-body">
-          <div class="popup-message" id="popup-message"></div>
+        <div class="flex-1 overflow-y-auto p-5">
+          <div class="leading-normal break-words whitespace-pre-wrap" id="popup-message"></div>
         </div>
-        <div class="popup-footer" id="popup-footer">
-          <button class="popup-btn popup-btn-secondary" id="popup-cancel" style="display: none;">Cancel</button>
-          <button class="popup-btn popup-btn-primary" id="popup-ok">OK</button>
+        <div class="d-modal-action mt-0 border-t border-line px-5 py-4" id="popup-footer">
+          <button type="button" class="d-btn d-btn-sm" id="popup-cancel" style="display: none;">Cancel</button>
+          <button type="button" class="d-btn d-btn-sm d-btn-primary" id="popup-ok">OK</button>
         </div>
       </div>
+      <div class="d-modal-backdrop" id="popup-overlay"></div>
     `;
     document.body.appendChild(popupContainer);
-
-    // Add styles
-    const style = document.createElement('style');
-    style.textContent = `@layer legacy {
-      #popup-container {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 10000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-      }
-      #popup-container.show {
-        display: flex;
-      }
-      .popup-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(2px);
-      }
-      .popup-dialog {
-        position: relative;
-        background: var(--bg, #fff);
-        border: 1px solid var(--app-border, #ddd);
-        border-radius: 8px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-        min-width: 300px;
-        max-width: 500px;
-        max-height: 80vh;
-        display: flex;
-        flex-direction: column;
-        z-index: 10001;
-        animation: popupFadeIn 0.2s ease-out;
-      }
-      @keyframes popupFadeIn {
-        from {
-          opacity: 0;
-          transform: scale(0.95);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1);
-        }
-      }
-      .popup-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 16px 20px;
-        border-bottom: 1px solid var(--app-border, #ddd);
-      }
-      .popup-title {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--txt, #333);
-      }
-      .popup-close {
-        background: none;
-        border: none;
-        font-size: 24px;
-        line-height: 1;
-        color: var(--muted, #999);
-        cursor: pointer;
-        padding: 0;
-        width: 24px;
-        height: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: color 0.2s;
-      }
-      .popup-close:hover {
-        color: var(--txt, #333);
-      }
-      .popup-body {
-        padding: 20px;
-        overflow-y: auto;
-        flex: 1;
-      }
-      .popup-message {
-        color: var(--txt, #333);
-        line-height: 1.5;
-        white-space: pre-wrap;
-        word-wrap: break-word;
-      }
-      .popup-footer {
-        display: flex;
-        gap: 10px;
-        justify-content: flex-end;
-        padding: 16px 20px;
-        border-top: 1px solid var(--app-border, #ddd);
-      }
-      .popup-btn {
-        padding: 8px 16px;
-        border: 1px solid var(--app-border, #ddd);
-        border-radius: 4px;
-        font-size: 14px;
-        cursor: pointer;
-        transition: all 0.2s;
-        font-weight: 500;
-      }
-      .popup-btn-primary {
-        background: var(--accent, #4a90e2);
-        color: #fff;
-        border-color: var(--accent, #4a90e2);
-      }
-      .popup-btn-primary:hover {
-        background: var(--accent-hover, #357abd);
-        border-color: var(--accent-hover, #357abd);
-      }
-      .popup-btn-secondary {
-        background: var(--bg, #fff);
-        color: var(--txt, #333);
-      }
-      .popup-btn-secondary:hover {
-        background: var(--hover-bg, #f5f5f5);
-      }
-    }`;
-    document.head.appendChild(style);
 
     // Setup event listeners
     const overlay = document.getElementById('popup-overlay');
@@ -165,7 +40,7 @@
 
     function closePopup(result) {
       if (popupContainer) {
-        popupContainer.classList.remove('show');
+        popupContainer.classList.remove('show', 'd-modal-open');
       }
       if (currentResolve) {
         currentResolve(result);
@@ -199,15 +74,13 @@
         const messageEl = document.getElementById('popup-message');
         const cancelBtn = document.getElementById('popup-cancel');
         const okBtn = document.getElementById('popup-ok');
-        const footer = document.getElementById('popup-footer');
 
         titleEl.textContent = title;
         messageEl.textContent = message;
         cancelBtn.style.display = 'none';
         okBtn.textContent = 'OK';
-        footer.style.justifyContent = 'flex-end';
 
-        popupContainer.classList.add('show');
+        popupContainer.classList.add('show', 'd-modal-open');
         okBtn.focus();
 
         // Focus trap
@@ -233,7 +106,7 @@
         popupContainer.addEventListener('keydown', trapFocus);
         currentResolve = function(result) {
           popupContainer.removeEventListener('keydown', trapFocus);
-          popupContainer.classList.remove('show');
+          popupContainer.classList.remove('show', 'd-modal-open');
           resolve(result);
         };
       });
@@ -248,15 +121,13 @@
         const messageEl = document.getElementById('popup-message');
         const cancelBtn = document.getElementById('popup-cancel');
         const okBtn = document.getElementById('popup-ok');
-        const footer = document.getElementById('popup-footer');
 
         titleEl.textContent = title;
         messageEl.textContent = message;
-        cancelBtn.style.display = 'inline-block';
+        cancelBtn.style.display = '';
         okBtn.textContent = 'OK';
-        footer.style.justifyContent = 'flex-end';
 
-        popupContainer.classList.add('show');
+        popupContainer.classList.add('show', 'd-modal-open');
         cancelBtn.focus();
 
         // Focus trap
@@ -282,7 +153,7 @@
         popupContainer.addEventListener('keydown', trapFocus);
         currentResolve = function(result) {
           popupContainer.removeEventListener('keydown', trapFocus);
-          popupContainer.classList.remove('show');
+          popupContainer.classList.remove('show', 'd-modal-open');
           resolve(result);
         };
       });

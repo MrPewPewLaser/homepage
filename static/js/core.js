@@ -316,22 +316,17 @@ function updateSyncStatusIndicator() {
   }
 
   statusEl.style.display = 'inline-flex';
-  statusEl.style.alignItems = 'center';
-  statusEl.style.cursor = 'help';
 
   let tooltip = '';
   let iconClass = '';
-  let iconColor = '';
 
   switch (syncStatus.state) {
     case 'syncing':
-      iconClass = 'sync-icon fas fa-sync fa-spin';
-      iconColor = 'var(--accent)';
+      iconClass = 'sync-icon fas fa-sync fa-spin text-primary';
       tooltip = 'Syncing data to backend...';
       break;
     case 'success':
-      iconClass = 'sync-icon fas fa-check-circle';
-      iconColor = 'var(--success, #10b981)';
+      iconClass = 'sync-icon fas fa-check-circle text-success';
       tooltip = 'Data synced to backend successfully';
       // Hide after 2 seconds
       setTimeout(() => {
@@ -342,32 +337,27 @@ function updateSyncStatusIndicator() {
       }, 2000);
       break;
     case 'error':
-      iconClass = 'sync-icon fas fa-exclamation-circle';
-      iconColor = 'var(--error, #ef4444)';
+      iconClass = 'sync-icon fas fa-exclamation-circle text-error';
       tooltip = `Sync error (${syncStatus.errorCount} failed). Data is saved locally and will sync when connection is restored.`;
       break;
     case 'offline':
-      iconClass = 'sync-icon fas fa-wifi';
-      iconColor = 'var(--warn, #f59e0b)';
+      iconClass = 'sync-icon fas fa-wifi text-warning';
       tooltip = 'Offline. Data is saved locally and will sync when connection is restored.';
       break;
     case 'idle':
     default:
       if (syncStatus.pendingCount > 0) {
-        iconClass = 'sync-icon fas fa-clock';
-        iconColor = 'var(--muted)';
+        iconClass = 'sync-icon fas fa-clock text-muted';
         tooltip = `${syncStatus.pendingCount} sync operation(s) pending`;
       } else {
         // Show synced icon when idle (data is synced)
-        iconClass = 'sync-icon fas fa-cloud-check';
-        iconColor = 'var(--muted)';
+        iconClass = 'sync-icon fas fa-cloud-check text-muted';
         tooltip = 'Data synced to backend. All preferences and settings are backed up on the server.';
       }
       break;
   }
 
   iconEl.className = iconClass;
-  iconEl.style.color = iconColor;
   statusEl.title = tooltip;
   
   // Only hide if idle with no pending operations (but we show the synced icon)

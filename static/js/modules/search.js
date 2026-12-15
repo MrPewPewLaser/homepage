@@ -272,18 +272,17 @@ function renderEngines() {
       return;
     }
 
-    // Create category header
-    const categoryDiv = document.createElement("div");
-    categoryDiv.className = "engine-category";
-    const categoryHeader = document.createElement("div");
-    categoryHeader.className = "engine-category-header";
+    // Category heading, then one item per engine (daisyUI menu markup)
+    const categoryHeader = document.createElement("li");
+    categoryHeader.className = "d-menu-title";
     categoryHeader.textContent = categoryMap[categoryKey];
-    categoryDiv.appendChild(categoryHeader);
+    menu.appendChild(categoryHeader);
 
-    // Add engines for this category
     enginesByCategory[categoryKey].forEach((e) => {
       const originalIndex = engines.findIndex(eng => eng.name === e.name);
+      const item = document.createElement("li");
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.textContent = e.name;
       btn.onclick = function() {
         currentEngineIndex = originalIndex;
@@ -292,10 +291,9 @@ function renderEngines() {
         window.saveToStorage('searchEngine', e.name);
         document.getElementById("q").focus();
       };
-      categoryDiv.appendChild(btn);
+      item.appendChild(btn);
+      menu.appendChild(item);
     });
-
-    menu.appendChild(categoryDiv);
   });
 }
 
@@ -491,6 +489,9 @@ function normalizeUrl(input) {
   return 'http://' + trimmed;
 }
 
+// Classes of one row in the search suggestions; "selected" is toggled for keyboard navigation.
+const AUTOCOMPLETE_ITEM_CLASS = 'autocomplete-item flex cursor-pointer items-center gap-2 border-b border-line px-3.5 py-2.5 last:border-b-0 hover:bg-base-content/5 [&.selected]:bg-base-content/10';
+
 function hideAutocomplete() {
   const autocomplete = document.getElementById("searchAutocomplete");
   if (autocomplete) {
@@ -512,12 +513,12 @@ function showEngineSuggestions(suggestions, prefix) {
     if (!engine) return;
 
     const div = document.createElement('div');
-    div.className = 'autocomplete-item';
+    div.className = AUTOCOMPLETE_ITEM_CLASS;
     div.setAttribute('data-index', index);
     div.innerHTML = `
-      <i class="${engine.icon || 'fas fa-search'}" style="margin-right: 8px; color: var(--muted);"></i>
-      <span class="autocomplete-term">${window.escapeHtml ? window.escapeHtml(engineName) : engineName}</span>
-      <span class="autocomplete-engine" style="color: var(--accent);">Switch engine</span>
+      <i class="${engine.icon || 'fas fa-search'} mr-2 text-muted"></i>
+      <span class="autocomplete-term flex-1 truncate text-sm">${window.escapeHtml ? window.escapeHtml(engineName) : engineName}</span>
+      <span class="autocomplete-engine ml-auto shrink-0 text-xs text-primary">Switch engine</span>
     `;
     div.addEventListener('click', (e) => {
       e.preventDefault();
@@ -626,12 +627,12 @@ async function renderAutocomplete(filter = '') {
     }
     
     const div = document.createElement('div');
-    div.className = 'autocomplete-item';
+    div.className = AUTOCOMPLETE_ITEM_CLASS;
     div.setAttribute('data-index', index);
     div.innerHTML = `
-      <i class="${iconClass}" style="margin-right: 8px; color: var(--muted);"></i>
-      <span class="autocomplete-term">${window.escapeHtml ? window.escapeHtml(item.term) : item.term}</span>
-      <span class="autocomplete-engine">${window.escapeHtml ? window.escapeHtml(item.engine || '') : (item.engine || '')}</span>
+      <i class="${iconClass} mr-2 text-muted"></i>
+      <span class="autocomplete-term flex-1 truncate text-sm">${window.escapeHtml ? window.escapeHtml(item.term) : item.term}</span>
+      <span class="autocomplete-engine ml-auto shrink-0 text-xs text-muted">${window.escapeHtml ? window.escapeHtml(item.engine || '') : (item.engine || '')}</span>
     `;
     div.addEventListener('click', (e) => {
       e.preventDefault();
@@ -896,7 +897,7 @@ function handleKeyboardShortcut(e) {
     e.stopPropagation();
     const engineMenu = document.getElementById("engineMenu");
     if (engineMenu) {
-      engineMenu.style.display = engineMenu.style.display === "block" ? "none" : "block";
+      engineMenu.style.display = engineMenu.style.display === "flex" ? "none" : "flex";
     }
     return;
   }
@@ -1232,7 +1233,7 @@ async function initSearch() {
   if (engineBtn && engineMenu) {
     engineBtn.onclick = function(e) {
       e.stopPropagation();
-      engineMenu.style.display = (engineMenu.style.display === "block") ? "none" : "block";
+      engineMenu.style.display = (engineMenu.style.display === "flex") ? "none" : "flex";
     };
 
     document.addEventListener("click", function(ev) {

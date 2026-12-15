@@ -2,22 +2,23 @@
    converted. Delete this file in phase 7 of docs/tailwind-daisyui-migration.md. */
 
 /* Undo Tailwind's reset for markup that still relies on browser defaults. Elements that already
-   use a daisyUI class are left alone. Zero specificity, so the rules below win. */
-:where(p, h1, h2, h3, h4, h5, h6, ul, ol, button, input, select, textarea):where(:not([class^="d-"], [class*=" d-"])) {
+   use a daisyUI class are left alone, and so is everything inside a converted part (the header and
+   footer bars, daisyUI menus and modal boxes). Zero specificity, so the rules below win. */
+:where(p, h1, h2, h3, h4, h5, h6, ul, ol, button, input, select, textarea):where(:not([class^="d-"], [class*=" d-"], .app-bar *, .d-menu *, .d-modal-box *)) {
   margin: revert;
   padding: revert;
   border: revert;
 }
-:where(h1, h2, h3, h4, h5, h6, button, input, select, textarea):where(:not([class^="d-"], [class*=" d-"])) {
+:where(h1, h2, h3, h4, h5, h6, button, input, select, textarea):where(:not([class^="d-"], [class*=" d-"], .app-bar *, .d-menu *, .d-modal-box *)) {
   font: revert;
 }
-:where(button, input, select, textarea):where(:not([class^="d-"], [class*=" d-"])) {
+:where(button, input, select, textarea):where(:not([class^="d-"], [class*=" d-"], .app-bar *, .d-menu *, .d-modal-box *)) {
   letter-spacing: revert;
   color: revert;
   border-radius: revert;
   background-color: revert;
 }
-:where(input, textarea):where(:not([class^="d-"], [class*=" d-"]))::placeholder {
+:where(input, textarea):where(:not([class^="d-"], [class*=" d-"], .app-bar *, .d-menu *, .d-modal-box *))::placeholder {
   color: revert;
 }
 :where(option) {
@@ -35,13 +36,13 @@
 ::-webkit-datetime-edit-meridiem-field {
   padding-block: revert;
 }
-:where(textarea):where(:not([class^="d-"], [class*=" d-"])) {
+:where(textarea):where(:not([class^="d-"], [class*=" d-"], .app-bar *, .d-menu *, .d-modal-box *)) {
   resize: revert;
 }
-:where(ul, ol):where(:not([class^="d-"], [class*=" d-"])) {
+:where(ul, ol):where(:not([class^="d-"], [class*=" d-"], .app-bar *, .d-menu *, .d-modal-box *)) {
   list-style: revert;
 }
-:where(a):where(:not([class^="d-"], [class*=" d-"])) {
+:where(a):where(:not([class^="d-"], [class*=" d-"], .app-bar *, .d-menu *, .d-modal-box *)) {
   text-decoration: revert;
 }
 :where(img, svg) {
@@ -84,121 +85,6 @@ body{
   transition:background-color 0.3s ease, color 0.3s ease;
 }
 a{color:inherit}
-.header, .footer{
-  position:fixed; left:0; right:0;
-  display:flex; align-items:center; gap:12px;
-  padding:8px 16px;
-  background:var(--app-bar-bg);
-  backdrop-filter:var(--app-bar-blur);
-  box-shadow:var(--app-bar-shadow);
-  border-bottom:var(--border) solid var(--app-border);
-  z-index:10;
-}
-.footer{
-  bottom:0; top:auto;
-  border-bottom:none;
-  border-top:var(--border) solid var(--app-border);
-}
-.header{top:0}
-.brand{
-  display:flex; align-items:center; gap:10px; min-width:210px;
-}
-.dot{
-  width:10px; height:10px; border-radius:50%;
-  background:var(--color-primary);
-  box-shadow:var(--app-dot-glow);
-  animation:app-dot-pulse 3s ease-in-out infinite;
-}
-@keyframes app-dot-pulse{
-  0%,100%{box-shadow:var(--app-dot-glow)}
-  50%{box-shadow:var(--app-dot-glow-peak)}
-}
-.h-title{font-weight:650; letter-spacing:.2px; text-shadow:var(--app-title-glow)}
-.h-sub{color:var(--app-muted); font-size:12px}
-.search{
-  flex:1;
-  display:flex; gap:8px; align-items:center;
-  max-width:900px;
-}
-.searchbox{
-  flex:1;
-  display:flex; align-items:center; flex-wrap:nowrap; gap:8px;
-  background:color-mix(in oklab, var(--color-base-300) 50%, transparent);
-  border:var(--border) solid var(--app-border);
-  border-radius:var(--radius-field);
-  padding:8px 8px 8px 12px;
-  box-shadow:0 4px 12px rgb(0 0 0 / .2);
-  transition:border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.searchbox:focus-within{
-  border-color:var(--color-primary);
-  box-shadow:var(--app-focus-glow);
-}
-.searchbox input{
-  flex:1;
-  min-width:0;
-  border:none; outline:none;
-  background:transparent;
-  color:var(--color-base-content);
-  font-family:inherit;
-  font-size:14px;
-}
-.pill{
-  border:var(--border) solid var(--app-border);
-  background:var(--app-control-bg);
-  color:var(--color-base-content);
-  padding:6px 10px;
-  border-radius:var(--radius-field);
-  cursor:pointer;
-  user-select:none;
-  white-space:nowrap;
-  display:inline-flex;
-  align-items:center;
-  flex-shrink:0;
-  transition:border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-}
-.pill:hover{
-  border-color:var(--app-hover-border);
-  background:var(--app-control-hover-bg);
-  box-shadow:var(--app-control-hover-glow);
-}
-.drop{
-  position:relative;
-}
-.menu{
-  position:absolute;
-  right:0; bottom:100%; top:auto;
-  margin-bottom:8px;
-  width:220px;
-  background:color-mix(in oklab, var(--color-base-200) 96%, transparent);
-  backdrop-filter:var(--app-bar-blur);
-  border:var(--border) solid var(--app-border);
-  border-radius:var(--radius-box);
-  padding:8px;
-  display:none;
-  box-shadow:0 8px 24px rgb(0 0 0 / .25);
-  z-index:1000;
-}
-.header .drop .menu{
-  bottom:auto; top:100%;
-  margin-top:8px;
-  margin-bottom:0;
-}
-.footer .drop .menu{
-  bottom:100%; top:auto;
-}
-.menu button{
-  width:100%;
-  text-align:left;
-  padding:10px 10px;
-  border:none;
-  background:transparent;
-  color:var(--color-base-content);
-  font-family:inherit;
-  border-radius:var(--radius-field);
-  cursor:pointer;
-}
-.menu button:hover{background:color-mix(in oklab, var(--color-base-content) 6%, transparent)}
 .main{
   padding:80px 16px 64px 16px;
   max-width:1200px;
@@ -306,13 +192,6 @@ a{color:inherit}
   font-size:0.75em;
   color:var(--app-muted);
   opacity:0.7;
-}
-.badge{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:6px 10px;
-  border-radius:var(--radius-field);
-  border:var(--border) solid var(--app-border);
-  background:var(--app-control-bg);
 }
 .pulse{
   width:8px; height:8px; border-radius:50%;
@@ -549,34 +428,7 @@ a{color:inherit}
 .span-8{grid-column: span 8}
 .span-12{grid-column: span 12}
 @media (max-width: 980px){
-  .brand{min-width:160px}
   .span-4,.span-6,.span-8{grid-column: span 12}
-}
-.footer .left{display:flex; align-items:center; gap:10px}
-.footer .right{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
-.btn{
-  border:var(--border) solid var(--app-border);
-  background:var(--app-control-bg);
-  color:var(--color-base-content);
-  font-family:inherit;
-  padding:8px 10px;
-  border-radius:var(--radius-field);
-  cursor:pointer;
-  text-decoration:none;
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  white-space:nowrap;
-  transition:border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-}
-.btn:hover{
-  border-color:var(--app-hover-border);
-  background:var(--app-control-hover-bg);
-  box-shadow:var(--app-control-hover-glow);
-}
-.btn i{
-  font-size:12px;
-  opacity:0.85;
 }
 .repo-item{
   padding:10px 0;
@@ -617,9 +469,6 @@ a{color:inherit}
 
 /* The page CSS that used to follow the theme CSS. */
 
-.header {
-  justify-content: center;
-}
 /* Fill the visible viewport so background/footer meet the bottom; avoid a gap under fixed footer (100vh vs dynamic toolbar, safe areas). */
 html {
   min-height: 100%;
@@ -650,11 +499,6 @@ body {
 }
 *::-webkit-scrollbar-thumb:hover {
   filter: brightness(1.08);
-}
-.footer {
-  width: 100%;
-  box-sizing: border-box;
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
 /* Theme .main uses large bottom padding for the fixed footer; tighten slightly so there is less empty scroll past the last row. */
 #mainContainer {
@@ -1671,76 +1515,6 @@ body {
 .about-copyright {
   color: var(--muted);
   font-size: 11px;
-}
-.search {
-  position: relative;
-}
-.search-autocomplete {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  margin-top: 8px;
-  background: var(--panel, rgba(59, 66, 82, 0.98));
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  z-index: 10000 !important;
-  max-height: 400px;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-.autocomplete-item {
-  display: flex;
-  align-items: center;
-  padding: 10px 14px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--app-border);
-  transition: background-color 0.15s ease;
-  gap: 8px;
-}
-.autocomplete-item:last-child {
-  border-bottom: none;
-}
-.autocomplete-item:hover,
-.autocomplete-item.selected {
-  background: rgba(255, 255, 255, 0.06);
-}
-.autocomplete-term {
-  flex: 1;
-  color: var(--txt);
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.autocomplete-engine {
-  color: var(--muted);
-  font-size: 12px;
-  flex-shrink: 0;
-  margin-left: auto;
-}
-.engine-category {
-  margin-bottom: 8px;
-}
-.engine-category:last-child {
-  margin-bottom: 0;
-}
-.engine-category-header {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--muted);
-  padding: 8px 12px 4px 12px;
-  margin-bottom: 4px;
-}
-.menu .engine-category button {
-  padding-left: 20px;
-}
-.header .drop .menu,
-.searchbox .drop .menu {
-  z-index: 10001 !important;
 }
 .sub-tabs {
   display: flex;

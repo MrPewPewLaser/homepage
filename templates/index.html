@@ -71,25 +71,25 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-  <div class="header">
-    <div class="brand">
-      <div class="dot"></div>
-      <div>
-        <div class="h-title">{{.Title}}</div>
-        <div class="h-sub" id="subtitle">Loading…</div>
+  <header class="app-bar fixed inset-x-0 top-0 z-10 flex items-center justify-center gap-3 border-b-(length:--border) border-line px-4 py-2">
+    <div class="flex min-w-52 items-center gap-2.5 max-[980px]:min-w-40 max-[640px]:min-w-0 max-[640px]:max-w-28">
+      <div class="app-dot size-2.5 shrink-0 rounded-full bg-primary"></div>
+      <div class="min-w-0">
+        <div class="h-title truncate font-semibold tracking-[.2px] [text-shadow:var(--app-title-glow)]">{{.Title}}</div>
+        <div class="text-xs text-muted max-[640px]:truncate" id="subtitle">Loading…</div>
       </div>
     </div>
-    <div class="search">
-      <div class="searchbox">
-        <input id="q" placeholder="Search…" autocomplete="off" />
-        <div class="drop">
-          <div class="pill" id="engineBtn">Google ▾</div>
-          <div class="menu" id="engineMenu"></div>
+    <div class="relative flex max-w-[900px] min-w-48 flex-1 items-center gap-2 max-[640px]:static">
+      <div class="searchbox d-input app-search h-auto w-full flex-1 gap-2 rounded-field py-1.5 pr-1.5 pl-3">
+        <input id="q" class="min-w-0 flex-1 text-sm" placeholder="Search…" autocomplete="off" />
+        <div class="relative">
+          <button type="button" class="d-btn d-btn-sm app-control font-normal" id="engineBtn">Google ▾</button>
+          <ul class="d-menu app-popover absolute top-full right-0 z-[10001] mt-2 hidden max-h-[70vh] w-56 flex-nowrap overflow-y-auto p-2" id="engineMenu"></ul>
         </div>
       </div>
-      <div id="searchAutocomplete" class="search-autocomplete" style="display: none;"></div>
+      <div id="searchAutocomplete" class="app-popover absolute top-full left-0 z-[10000] mt-2 max-h-[400px] w-full overflow-x-hidden overflow-y-auto max-[640px]:inset-x-2 max-[640px]:w-auto" style="display: none;"></div>
     </div>
-  </div>
+  </header>
 
   <div class="main" id="mainContainer">
     <div id="moduleGrid">
@@ -306,24 +306,24 @@ if ('serviceWorker' in navigator) {
     <div id="diskModulesContainer" class="grid" style="margin-top: 12px;"></div>
   </div>
 
-  <div class="footer">
-    <div class="left">
-      <div class="small">Shortcuts:</div>
-      <div class="badge"><span class="mono">/</span><span class="small">focus search</span></div>
-      <div class="badge"><span class="mono">Enter</span><span class="small">search</span></div>
-      <div class="badge"><span class="mono">E</span><span class="small">engine</span></div>
-      <div class="badge"><span class="mono">Esc</span><span class="small">close dialogs</span></div>
-      <div id="syncStatus" class="sync-status" style="margin-left: 12px; display: none;" title="Data synced to backend">
+  <footer class="app-bar fixed inset-x-0 bottom-0 z-10 flex items-center gap-3 border-t-(length:--border) border-line px-4 pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))]">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+      <span>Shortcuts:</span>
+      <span class="flex items-center gap-1.5"><kbd class="d-kbd d-kbd-sm">/</kbd>focus search</span>
+      <span class="flex items-center gap-1.5"><kbd class="d-kbd d-kbd-sm">Enter</kbd>search</span>
+      <span class="flex items-center gap-1.5"><kbd class="d-kbd d-kbd-sm">E</kbd>engine</span>
+      <span class="flex items-center gap-1.5"><kbd class="d-kbd d-kbd-sm">Esc</kbd>close dialogs</span>
+      <div id="syncStatus" class="ml-3 hidden cursor-help items-center text-sm" title="Data synced to backend">
         <span class="sync-icon"></span>
-        <span class="sync-text" style="display: none;"></span>
+        <span class="sync-text hidden"></span>
       </div>
     </div>
-    <div class="right">
-      <a class="btn" href="/api/summary" target="_blank" rel="noreferrer"><i class="fas fa-code"></i> API</a>
-      <a class="btn" href="/healthz" target="_blank" rel="noreferrer"><i class="fas fa-heartbeat"></i> Health</a>
-      <div class="btn" id="prefsBtn"><i class="fas fa-cog"></i> Preferences</div>
+    <div class="ml-auto flex flex-wrap justify-end gap-2">
+      <a class="d-btn d-btn-sm app-control font-normal" href="/api/summary" target="_blank" rel="noreferrer"><i class="fas fa-code"></i> API</a>
+      <a class="d-btn d-btn-sm app-control font-normal" href="/healthz" target="_blank" rel="noreferrer"><i class="fas fa-heartbeat"></i> Health</a>
+      <button type="button" class="d-btn d-btn-sm app-control font-normal" id="prefsBtn"><i class="fas fa-cog"></i> Preferences</button>
     </div>
-  </div>
+  </footer>
 
   <!-- Preferences Modal -->
   <div class="modal-overlay" id="prefsModal">

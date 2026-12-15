@@ -1,2 +1,60 @@
-/* Custom parts that daisyUI and utilities don't cover: graphs, drag and drop, the timer circle and
-   calendar cells. They are still in legacy.css and move here as they are converted. */
+/* Custom parts that daisyUI doesn't cover, and the per-theme effects. The --app-* variables are set
+   per theme in web/themes.css; their defaults are in web/app.css.
+
+   web/app.css imports this file into the "utilities" layer, because daisyUI 5 puts its components in
+   sublayers of "utilities" and rules here must beat them. The flip side: a rule here competes with
+   Tailwind utilities by specificity and order, so don't put a utility on an element that sets the
+   same property as its rule here. */
+
+/* Header and footer. Border width and side come from utilities on the element. */
+.app-bar {
+  background: var(--app-bar-bg);
+  backdrop-filter: var(--app-bar-blur);
+  box-shadow: var(--app-bar-shadow);
+}
+
+/* The brand dot pulses between two shadows. */
+.app-dot {
+  box-shadow: var(--app-dot-glow);
+  animation: app-dot-pulse 3s ease-in-out infinite;
+}
+@keyframes app-dot-pulse {
+  0%, 100% { box-shadow: var(--app-dot-glow); }
+  50% { box-shadow: var(--app-dot-glow-peak); }
+}
+
+/* Buttons that take the theme's control look (gradients in some themes) instead of daisyUI's
+   flat colour. */
+.d-btn.app-control {
+  background: var(--app-control-bg);
+  border-color: var(--app-border);
+  border-width: var(--border);
+  box-shadow: none;
+}
+.d-btn.app-control:hover {
+  background: var(--app-control-hover-bg);
+  border-color: var(--app-hover-border);
+  box-shadow: var(--app-control-hover-glow);
+}
+
+/* The search box is a daisyUI input around the real <input>, with the theme's focus glow. */
+.d-input.app-search {
+  background: color-mix(in oklab, var(--color-base-300) 50%, transparent);
+  border-color: var(--app-border);
+  border-width: var(--border);
+  box-shadow: 0 4px 12px rgb(0 0 0 / .2);
+}
+.d-input.app-search:focus-within {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: var(--app-focus-glow);
+}
+
+/* Floating panels in the header: the engine menu and the search suggestions. */
+.app-popover {
+  background: color-mix(in oklab, var(--color-base-200) 96%, transparent);
+  backdrop-filter: var(--app-bar-blur);
+  border: var(--border) solid var(--app-border);
+  border-radius: var(--radius-box);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
