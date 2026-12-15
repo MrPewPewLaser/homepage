@@ -247,18 +247,18 @@ function renderRssModuleList() {
 
   rssModules.forEach((mod, index) => {
     const item = document.createElement('div');
-    item.className = 'module-item' + (mod.enabled ? '' : ' disabled');
+    item.className = window.PREF_CLASS.item + (mod.enabled ? '' : ' disabled');
     item.innerHTML = `
-      <div class="module-icon"><i class="fas fa-rss"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name || 'RSS Feed'}</div>
-        <div class="module-desc">${mod.url || 'No URL'}</div>
+      <div class="${window.PREF_CLASS.itemIcon}"><i class="fas fa-rss"></i></div>
+      <div class="${window.PREF_CLASS.itemInfo}">
+        <div class="${window.PREF_CLASS.itemName}">${mod.name || 'RSS Feed'}</div>
+        <div class="${window.PREF_CLASS.itemDesc}">${mod.url || 'No URL'}</div>
       </div>
-      <div class="module-controls">
+      <div class="${window.PREF_CLASS.itemControls}">
         ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(mod.id) : ''}
-        <button class="btn-small edit-rss-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-rss-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
-        <input type="checkbox" ${mod.enabled ? 'checked' : ''} data-index="${index}" title="Enable/disable">
+        <button class="${window.PREF_CLASS.iconBtn} edit-rss-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
+        <button class="${window.PREF_CLASS.iconBtn} delete-rss-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+        <input type="checkbox" class="${window.PREF_CLASS.toggle}" ${mod.enabled ? 'checked' : ''} data-index="${index}" title="Enable/disable">
       </div>
     `;
     list.appendChild(item);
@@ -330,7 +330,7 @@ function showRssEditDialog(index) {
       type: 'number',
       min: 1,
       max: 20,
-      style: 'width:60px;',
+      narrow: true,
       required: false
     },
     {

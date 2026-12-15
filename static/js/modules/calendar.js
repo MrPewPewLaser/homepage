@@ -714,38 +714,30 @@ function renderEventsPreferenceList() {
   list.innerHTML = '';
 
   if (calendarEvents.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No events yet. Click "Add" to create one.</div>';
+    list.innerHTML = window.prefEmptyHTML('No events yet. Click "Add" to create one.');
     return;
   }
 
   calendarEvents.forEach((evt, index) => {
     const item = document.createElement('div');
-    item.className = 'module-item';
+    item.className = window.PREF_CLASS.item;
     item.draggable = true;
     item.dataset.index = index;
     item.dataset.eventId = evt.id;
     const canMoveUp = index > 0;
     const canMoveDown = index < calendarEvents.length - 1;
-    item.innerHTML = `
-      <div class="module-icon drag-handle" style="cursor: grab; color: var(--muted);" title="Drag to reorder">
-        <i class="fas fa-grip-vertical"></i>
-      </div>
-      <div class="module-icon"><i class="fas fa-calendar-alt"></i></div>
-      <div class="module-info">
-        <div class="module-name">${window.escapeHtml(evt.title)}</div>
-        <div class="module-desc">${evt.date} ${evt.time || ''}</div>
-      </div>
-      <div class="module-controls">
-        <button class="btn-small move-event-up-btn" data-index="${index}" ${!canMoveUp ? 'disabled' : ''} title="Move up">
-          <i class="fas fa-arrow-up"></i>
-        </button>
-        <button class="btn-small move-event-down-btn" data-index="${index}" ${!canMoveDown ? 'disabled' : ''} title="Move down">
-          <i class="fas fa-arrow-down"></i>
-        </button>
-        <button class="btn-small edit-event-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-event-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
-      </div>
-    `;
+    item.innerHTML = window.createModuleListItem({
+      index,
+      icon: 'fa-calendar-alt',
+      title: window.escapeHtml(evt.title),
+      description: `${evt.date} ${evt.time || ''}`,
+      canMoveUp,
+      canMoveDown,
+      moveUpBtnClass: 'move-event-up-btn',
+      moveDownBtnClass: 'move-event-down-btn',
+      editBtnClass: 'edit-event-btn',
+      deleteBtnClass: 'delete-event-btn'
+    });
     list.appendChild(item);
 
     // Setup drag and drop using common function
@@ -1128,25 +1120,23 @@ function renderICSCalendarsList() {
   list.innerHTML = '';
 
   if (icsCalendars.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No ICS calendars yet. Click "Add" to add one.</div>';
+    list.innerHTML = window.prefEmptyHTML('No ICS calendars yet. Click "Add" to add one.');
     return;
   }
 
   icsCalendars.forEach((cal, index) => {
     const item = document.createElement('div');
-    item.className = 'module-item';
+    item.className = window.PREF_CLASS.item;
+    // The icon takes the calendar's own colour (user data, kept inline)
     item.innerHTML = `
-      <div class="module-icon" style="color: ${cal.color || '#3b88c3'}">
+      <div class="${window.PREF_CLASS.itemIcon}" style="color: ${cal.color || '#3b88c3'}">
         <i class="fas fa-calendar"></i>
       </div>
-      <div class="module-info">
-        <div class="module-name">${window.escapeHtml ? window.escapeHtml(cal.name) : cal.name}</div>
-        <div class="module-desc" style="font-size:11px; color:var(--muted);">ICS Calendar</div>
-      </div>
-      <div class="module-controls">
-        <input type="checkbox" class="ics-calendar-toggle" data-index="${index}" ${cal.enabled ? 'checked' : ''} title="Enable/Disable">
-        <button class="btn-small edit-ics-calendar-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-ics-calendar-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+      ${window.prefInfoHTML(window.escapeHtml ? window.escapeHtml(cal.name) : cal.name, 'ICS Calendar')}
+      <div class="${window.PREF_CLASS.itemControls}">
+        <input type="checkbox" class="ics-calendar-toggle d-toggle d-toggle-sm d-toggle-primary" data-index="${index}" ${cal.enabled ? 'checked' : ''} title="Enable/Disable">
+        <button class="${window.PREF_CLASS.iconBtn} edit-ics-calendar-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
+        <button class="${window.PREF_CLASS.iconBtn} delete-ics-calendar-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
       </div>
     `;
     list.appendChild(item);

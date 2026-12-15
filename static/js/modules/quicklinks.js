@@ -285,48 +285,57 @@ function moveQuicklink(fromIndex, toIndex) {
   }
 }
 
+// The link list in preferences: up to three compact rows to a line. module-item and drag-handle are
+// hooks for setupDragAndDrop; dragging and drag-over are set while a row is dragged.
+const QUICKLINKS_PREF_CLASS = {
+  grid: 'grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3',
+  item: 'module-item flex w-full min-w-0 items-center gap-2 overflow-hidden rounded-field border border-line bg-base-100 px-2 py-1.5 transition-colors hover:border-primary [&.drag-over]:-mt-0.5 [&.drag-over]:border-t-2 [&.drag-over]:border-t-primary [&.dragging]:cursor-grabbing [&.dragging]:opacity-50',
+  handle: 'drag-handle flex size-4 shrink-0 cursor-grab items-center justify-center text-[10px] text-muted active:cursor-grabbing',
+  icon: 'flex size-6 shrink-0 items-center justify-center rounded-field bg-primary/10 text-xs text-primary',
+  info: 'module-info min-w-0 flex-1 overflow-hidden',
+  name: 'truncate text-xs font-semibold',
+  controls: 'flex shrink-0 items-center gap-1',
+  button: 'd-btn d-btn-xs d-btn-square border-line bg-base-100 font-normal hover:border-primary hover:text-primary'
+};
+
 function renderQuicklinksList() {
   const list = document.getElementById('quicklinksList');
   if (!list) return;
   list.innerHTML = '';
 
   if (quicklinks.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No quicklinks yet. Click "Add" to create one.</div>';
+    list.innerHTML = window.prefEmptyHTML('No quicklinks yet. Click "Add" to create one.');
     return;
   }
 
   // Create a grid container for 3-column layout
   const grid = document.createElement('div');
-  grid.className = 'quicklinks-list-grid';
-  grid.style.display = 'grid';
-  grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
-  grid.style.gap = '12px';
+  grid.className = QUICKLINKS_PREF_CLASS.grid;
 
   quicklinks.forEach((link, index) => {
     const item = document.createElement('div');
-    item.className = 'module-item';
+    item.className = QUICKLINKS_PREF_CLASS.item;
     item.draggable = true;
     item.dataset.index = index;
     const canMoveUp = index > 0;
     const canMoveDown = index < quicklinks.length - 1;
     item.innerHTML = `
-      <div class="module-icon drag-handle" style="cursor: grab; color: var(--muted);" title="Drag to reorder">
+      <div class="${QUICKLINKS_PREF_CLASS.handle}" title="Drag to reorder">
         <i class="fas fa-grip-vertical"></i>
       </div>
-      <div class="module-icon"><i class="fas ${link.icon || 'fa-link'}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${link.title}</div>
-        <div class="module-desc">${link.url}</div>
+      <div class="${QUICKLINKS_PREF_CLASS.icon}"><i class="fas ${link.icon || 'fa-link'}"></i></div>
+      <div class="${QUICKLINKS_PREF_CLASS.info}">
+        <div class="${QUICKLINKS_PREF_CLASS.name}">${link.title}</div>
       </div>
-      <div class="module-controls">
-        <button class="btn-small move-ql-up-btn" data-index="${index}" ${!canMoveUp ? 'disabled' : ''} title="Move up">
+      <div class="${QUICKLINKS_PREF_CLASS.controls}">
+        <button class="${QUICKLINKS_PREF_CLASS.button} move-ql-up-btn" data-index="${index}" ${!canMoveUp ? 'disabled' : ''} title="Move up">
           <i class="fas fa-arrow-up"></i>
         </button>
-        <button class="btn-small move-ql-down-btn" data-index="${index}" ${!canMoveDown ? 'disabled' : ''} title="Move down">
+        <button class="${QUICKLINKS_PREF_CLASS.button} move-ql-down-btn" data-index="${index}" ${!canMoveDown ? 'disabled' : ''} title="Move down">
           <i class="fas fa-arrow-down"></i>
         </button>
-        <button class="btn-small edit-ql-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-ql-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+        <button class="${QUICKLINKS_PREF_CLASS.button} edit-ql-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
+        <button class="${QUICKLINKS_PREF_CLASS.button} delete-ql-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
       </div>
     `;
     list.appendChild(item);

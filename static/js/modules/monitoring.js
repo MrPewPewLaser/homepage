@@ -509,7 +509,7 @@ function renderMonitorsList() {
   list.innerHTML = '';
 
   if (monitors.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No services yet. Click "Add" to create one.</div>';
+    list.innerHTML = window.prefEmptyHTML('No services yet. Click "Add" to create one.');
     return;
   }
 
@@ -919,16 +919,16 @@ function renderMonitorModuleList() {
     else if (mon.type === 'ping') desc = mon.host;
 
     const item = document.createElement('div');
-    item.className = 'module-item';
+    item.className = window.PREF_CLASS.item;
     item.innerHTML = `
-      <div class="module-icon"><i class="fas ${typeIcons[mon.type] || 'fa-heartbeat'}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mon.name}</div>
-        <div class="module-desc">${typeLabels[mon.type] || mon.type} • ${desc}</div>
+      <div class="${window.PREF_CLASS.itemIcon}"><i class="fas ${typeIcons[mon.type] || 'fa-heartbeat'}"></i></div>
+      <div class="${window.PREF_CLASS.itemInfo}">
+        <div class="${window.PREF_CLASS.itemName}">${mon.name}</div>
+        <div class="${window.PREF_CLASS.itemDesc}">${typeLabels[mon.type] || mon.type} • ${desc}</div>
       </div>
-      <div class="module-controls">
-        <button class="btn-small edit-mon-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-mon-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+      <div class="${window.PREF_CLASS.itemControls}">
+        <button class="${window.PREF_CLASS.iconBtn} edit-mon-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
+        <button class="${window.PREF_CLASS.iconBtn} delete-mon-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
       </div>
     `;
     list.appendChild(item);

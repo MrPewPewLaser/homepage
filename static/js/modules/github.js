@@ -494,18 +494,18 @@ function renderGitHubModuleList() {
     const accountLabel = accountType === 'org' ? 'Organization' : (accountType === 'repo' ? 'Repository' : 'User');
 
     const item = document.createElement('div');
-    item.className = 'module-item' + (mod.enabled ? '' : ' disabled');
+    item.className = window.PREF_CLASS.item + (mod.enabled ? '' : ' disabled');
     item.innerHTML = `
-      <div class="module-icon"><i class="fab fa-github"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name}</div>
-        <div class="module-desc">${accountLabel} • ${displayInfo.name}</div>
+      <div class="${window.PREF_CLASS.itemIcon}"><i class="fab fa-github"></i></div>
+      <div class="${window.PREF_CLASS.itemInfo}">
+        <div class="${window.PREF_CLASS.itemName}">${mod.name}</div>
+        <div class="${window.PREF_CLASS.itemDesc}">${accountLabel} • ${displayInfo.name}</div>
       </div>
-      <div class="module-controls">
+      <div class="${window.PREF_CLASS.itemControls}">
         ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(mod.id) : ''}
-        <button class="btn-small edit-github-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-github-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
-        <input type="checkbox" ${mod.enabled ? 'checked' : ''} data-index="${index}" title="Enable/disable">
+        <button class="${window.PREF_CLASS.iconBtn} edit-github-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
+        <button class="${window.PREF_CLASS.iconBtn} delete-github-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+        <input type="checkbox" class="${window.PREF_CLASS.toggle}" ${mod.enabled ? 'checked' : ''} data-index="${index}" title="Enable/disable">
       </div>
     `;
     list.appendChild(item);

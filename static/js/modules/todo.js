@@ -96,6 +96,13 @@ const TODO_CARD_ITEM_CLASS = {
   active: 'module-item todo-next-card-item flex w-full min-w-0 items-center gap-2 rounded-field border border-line bg-base-100 p-2 transition-colors hover:border-primary [&.drag-over]:-mt-0.5 [&.drag-over]:border-t-2 [&.drag-over]:border-t-primary [&.dragging]:cursor-grabbing [&.dragging]:opacity-50',
   completed: 'module-item todo-next-card-item flex w-full min-w-0 items-center gap-2 rounded-field border border-line bg-base-100 p-2 opacity-60 transition-colors hover:border-primary [&.drag-over]:-mt-0.5 [&.drag-over]:border-t-2 [&.drag-over]:border-t-primary [&.dragging]:cursor-grabbing [&.dragging]:opacity-50'
 };
+// Rows of the todo list in preferences (the row itself is PREF_CLASS.item). todo-reorder-handle and
+// todo-list-checkbox are hooks; a completed row has the class completed, which strikes the name through.
+const TODO_PREF_CLASS = {
+  handle: 'todo-reorder-handle flex size-8 shrink-0 cursor-grab items-center justify-center rounded-field bg-primary/10 text-sm text-muted active:cursor-grabbing',
+  name: 'flex min-w-0 items-center gap-2 text-[13px] font-semibold whitespace-nowrap [.completed_&]:line-through',
+  checkbox: 'todo-list-checkbox d-checkbox d-checkbox-sm d-checkbox-primary'
+};
 const TODO_CARD_TITLE_CLASS = {
   active: 'truncate',
   completed: 'truncate line-through'
@@ -250,7 +257,7 @@ async function renderTodosPreferenceList() {
   list.innerHTML = '';
 
   if (todos.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No todos yet. Click "Add" to create one.</div>';
+    list.innerHTML = window.prefEmptyHTML('No todos yet. Click "Add" to create one.');
     return;
   }
 
@@ -279,7 +286,7 @@ async function renderTodosPreferenceList() {
 
   todos.forEach((todo, index) => {
     const item = document.createElement('div');
-    item.className = 'module-item' + (todo.completed ? ' completed' : '');
+    item.className = window.PREF_CLASS.item + (todo.completed ? ' completed' : '');
     item.draggable = false;
     item.dataset.index = index;
     item.dataset.todoId = todo.id;
@@ -291,26 +298,22 @@ async function renderTodosPreferenceList() {
     const dueDateText = formattedTodo && formattedTodo.formattedDueDate ? ` - ${formattedTodo.formattedDueDate}` : (todo.dueDate ? ` - ${todo.dueDate}` : '');
 
     item.innerHTML = `
-      <div class="module-icon todo-reorder-handle" style="cursor: grab; color: var(--muted);" title="Drag to reorder todos">
+      <div class="${TODO_PREF_CLASS.handle}" title="Drag to reorder todos">
         <i class="fas fa-grip-vertical"></i>
       </div>
-      <div class="module-info">
-        <div class="module-name" style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" class="todo-list-checkbox" data-todo-id="${todo.id}" ${todo.completed ? 'checked' : ''} style="cursor:pointer;">
-          <span>${window.escapeHtml(todo.title)}</span>
+      <div class="${window.PREF_CLASS.itemInfo}">
+        <div class="${TODO_PREF_CLASS.name}">
+          <input type="checkbox" class="${TODO_PREF_CLASS.checkbox}" data-todo-id="${todo.id}" ${todo.completed ? 'checked' : ''}>
+          <span class="min-w-0 truncate">${window.escapeHtml(todo.title)}</span>
           ${priorityBadge}
         </div>
-        <div class="module-desc">${todo.completed ? 'Completed' : 'Active'}${dueDateText}</div>
+        <div class="${window.PREF_CLASS.itemDesc}">${todo.completed ? 'Completed' : 'Active'}${dueDateText}</div>
       </div>
-      <div class="module-controls">
-        <button class="btn-small move-todo-up-btn" data-index="${index}" ${!canMoveUp ? 'disabled' : ''} title="Move up">
-          <i class="fas fa-arrow-up"></i>
-        </button>
-        <button class="btn-small move-todo-down-btn" data-index="${index}" ${!canMoveDown ? 'disabled' : ''} title="Move down">
-          <i class="fas fa-arrow-down"></i>
-        </button>
-        <button class="btn-small edit-todo-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-todo-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+      <div class="${window.PREF_CLASS.itemControls}">
+        ${window.prefButtonHTML('move-todo-up-btn', 'fa-arrow-up', `data-index="${index}" ${!canMoveUp ? 'disabled' : ''} title="Move up"`)}
+        ${window.prefButtonHTML('move-todo-down-btn', 'fa-arrow-down', `data-index="${index}" ${!canMoveDown ? 'disabled' : ''} title="Move down"`)}
+        ${window.prefButtonHTML('edit-todo-btn', 'fa-edit', `data-index="${index}"`)}
+        ${window.prefButtonHTML('delete-todo-btn', 'fa-trash', `data-index="${index}"`)}
       </div>
     `;
     list.appendChild(item);

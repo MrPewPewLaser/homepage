@@ -44,14 +44,15 @@ function syncSingleModuleHeightModeSelectors() {
 function openPreferencesModal() {
   const modal = document.getElementById('prefsModal');
   if (!modal) return;
-  modal.classList.add('active');
+  // active is the hook for isModalOpen and the Escape handler; d-modal-open shows the daisyUI modal
+  modal.classList.add('active', 'd-modal-open');
   populateSchemeDropdown();
   refreshPreferenceListsOnOpen();
 }
 
 function closePreferencesModal() {
   const modal = document.getElementById('prefsModal');
-  if (modal) modal.classList.remove('active');
+  if (modal) modal.classList.remove('active', 'd-modal-open');
   if (window.hideEventForm) window.hideEventForm();
 }
 
@@ -85,10 +86,11 @@ function initPreferencesModal() {
     tab.addEventListener('click', () => {
       const tabName = tab.dataset.tab;
 
-      tabs.forEach(t => t.classList.remove('active'));
+      // active is the JS hook; d-tab-active is daisyUI's look for the chosen tab
+      tabs.forEach(t => t.classList.remove('active', 'd-tab-active'));
       tabContents.forEach(c => c.classList.remove('active'));
 
-      tab.classList.add('active');
+      tab.classList.add('active', 'd-tab-active');
       const content = document.getElementById('tab-' + tabName);
       if (content) content.classList.add('active');
 
@@ -533,6 +535,33 @@ function initGeneralSettings() {
   }
 }
 
+// The interval field and on/off switch of a module row; interval-input and module-toggle are hooks
+const MODULE_INTERVAL_CLASS = 'interval-input d-input d-input-sm w-16 min-w-0';
+const MODULE_TOGGLE_CLASS = 'module-toggle d-toggle d-toggle-sm d-toggle-primary';
+
+// The Speedplane and DNSPlane rows have a button that opens their settings dialog
+function speedplaneOrDnsplaneButtonHTML(key) {
+  if (key === 'speedplane') return window.prefButtonHTML('edit-speedplane-btn', 'fa-edit', `data-module="${key}" title="Configure"`);
+  if (key === 'dnsplane') return window.prefButtonHTML('edit-dnsplane-btn', 'fa-edit', `data-module="${key}" title="Configure DNSPlane"`);
+  return '';
+}
+
+// A module's row in the Modules tab: icon, name and description, then its refresh interval (when
+// interval is true and the module has a timer), height mode and span, extraHtml and the on/off switch.
+function moduleRowHTML(key, mod, { interval = true, extraHtml = '' } = {}) {
+  const intervalValue = window.timers && window.timers[mod.timerKey] ? window.timers[mod.timerKey].interval / 1000 : mod.defaultInterval;
+  return `
+      ${window.prefIconHTML(mod.icon)}
+      ${window.prefInfoHTML(mod.name, mod.desc)}
+      <div class="${window.PREF_CLASS.itemControls}">
+        ${interval && mod.hasTimer ? `<input type="number" class="${MODULE_INTERVAL_CLASS}" data-module="${key}" value="${intervalValue}" min="1" max="86400">` : ''}
+        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
+        ${extraHtml}
+        <input type="checkbox" class="${MODULE_TOGGLE_CLASS}" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
+      </div>
+    `;
+}
+
 function renderModuleList() {
   const moduleList = document.getElementById('moduleList');
   if (!moduleList || !window.moduleConfig) return;
@@ -548,21 +577,8 @@ function renderModuleList() {
 
     const mod = window.moduleConfig[key];
     const item = document.createElement('div');
-    item.className = 'module-item';
-    item.innerHTML = `
-      <div class="module-icon"><i class="fas ${mod.icon}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name}</div>
-        <div class="module-desc">${mod.desc}</div>
-      </div>
-      <div class="module-controls">
-        ${mod.hasTimer ? `<input type="number" class="interval-input" data-module="${key}" value="${window.timers && window.timers[mod.timerKey] ? window.timers[mod.timerKey].interval / 1000 : mod.defaultInterval}" min="1" max="86400" style="width:60px;">` : ''}
-        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
-        ${key === 'speedplane' ? `<button class="btn-small edit-speedplane-btn" data-module="${key}" title="Configure"><i class="fas fa-edit"></i></button>` : ''}
-        ${key === 'dnsplane' ? `<button class="btn-small edit-dnsplane-btn" data-module="${key}" title="Configure DNSPlane"><i class="fas fa-edit"></i></button>` : ''}
-        <input type="checkbox" class="module-toggle" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
-      </div>
-    `;
+    item.className = window.PREF_CLASS.item;
+    item.innerHTML = moduleRowHTML(key, mod, { interval: true, extraHtml: speedplaneOrDnsplaneButtonHTML(key) });
     moduleList.appendChild(item);
   });
 
@@ -799,11 +815,11 @@ function initSearchSubTabs() {
         const targetSubTab = subTab.dataset.subtab;
 
         // Remove active class from all sub-tabs and sub-tab contents
-        subTabs.forEach(t => t.classList.remove('active'));
+        subTabs.forEach(t => t.classList.remove('active', 'd-tab-active'));
         subTabContents.forEach(c => c.classList.remove('active'));
 
         // Add active class to clicked sub-tab
-        subTab.classList.add('active');
+        subTab.classList.add('active', 'd-tab-active');
 
         // Show corresponding sub-tab content
         const targetContent = document.getElementById('subtab-' + targetSubTab);
@@ -918,6 +934,16 @@ function initSearchSettings() {
   }
 }
 
+// The engine list in the Search tab: a heading and a grid of switches for each category
+const ENGINE_PREF_CLASS = {
+  category: 'mb-4',
+  heading: 'mb-2 text-[11px] font-semibold tracking-[0.5px] text-muted uppercase',
+  grid: 'grid max-w-full grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3',
+  item: 'flex items-center gap-2 rounded-field border border-line p-2',
+  toggle: 'd-toggle d-toggle-sm d-toggle-primary shrink-0',
+  label: 'flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-[13px]'
+};
+
 function renderSearchEngines() {
   const container = document.getElementById('searchEnginesList');
   if (!container) {
@@ -956,7 +982,7 @@ function renderSearchEngines() {
   if (window.debugLog) window.debugLog('preferences', `Rendering ${engineCount} search engines:`, window.engines ? window.engines.map(e => e.name) : []);
   
   if (!window.engines || engineCount === 0) {
-    container.innerHTML = '<div class="small" style="color:var(--muted);">No search engines available</div>';
+    container.innerHTML = '<div class="' + window.PREF_CLASS.hint + '">No search engines available</div>';
     return;
   }
   
@@ -989,40 +1015,27 @@ function renderSearchEngines() {
 
     // Create category container
     const categoryDiv = document.createElement('div');
-    categoryDiv.style.marginBottom = '16px';
+    categoryDiv.className = ENGINE_PREF_CLASS.category;
     
     // Category header
     const categoryHeader = document.createElement('div');
-    categoryHeader.style.fontSize = '11px';
-    categoryHeader.style.fontWeight = '600';
-    categoryHeader.style.textTransform = 'uppercase';
-    categoryHeader.style.letterSpacing = '0.5px';
-    categoryHeader.style.color = 'var(--muted)';
-    categoryHeader.style.marginBottom = '8px';
+    categoryHeader.className = ENGINE_PREF_CLASS.heading;
     categoryHeader.textContent = categoryMap[categoryKey];
     categoryDiv.appendChild(categoryHeader);
 
     // Category engines container
     const categoryEnginesDiv = document.createElement('div');
-    categoryEnginesDiv.style.display = 'grid';
-    categoryEnginesDiv.style.gridTemplateColumns = 'repeat(auto-fill, minmax(200px, 1fr))';
-    categoryEnginesDiv.style.gap = '12px';
-    categoryEnginesDiv.style.maxWidth = '100%';
+    categoryEnginesDiv.className = ENGINE_PREF_CLASS.grid;
 
     // Render engines for this category
     enginesByCategory[categoryKey].forEach((engine) => {
       const isEnabled = enabledEngines.includes(engine.name);
       const item = document.createElement('div');
-      item.style.display = 'flex';
-      item.style.alignItems = 'center';
-      item.style.gap = '8px';
-      item.style.padding = '8px';
-      item.style.border = '1px solid var(--app-border)';
-      item.style.borderRadius = '6px';
+      item.className = ENGINE_PREF_CLASS.item;
       item.innerHTML = `
-        <input type="checkbox" id="engine-${engine.name}" data-engine="${engine.name}" ${isEnabled ? 'checked' : ''} style="cursor:pointer;">
-        <label for="engine-${engine.name}" style="cursor:pointer; flex:1; display:flex; align-items:center; gap:8px; margin:0;">
-          <i class="${engine.icon}" style="color:var(--accent);"></i>
+        <input type="checkbox" class="${ENGINE_PREF_CLASS.toggle}" id="engine-${engine.name}" data-engine="${engine.name}" ${isEnabled ? 'checked' : ''}>
+        <label for="engine-${engine.name}" class="${ENGINE_PREF_CLASS.label}">
+          <i class="${engine.icon} text-primary"></i>
           <span>${window.escapeHtml ? window.escapeHtml(engine.name) : engine.name}</span>
         </label>
       `;
@@ -1094,25 +1107,14 @@ function renderCalendarModuleList() {
   });
 
   if (foundModules.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No calendar modules available</div>';
+    list.innerHTML = window.prefEmptyHTML('No calendar modules available');
     return;
   }
 
   foundModules.forEach(({ key, mod }) => {
     const item = document.createElement('div');
-    item.className = 'module-item';
-    item.innerHTML = `
-      <div class="module-icon"><i class="fas ${mod.icon}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name}</div>
-        <div class="module-desc">${mod.desc}</div>
-      </div>
-      <div class="module-controls">
-        ${mod.hasTimer ? `<input type="number" class="interval-input" data-module="${key}" value="${window.timers && window.timers[mod.timerKey] ? window.timers[mod.timerKey].interval / 1000 : mod.defaultInterval}" min="1" max="86400" style="width:60px;">` : ''}
-        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
-        <input type="checkbox" class="module-toggle" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
-      </div>
-    `;
+    item.className = window.PREF_CLASS.item;
+    item.innerHTML = moduleRowHTML(key, mod, { interval: true });
     list.appendChild(item);
 
     // Handle toggle changes
@@ -1178,25 +1180,14 @@ function renderTodoModuleList() {
   });
 
   if (foundModules.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No todo modules available</div>';
+    list.innerHTML = window.prefEmptyHTML('No todo modules available');
     return;
   }
 
   foundModules.forEach(({ key, mod }) => {
     const item = document.createElement('div');
-    item.className = 'module-item';
-    item.innerHTML = `
-      <div class="module-icon"><i class="fas ${mod.icon}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name}</div>
-        <div class="module-desc">${mod.desc}</div>
-      </div>
-      <div class="module-controls">
-        ${mod.hasTimer ? `<input type="number" class="interval-input" data-module="${key}" value="${window.timers && window.timers[mod.timerKey] ? window.timers[mod.timerKey].interval / 1000 : mod.defaultInterval}" min="1" max="86400" style="width:60px;">` : ''}
-        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
-        <input type="checkbox" class="module-toggle" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
-      </div>
-    `;
+    item.className = window.PREF_CLASS.item;
+    item.innerHTML = moduleRowHTML(key, mod, { interval: true });
     list.appendChild(item);
 
     // Handle toggle changes
@@ -1262,25 +1253,14 @@ function renderHistoryModuleList() {
   });
 
   if (foundModules.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No history modules available</div>';
+    list.innerHTML = window.prefEmptyHTML('No history modules available');
     return;
   }
 
   foundModules.forEach(({ key, mod }) => {
     const item = document.createElement('div');
-    item.className = 'module-item';
-    item.innerHTML = `
-      <div class="module-icon"><i class="fas ${mod.icon}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name}</div>
-        <div class="module-desc">${mod.desc}</div>
-      </div>
-      <div class="module-controls">
-        ${mod.hasTimer ? `<input type="number" class="interval-input" data-module="${key}" value="${window.timers && window.timers[mod.timerKey] ? window.timers[mod.timerKey].interval / 1000 : mod.defaultInterval}" min="1" max="86400" style="width:60px;">` : ''}
-        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
-        <input type="checkbox" class="module-toggle" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
-      </div>
-    `;
+    item.className = window.PREF_CLASS.item;
+    item.innerHTML = moduleRowHTML(key, mod, { interval: true });
     list.appendChild(item);
 
     // Each disk has its own graph, so disks have these options in the disk module list
@@ -1352,24 +1332,14 @@ function renderSMBIOSModuleList() {
   });
 
   if (foundModules.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No SMBIOS modules available</div>';
+    list.innerHTML = window.prefEmptyHTML('No SMBIOS modules available');
     return;
   }
 
   foundModules.forEach(({ key, mod }) => {
     const item = document.createElement('div');
-    item.className = 'module-item';
-    item.innerHTML = `
-      <div class="module-icon"><i class="fas ${mod.icon}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name}</div>
-        <div class="module-desc">${mod.desc}</div>
-      </div>
-      <div class="module-controls">
-        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
-        <input type="checkbox" class="module-toggle" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
-      </div>
-    `;
+    item.className = window.PREF_CLASS.item;
+    item.innerHTML = moduleRowHTML(key, mod, { interval: false });
     list.appendChild(item);
 
     // Handle toggle changes
@@ -1413,23 +1383,13 @@ function renderWorldClockModuleList() {
   const key = 'worldclock';
   const mod = window.moduleConfig[key];
   if (!mod) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No World clock module available</div>';
+    list.innerHTML = window.prefEmptyHTML('No World clock module available');
     return;
   }
 
   const item = document.createElement('div');
-  item.className = 'module-item';
-  item.innerHTML = `
-      <div class="module-icon"><i class="fas ${mod.icon}"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.name}</div>
-        <div class="module-desc">${mod.desc}</div>
-      </div>
-      <div class="module-controls">
-        ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(key) : ''}
-        <input type="checkbox" class="module-toggle" data-module="${key}" ${mod.enabled ? 'checked' : ''}>
-      </div>
-    `;
+  item.className = window.PREF_CLASS.item;
+  item.innerHTML = moduleRowHTML(key, mod, { interval: false });
   list.appendChild(item);
 
   const toggle = item.querySelector('.module-toggle');

@@ -488,18 +488,25 @@ function bindModuleHeightModeBulkControls() {
   });
 }
 
+// The height mode and span selects in a module's preferences row; their first classes are hooks
+const MODULE_LAYOUT_CONTROL_CLASS = {
+  wrap: 'inline-flex items-center gap-1.5',
+  height: 'module-height-mode-select d-select d-select-xs w-auto min-w-0',
+  span: 'module-span-select d-select d-select-xs w-auto min-w-0'
+};
+
 function getModuleHeightModeSelectHtml(moduleId) {
   const mode = getModuleHeightMode(moduleId);
   const span = getModuleSpan(moduleId);
   return `
-    <div class="module-layout-controls">
-      <select class="module-height-mode-select" data-module="${moduleId}" title="Card height mode">
+    <div class="${MODULE_LAYOUT_CONTROL_CLASS.wrap}">
+      <select class="${MODULE_LAYOUT_CONTROL_CLASS.height}" data-module="${moduleId}" title="Card height mode">
         <option value="${MODULE_HEIGHT_MODE_AUTO}" ${mode === MODULE_HEIGHT_MODE_AUTO ? 'selected' : ''}>Auto</option>
         <option value="${MODULE_HEIGHT_MODE_ONE_X}" ${mode === MODULE_HEIGHT_MODE_ONE_X ? 'selected' : ''}>1x</option>
         <option value="${MODULE_HEIGHT_MODE_DOUBLE}" ${mode === MODULE_HEIGHT_MODE_DOUBLE ? 'selected' : ''}>2x</option>
         <option value="${MODULE_HEIGHT_MODE_FIT}" ${mode === MODULE_HEIGHT_MODE_FIT ? 'selected' : ''}>Fit</option>
       </select>
-      <select class="module-span-select" data-module="${moduleId}" title="Card span">
+      <select class="${MODULE_LAYOUT_CONTROL_CLASS.span}" data-module="${moduleId}" title="Card span">
         <option value="1" ${span === 1 ? 'selected' : ''}>Span 1</option>
         <option value="2" ${span === 2 ? 'selected' : ''}>Span 2</option>
         <option value="3" ${span === 3 ? 'selected' : ''}>Span 3</option>

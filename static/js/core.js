@@ -63,24 +63,14 @@ function showModuleEditDialog(config) {
   } = config;
 
   const dialog = document.createElement('div');
-  dialog.className = 'modal-overlay module-edit-overlay active';
-  dialog.innerHTML = `
-    <div class="modal module-edit" style="max-width:500px;">
-      <div class="modal-header">
-        <h2><i class="${icon}"></i> ${title}</h2>
-        <button class="modal-close module-dialog-close"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="modal-content">
-        <div class="pref-section">
-          ${fields.map(field => generateFieldHTML(field, values[field.id])).join('')}
-        </div>
-        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
-          <button class="btn-small module-dialog-close">Cancel</button>
-          <button class="btn-small" id="module-save" style="background:var(--accent); color:var(--bg);"><i class="fas fa-check"></i> Save</button>
-        </div>
-      </div>
-    </div>
-  `;
+  dialog.className = DIALOG_CLASS.overlay;
+  dialog.innerHTML = editDialogHTML({
+    icon,
+    titleHtml: title,
+    bodyHtml: fields.map(field => generateFieldHTML(field, values[field.id])).join(''),
+    saveId: 'module-save',
+    saveHtml: '<i class="fas fa-check"></i> Save'
+  });
   document.body.appendChild(dialog);
 
   function closeDialog() {
@@ -123,11 +113,12 @@ function showModuleEditDialog(config) {
       }
 
       // Check required fields
+      const errorClass = FIELD_ERROR_CLASS[field.type || 'text'];
       if (field.required && !value) {
-        element.style.borderColor = '#bf616a';
+        if (errorClass) element.classList.add(errorClass);
         hasErrors = true;
-      } else {
-        element.style.borderColor = '';
+      } else if (errorClass) {
+        element.classList.remove(errorClass);
       }
 
       formData[field.id] = value;
@@ -157,18 +148,20 @@ function generateFieldHTML(field, currentValue) {
     placeholder = '',
     required = false,
     options = [],
-    style = '',
+    narrow = false,
     min,
     max,
     step
   } = field;
 
+  // Each input is a direct child of its row: monitoring.js hides a row through input.parentElement.
+  const inputClass = narrow ? FIELD_INPUT_CLASS.narrow : (FIELD_INPUT_CLASS[type] || FIELD_INPUT_CLASS.text);
   let inputHTML = '';
 
   switch (type) {
     case 'select':
       inputHTML = `
-        <select id="module-edit-${id}">
+        <select class="${inputClass}" id="module-edit-${id}">
           ${options.map(opt => `<option value="${opt.value}" ${opt.value == currentValue ? 'selected' : ''}>${opt.label}</option>`).join('')}
         </select>
       `;
@@ -176,33 +169,33 @@ function generateFieldHTML(field, currentValue) {
 
     case 'checkbox':
       inputHTML = `
-        <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
-          <input type="checkbox" id="module-edit-${id}" style="margin:0;" ${currentValue ? 'checked' : ''}>
+        <label class="${PREF_CLASS.toggleLabel}">
+          <input type="checkbox" class="${inputClass}" id="module-edit-${id}" ${currentValue ? 'checked' : ''}>
           <span>${label}</span>
         </label>
       `;
-      return `<div class="pref-row">${inputHTML}</div>`;
+      return `<div class="${PREF_CLASS.row}">${inputHTML}</div>`;
 
     case 'number':
-      inputHTML = `<input type="number" id="module-edit-${id}" placeholder="${placeholder}" value="${currentValue || ''}" ${min !== undefined ? `min="${min}"` : ''} ${max !== undefined ? `max="${max}"` : ''} ${step !== undefined ? `step="${step}"` : ''}>`;
+      inputHTML = `<input type="number" class="${inputClass}" id="module-edit-${id}" placeholder="${placeholder}" value="${currentValue || ''}" ${min !== undefined ? `min="${min}"` : ''} ${max !== undefined ? `max="${max}"` : ''} ${step !== undefined ? `step="${step}"` : ''}>`;
       break;
 
 
     case 'datetime-local':
-      inputHTML = `<input type="datetime-local" id="module-edit-${id}" value="${currentValue || ''}">`;
+      inputHTML = `<input type="datetime-local" class="${inputClass}" id="module-edit-${id}" value="${currentValue || ''}">`;
       break;
 
     case 'color':
-      inputHTML = `<input type="color" id="module-edit-${id}" value="${currentValue || '#3b88c3'}">`;
+      inputHTML = `<input type="color" class="${inputClass}" id="module-edit-${id}" value="${currentValue || '#3b88c3'}">`;
       break;
 
     default: // text
-      inputHTML = `<input type="text" id="module-edit-${id}" placeholder="${placeholder}" value="${currentValue || ''}">`;
+      inputHTML = `<input type="text" class="${inputClass}" id="module-edit-${id}" placeholder="${placeholder}" value="${currentValue || ''}">`;
   }
 
   return `
-    <div class="pref-row" ${style ? `style="${style}"` : ''}>
-      ${type !== 'checkbox' ? `<label>${label}${required ? ' *' : ''}</label>` : ''}
+    <div class="${PREF_CLASS.row}">
+      ${type !== 'checkbox' ? `<label class="${PREF_CLASS.label}">${label}${required ? ' *' : ''}</label>` : ''}
       ${inputHTML}
     </div>
   `;
@@ -362,6 +355,120 @@ function cardHeaderHTML({ icon = '', titleHtml, link = null, timerId = '', extra
   const linkHtml = link !== null ? `<a class="${CARD_CLASS.headerLink}" href="${link}" target="_blank" rel="noreferrer"><i class="fas fa-external-link-alt"></i></a>` : '';
   const timerHtml = timerId ? `<div class="timer-circle" id="${timerId}" title="Double-click to refresh"></div>` : '';
   return `<h3 class="app-card-title">${iconHtml}${titleHtml}<div class="${CARD_CLASS.headerIcons}">${extraHtml}${linkHtml}${timerHtml}<i class="fas fa-grip-vertical drag-handle" title="Drag to reorder"></i></div></h3>`;
+}
+
+// Preferences and edit dialogs (docs/tailwind-daisyui-migration.md, trap 22). templates/index.html
+// writes the same strings out by hand. Hook classes that JavaScript looks for (module-list,
+// module-item, module-info, drag-handle…) are part of the strings; the item states (disabled,
+// completed, dragging, drag-over) are classes set by the modules and styled here with variants.
+const PREF_CLASS = {
+  section: 'mb-6 last:mb-0',
+  sectionTitle: 'mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase',
+  // A label and its control, with a line under every row but the last
+  row: 'flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0',
+  label: 'text-[13px] font-medium',
+  hint: 'text-xs text-muted',
+  empty: 'p-2.5 text-xs text-muted',
+  input: 'd-input d-input-sm w-48 min-w-0',
+  inputNarrow: 'd-input d-input-sm w-20 min-w-0',
+  select: 'd-select d-select-sm w-auto min-w-0',
+  selectXs: 'd-select d-select-xs w-auto min-w-0',
+  toggle: 'd-toggle d-toggle-sm d-toggle-primary',
+  toggleLabel: 'flex cursor-pointer items-center gap-2 text-[13px] font-medium',
+  btn: 'd-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary',
+  iconBtn: 'd-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal hover:border-primary hover:text-primary',
+  primaryBtn: 'd-btn d-btn-sm d-btn-primary font-normal',
+  // Lists of modules, links, events…
+  list: 'module-list flex min-w-0 flex-col gap-2',
+  item: 'module-item flex min-w-0 flex-wrap items-center gap-3 rounded-field border border-line bg-base-100 p-3 transition-colors hover:border-primary [&.completed]:opacity-60 [&.disabled]:opacity-50 [&.drag-over]:-mt-0.5 [&.drag-over]:border-t-2 [&.drag-over]:border-t-primary [&.dragging]:cursor-grabbing [&.dragging]:opacity-50',
+  itemIcon: 'flex size-8 shrink-0 items-center justify-center rounded-field bg-primary/10 text-sm text-primary',
+  itemHandle: 'drag-handle flex size-8 shrink-0 cursor-grab items-center justify-center rounded-field bg-primary/10 text-sm text-muted active:cursor-grabbing',
+  itemInfo: 'module-info min-w-32 flex-1 basis-0 overflow-hidden',
+  itemName: 'truncate text-[13px] font-semibold [.completed_&]:line-through',
+  itemDesc: 'mt-0.5 truncate text-[11px] text-muted',
+  itemControls: 'ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2',
+  // Buttons that pick one of a few layouts; the chosen one has the class active
+  choiceGroup: 'flex gap-2',
+  choice: 'd-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal text-muted hover:border-primary hover:text-primary [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content'
+};
+
+// Inputs of the edit dialogs by field type
+const FIELD_INPUT_CLASS = {
+  text: 'd-input d-input-sm w-64 min-w-0',
+  number: 'd-input d-input-sm w-32 min-w-0',
+  narrow: 'd-input d-input-sm w-20 min-w-0',
+  'datetime-local': 'd-input d-input-sm w-auto min-w-0',
+  select: 'd-select d-select-sm w-auto min-w-0 max-w-64',
+  color: 'h-8 w-14 cursor-pointer rounded-field border border-line bg-base-100 p-0.5',
+  checkbox: 'd-toggle d-toggle-sm d-toggle-primary'
+};
+// Marks a required field left empty
+const FIELD_ERROR_CLASS = {
+  text: 'd-input-error',
+  number: 'd-input-error',
+  'datetime-local': 'd-input-error',
+  select: 'd-select-error'
+};
+
+// The edit dialogs: a daisyUI modal above preferences (10000) and the popup (10001). It is created
+// open and removed on close. modal-overlay, module-edit-overlay and active are hooks for isModalOpen
+// and the Escape handler, which clicks the top dialog's module-dialog-close.
+const DIALOG_CLASS = {
+  overlay: 'modal-overlay module-edit-overlay active d-modal d-modal-open z-[10002] bg-black/70 backdrop-blur-[4px]',
+  box: 'd-modal-box flex max-h-[80vh] w-[90vw] max-w-[500px] flex-col border border-line bg-base-200 p-0',
+  header: 'flex items-center justify-between gap-3 border-b border-line px-5 py-4',
+  title: 'flex items-center gap-2.5 text-base font-semibold',
+  close: 'modal-close module-dialog-close d-btn d-btn-sm d-btn-circle d-btn-ghost text-muted',
+  body: 'min-h-0 flex-1 overflow-y-auto p-5',
+  footer: 'mt-5 flex justify-end gap-2.5'
+};
+
+// An edit dialog's box. closeClass is added to its close and Cancel buttons; saveHtml is the Save
+// button's content. titleHtml and bodyHtml are inserted as HTML.
+function editDialogHTML({ icon, titleHtml, bodyHtml, closeClass = '', saveId, saveHtml = 'Save' }) {
+  const closeClasses = closeClass ? `${DIALOG_CLASS.close} ${closeClass}` : DIALOG_CLASS.close;
+  const cancelClasses = closeClass ? `${PREF_CLASS.btn} module-dialog-close ${closeClass}` : `${PREF_CLASS.btn} module-dialog-close`;
+  return `
+    <div class="${DIALOG_CLASS.box}" role="dialog" aria-modal="true">
+      <div class="${DIALOG_CLASS.header}">
+        <h2 class="${DIALOG_CLASS.title}"><i class="${icon}"></i> ${titleHtml}</h2>
+        <button type="button" class="${closeClasses}" aria-label="Close"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="${DIALOG_CLASS.body}">
+        <div>${bodyHtml}</div>
+        <div class="${DIALOG_CLASS.footer}">
+          <button type="button" class="${cancelClasses}">Cancel</button>
+          <button type="button" class="${PREF_CLASS.primaryBtn}" id="${saveId}">${saveHtml}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// A list's empty state
+function prefEmptyHTML(text) {
+  return `<div class="${PREF_CLASS.empty}">${text}</div>`;
+}
+
+// The icon at the start of a list row
+function prefIconHTML(icon) {
+  return `<div class="${PREF_CLASS.itemIcon}"><i class="fas ${icon}"></i></div>`;
+}
+
+// The drag handle at the start of a list row
+function prefHandleHTML(title = 'Drag to reorder') {
+  return `<div class="${PREF_CLASS.itemHandle}" title="${title}"><i class="fas fa-grip-vertical"></i></div>`;
+}
+
+// A list row's name and description. Both are inserted as HTML.
+function prefInfoHTML(nameHtml, descHtml = '') {
+  return `<div class="${PREF_CLASS.itemInfo}"><div class="${PREF_CLASS.itemName}">${nameHtml}</div>${descHtml ? `<div class="${PREF_CLASS.itemDesc}">${descHtml}</div>` : ''}</div>`;
+}
+
+// A square icon button in a list row. hookClass is the class the module looks for; attrs is
+// inserted as is, for data-index, title and disabled.
+function prefButtonHTML(hookClass, icon, attrs = '') {
+  return `<button class="${PREF_CLASS.iconBtn} ${hookClass}" ${attrs}><i class="fas ${icon}"></i></button>`;
 }
 
 function isModalOpen() {
@@ -951,27 +1058,16 @@ function createModuleListItem(config) {
     draggable = true
   } = config;
 
-  const dragHandle = draggable ? `
-    <div class="module-icon drag-handle" style="cursor: grab; color: var(--muted);" title="Drag to reorder">
-      <i class="fas fa-grip-vertical"></i>
-    </div>` : '';
-
+  // The row itself is a div with PREF_CLASS.item.
   return `
-    ${dragHandle}
-    <div class="module-icon"><i class="fas ${icon}"></i></div>
-    <div class="module-info">
-      <div class="module-name">${title}</div>
-      ${description ? `<div class="module-desc">${description}</div>` : ''}
-    </div>
-    <div class="module-controls">
-      <button class="btn-small ${moveUpBtnClass}" data-index="${index}" ${!canMoveUp ? 'disabled' : ''} title="Move up">
-        <i class="fas fa-arrow-up"></i>
-      </button>
-      <button class="btn-small ${moveDownBtnClass}" data-index="${index}" ${!canMoveDown ? 'disabled' : ''} title="Move down">
-        <i class="fas fa-arrow-down"></i>
-      </button>
-      ${editBtnClass ? `<button class="btn-small ${editBtnClass}" data-index="${index}"><i class="fas fa-edit"></i></button>` : ''}
-      ${deleteBtnClass ? `<button class="btn-small ${deleteBtnClass}" data-index="${index}"><i class="fas fa-trash"></i></button>` : ''}
+    ${draggable ? prefHandleHTML() : ''}
+    ${prefIconHTML(icon)}
+    ${prefInfoHTML(title, description)}
+    <div class="${PREF_CLASS.itemControls}">
+      ${prefButtonHTML(moveUpBtnClass, 'fa-arrow-up', `data-index="${index}" ${!canMoveUp ? 'disabled' : ''} title="Move up"`)}
+      ${prefButtonHTML(moveDownBtnClass, 'fa-arrow-down', `data-index="${index}" ${!canMoveDown ? 'disabled' : ''} title="Move down"`)}
+      ${editBtnClass ? prefButtonHTML(editBtnClass, 'fa-edit', `data-index="${index}"`) : ''}
+      ${deleteBtnClass ? prefButtonHTML(deleteBtnClass, 'fa-trash', `data-index="${index}"`) : ''}
       ${customContent}
     </div>
   `;
@@ -1090,6 +1186,15 @@ window.cardStatCellHTML = cardStatCellHTML;
 window.statMonoHTML = statMonoHTML;
 window.cardIconButtonHTML = cardIconButtonHTML;
 window.cardHeaderHTML = cardHeaderHTML;
+window.PREF_CLASS = PREF_CLASS;
+window.DIALOG_CLASS = DIALOG_CLASS;
+window.FIELD_INPUT_CLASS = FIELD_INPUT_CLASS;
+window.editDialogHTML = editDialogHTML;
+window.prefEmptyHTML = prefEmptyHTML;
+window.prefIconHTML = prefIconHTML;
+window.prefHandleHTML = prefHandleHTML;
+window.prefInfoHTML = prefInfoHTML;
+window.prefButtonHTML = prefButtonHTML;
 window.isModalOpen = isModalOpen;
 window.fetchWithTimeout = fetchWithTimeout;
 window.saveToStorage = saveToStorage;

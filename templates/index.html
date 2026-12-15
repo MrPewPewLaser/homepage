@@ -326,134 +326,129 @@ if ('serviceWorker' in navigator) {
     </div>
   </footer>
 
-  <!-- Preferences Modal -->
-  <div class="modal-overlay" id="prefsModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2><i class="fas fa-cog"></i> Preferences</h2>
-        <button class="modal-close" id="prefsClose"><i class="fas fa-times"></i></button>
+  <!-- Preferences Modal. A daisyUI modal: preferences.js toggles active (the hook for isModalOpen and
+       the Escape handler) together with d-modal-open. The class strings match PREF_CLASS in core.js. -->
+  <div class="modal-overlay d-modal z-[10000] bg-black/70 backdrop-blur-[4px]" id="prefsModal">
+    <div class="d-modal-box flex h-[95vh] max-h-[95vh] w-[95vw] max-w-[95vw] flex-col overflow-hidden border border-line bg-base-200 p-0" role="dialog" aria-modal="true" aria-labelledby="prefsTitle">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <h2 class="flex items-center gap-2.5 text-base font-semibold" id="prefsTitle"><i class="fas fa-cog"></i> Preferences</h2>
+        <button type="button" class="modal-close d-btn d-btn-sm d-btn-circle d-btn-ghost text-muted" id="prefsClose" aria-label="Close"><i class="fas fa-times"></i></button>
       </div>
-      <div class="modal-tabs">
-        <button class="modal-tab active" data-tab="general"><i class="fas fa-sliders-h"></i> General</button>
-        <button class="modal-tab" data-tab="layout"><i class="fas fa-columns"></i> Layout</button>
-        <button class="modal-tab" data-tab="modules"><i class="fas fa-th-large"></i> Modules</button>
-        <button class="modal-tab" data-tab="quicklinks"><i class="fas fa-link"></i> Quicklinks</button>
-        <button class="modal-tab" data-tab="calendar"><i class="fas fa-calendar-alt"></i> Calendar</button>
-        <button class="modal-tab" data-tab="search"><i class="fas fa-search"></i> Search</button>
-        <button class="modal-tab" data-tab="weather"><i class="fas fa-cloud-sun"></i> Weather</button>
-        <button class="modal-tab" data-tab="debug"><i class="fas fa-bug"></i> Debug</button>
-        <button class="modal-tab" data-tab="about"><i class="fas fa-info-circle"></i> About</button>
+      <div class="d-tabs d-tabs-border shrink-0 border-b border-line px-3 sm:px-5" role="tablist">
+        <button type="button" class="modal-tab d-tab active d-tab-active gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="general"><i class="fas fa-sliders-h"></i> General</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="layout"><i class="fas fa-columns"></i> Layout</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="modules"><i class="fas fa-th-large"></i> Modules</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="quicklinks"><i class="fas fa-link"></i> Quicklinks</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="calendar"><i class="fas fa-calendar-alt"></i> Calendar</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="search"><i class="fas fa-search"></i> Search</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="weather"><i class="fas fa-cloud-sun"></i> Weather</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="debug"><i class="fas fa-bug"></i> Debug</button>
+        <button type="button" class="modal-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-tab="about"><i class="fas fa-info-circle"></i> About</button>
       </div>
-      <div class="modal-content">
+      <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         <!-- General Tab -->
-        <div class="tab-content active" id="tab-general">
-          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px; align-items:start;">
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Appearance</h3>
-                <div class="pref-row">
-                  <label>Theme</label>
-                  <select id="pref-template">
+        <div class="tab-content active hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-general">
+          <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Appearance</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-template">Theme</label>
+                  <select class="d-select d-select-sm w-auto min-w-0" id="pref-template">
                     {{range .TemplatesList}}<option value="{{.Name}}">{{.Label}}</option>{{end}}
                   </select>
                 </div>
-                <div class="pref-row">
-                  <label>Color Scheme</label>
-                  <select id="pref-scheme"></select>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-scheme">Color Scheme</label>
+                  <select class="d-select d-select-sm w-auto min-w-0" id="pref-scheme"></select>
                 </div>
-                <div class="pref-row">
-                  <label>Title</label>
-                  <div class="location-input">
-                    <input type="text" id="pref-title" placeholder="LAN Index" style="flex:1;">
-                    <button class="btn-small" id="resetTitleBtn" title="Reset to LAN Index"><i class="fas fa-undo"></i></button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-title">Title</label>
+                  <div class="flex min-w-0 items-center gap-1.5">
+                    <input type="text" class="d-input d-input-sm w-48 min-w-0" id="pref-title" placeholder="LAN Index">
+                    <button type="button" class="d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="resetTitleBtn" title="Reset to LAN Index"><i class="fas fa-undo"></i></button>
                   </div>
                 </div>
               </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Timers</h3>
-                <div class="pref-row">
-                  <label>Disk Refresh</label>
-                  <div class="location-input">
-                    <input type="number" id="pref-disk-interval" value="15" min="5" max="3600" style="width:80px;">
-                  </div>
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Timers</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-disk-interval">Disk Refresh</label>
+                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-disk-interval" value="15" min="5" max="3600">
                 </div>
-                <div class="pref-row">
-                  <label>RSS Refresh</label>
-                  <div class="location-input">
-                    <input type="number" id="pref-rss-interval" value="300" min="60" max="86400" style="width:80px;">
-                  </div>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-rss-interval">RSS Refresh</label>
+                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-rss-interval" value="300" min="60" max="86400">
                 </div>
-                <div class="pref-row">
-                  <label>GitHub Refresh</label>
-                  <div class="location-input">
-                    <input type="number" id="pref-github-interval" value="900" min="60" max="3600" style="width:80px;">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-github-interval">GitHub Refresh</label>
+                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-github-interval" value="900" min="60" max="3600">
+                </div>
+              </div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Graphs</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-min-point-spacing">Minimum point spacing / bar width</label>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" class="d-input d-input-sm w-20 min-w-0" id="pref-min-point-spacing" value="10" min="2" max="50">
+                    <span class="text-xs text-muted">pixels</span>
                   </div>
                 </div>
               </div>
-              <div class="pref-section">
-                <h3>Graphs</h3>
-                <div class="pref-row">
-                  <label>Minimum point spacing / bar width</label>
-                  <div class="location-input">
-                    <input type="number" id="pref-min-point-spacing" value="10" min="2" max="50" style="width:80px;">
-                    <span class="small">pixels</span>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">GitHub</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-github-token">API Key</label>
+                  <div class="flex min-w-0 items-center gap-1.5">
+                    <input type="password" class="d-input d-input-sm w-48 min-w-0" id="pref-github-token" placeholder="ghp_xxxxxxxxxxxx">
+                    <button type="button" class="d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="toggleGithubToken" title="Show/hide token"><i class="fas fa-eye"></i></button>
                   </div>
                 </div>
-              </div>
-              <div class="pref-section">
-                <h3>GitHub</h3>
-                <div class="pref-row">
-                  <label>API Key</label>
-                  <div class="location-input">
-                    <input type="password" id="pref-github-token" placeholder="ghp_xxxxxxxxxxxx" style="flex:1;">
-                    <button class="btn-small" id="toggleGithubToken" title="Show/hide token"><i class="fas fa-eye"></i></button>
-                  </div>
-                </div>
-                <div class="pref-row">
-                  <label>Refresh Now</label>
-                  <button class="btn-small" id="githubRefreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">Refresh Now</label>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="githubRefreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
                 </div>
               </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Data</h3>
-                <div class="pref-row">
-                  <label>Clear cached data</label>
-                  <button class="btn-small" id="clearCacheBtn"><i class="fas fa-trash"></i> Clear Cache</button>
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Data</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">Clear cached data</label>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="clearCacheBtn"><i class="fas fa-trash"></i> Clear Cache</button>
                 </div>
-                <div class="pref-row">
-                  <label>Reset module order</label>
-                  <button class="btn-small" id="resetOrderBtn"><i class="fas fa-undo"></i> Reset Order</button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">Reset module order</label>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="resetOrderBtn"><i class="fas fa-undo"></i> Reset Order</button>
                 </div>
               </div>
-              <div class="pref-section">
-                <h3>Configuration</h3>
-                <div class="pref-row">
-                  <label>Export</label>
-                  <button class="btn-small" id="exportConfigBtn"><i class="fas fa-download"></i> Export Config</button>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Configuration</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">Export</label>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="exportConfigBtn"><i class="fas fa-download"></i> Export Config</button>
                 </div>
-                <div class="pref-row">
-                  <label>Import</label>
-                  <div style="display:flex; gap:8px; align-items:center;">
-                    <input type="file" id="importConfigFile" accept=".json" style="display:none;">
-                    <button class="btn-small" id="importConfigBtn"><i class="fas fa-upload"></i> Import Config</button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">Import</label>
+                  <div class="flex items-center gap-2">
+                    <input type="file" class="hidden" id="importConfigFile" accept=".json">
+                    <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="importConfigBtn"><i class="fas fa-upload"></i> Import Config</button>
                   </div>
                 </div>
-                <div class="pref-row">
-                  <label>Config Name</label>
-                  <div style="display:flex; gap:8px; align-items:center;">
-                    <input type="text" id="configNameInput" placeholder="Enter config name" style="max-width:200px;">
-                    <button class="btn-small" id="uploadConfigBtn"><i class="fas fa-upload"></i> Upload</button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="configNameInput">Config Name</label>
+                  <div class="flex min-w-0 items-center gap-2">
+                    <input type="text" class="d-input d-input-sm w-48 min-w-0" id="configNameInput" placeholder="Enter config name">
+                    <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="uploadConfigBtn"><i class="fas fa-upload"></i> Upload</button>
                   </div>
                 </div>
-                <div class="pref-row" style="align-items:flex-start;">
-                  <label style="margin-top:4px;">Stored Configs</label>
-                  <div style="flex:1; display:flex; flex-direction:column; gap:8px; padding-left:12px;">
-                    <div id="serverConfigsList" style="min-height:100px; border:1px solid var(--app-border); border-radius:6px; padding:8px; background:var(--panel2);">
-                      <div class="small" style="color:var(--muted);">Loading...</div>
+                <div class="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="mt-1 text-[13px] font-medium">Stored Configs</label>
+                  <div class="flex min-w-0 flex-1 flex-col gap-2 pl-3">
+                    <div class="flex min-h-[100px] flex-col gap-2 rounded-field border border-line bg-base-300 p-2" id="serverConfigsList">
+                      <div class="text-xs text-muted">Loading...</div>
                     </div>
                   </div>
                 </div>
@@ -463,175 +458,172 @@ if ('serviceWorker' in navigator) {
         </div>
 
         <!-- Calendar Tab -->
-        <div class="tab-content" id="tab-calendar">
-          <p class="small" style="color:var(--muted); margin:0 0 12px 0;">Tip: <span class="mono">+</span> on the Calendar, Week, or Upcoming Events card opens add-event here. <span class="mono">+</span> on Next Todos opens the add-todo dialog.</p>
-          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px; align-items:start;">
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-calendar">
+          <p class="mb-3 text-xs text-muted">Tip: <span class="font-mono">+</span> on the Calendar, Week, or Upcoming Events card opens add-event here. <span class="font-mono">+</span> on Next Todos opens the add-todo dialog.</p>
+          <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
             <!-- Column 1: Settings -->
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Month View Settings</h3>
-                <div class="pref-row">
-                  <label>Dim weekends</label>
-                  <input type="checkbox" id="pref-dim-weekends" title="Show Saturday and Sunday dimmer">
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Month View Settings</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-dim-weekends">Dim weekends</label>
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="pref-dim-weekends" title="Show Saturday and Sunday dimmer">
                 </div>
-                <div class="pref-row">
-                  <label>Darker Sat/Sun background</label>
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <input type="checkbox" id="pref-weekend-shade" title="Tint weekend cells (month and week views)">
-                    <button type="button" class="btn-small" id="pref-weekend-shade-color-btn" title="Weekend tint colour and opacity (0–100%)"><i class="fas fa-paint-brush"></i> Colour</button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-weekend-shade">Darker Sat/Sun background</label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="pref-weekend-shade" title="Tint weekend cells (month and week views)">
+                    <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="pref-weekend-shade-color-btn" title="Weekend tint colour and opacity (0–100%)"><i class="fas fa-paint-brush"></i> Colour</button>
                   </div>
                 </div>
-                <div class="pref-row">
-                  <label>Time-off / holidays tint</label>
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <input type="checkbox" id="pref-timeoff-shade" title="Tint days from JSON import below">
-                    <button type="button" class="btn-small" id="pref-timeoff-color-btn" title="Time-off tint colour and opacity (0–100%)"><i class="fas fa-paint-brush"></i> Colour</button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-timeoff-shade">Time-off / holidays tint</label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="pref-timeoff-shade" title="Tint days from JSON import below">
+                    <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="pref-timeoff-color-btn" title="Time-off tint colour and opacity (0–100%)"><i class="fas fa-paint-brush"></i> Colour</button>
                   </div>
                 </div>
-                <p class="small" style="color:var(--muted); margin:0;">Weekend and time-off tints open a dialog with opacity 0–100% so backgrounds can stay semi-transparent.</p>
+                <p class="text-xs text-muted">Weekend and time-off tints open a dialog with opacity 0–100% so backgrounds can stay semi-transparent.</p>
               </div>
-              <div class="pref-section">
-                <h3>Time-off &amp; holidays (JSON)</h3>
-                <p class="small" style="color:var(--muted); margin-bottom:8px;">Each day can include a <span class="mono">title</span> (shown on hover). One file per calendar year: <span class="mono">{"year":2026,"days":[{"date":"01-01","title":"New Year"}]}</span> — <span class="mono">date</span> may be <span class="mono">MM-DD</span> when <span class="mono">year</span> is set. Also: <span class="mono">[{"date":"2026-01-01","title":"…"}]</span>, <span class="mono">{"dates":[…]}</span>, <span class="mono">{"byYear":{"2026":["01-01",{"date":"01-06","title":"…"}]}}</span>, or legacy <span class="mono">["2026-01-01"]</span>.</p>
-                <textarea id="cal-timeoff-json" rows="10" style="width:100%; font-family:monospace; font-size:12px; box-sizing:border-box;" spellcheck="false" placeholder='{"year":2026,"days":[{"date":"01-01","title":"New Year"}]}'></textarea>
-                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-                  <button type="button" class="btn-small" id="cal-timeoff-import-merge-btn"><i class="fas fa-file-import"></i> Merge import</button>
-                  <button type="button" class="btn-small" id="cal-timeoff-replace-btn"><i class="fas fa-sync"></i> Replace all</button>
-                  <button type="button" class="btn-small" id="cal-timeoff-export-btn"><i class="fas fa-download"></i> Export</button>
-                  <button type="button" class="btn-small" id="cal-timeoff-clear-btn"><i class="fas fa-eraser"></i> Clear dates</button>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Time-off &amp; holidays (JSON)</h3>
+                <p class="mb-2 text-xs text-muted [overflow-wrap:anywhere]">Each day can include a <span class="font-mono">title</span> (shown on hover). One file per calendar year: <span class="font-mono">{"year":2026,"days":[{"date":"01-01","title":"New Year"}]}</span> — <span class="font-mono">date</span> may be <span class="font-mono">MM-DD</span> when <span class="font-mono">year</span> is set. Also: <span class="font-mono">[{"date":"2026-01-01","title":"…"}]</span>, <span class="font-mono">{"dates":[…]}</span>, <span class="font-mono">{"byYear":{"2026":["01-01",{"date":"01-06","title":"…"}]}}</span>, or legacy <span class="font-mono">["2026-01-01"]</span>.</p>
+                <textarea class="d-textarea d-textarea-sm w-full font-mono text-xs" id="cal-timeoff-json" rows="10" spellcheck="false" placeholder='{"year":2026,"days":[{"date":"01-01","title":"New Year"}]}'></textarea>
+                <div class="mt-2.5 flex flex-wrap gap-2">
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="cal-timeoff-import-merge-btn"><i class="fas fa-file-import"></i> Merge import</button>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="cal-timeoff-replace-btn"><i class="fas fa-sync"></i> Replace all</button>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="cal-timeoff-export-btn"><i class="fas fa-download"></i> Export</button>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="cal-timeoff-clear-btn"><i class="fas fa-eraser"></i> Clear dates</button>
                 </div>
               </div>
-              <div class="pref-section">
-                <h3>Week View Settings</h3>
-                <div class="pref-row">
-                  <label>Work week only</label>
-                  <input type="checkbox" id="pref-work-week" title="Show only Monday to Friday">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Week View Settings</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-work-week">Work week only</label>
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="pref-work-week" title="Show only Monday to Friday">
                 </div>
-                <div class="pref-row">
-                  <label>Week starts on</label>
-                  <select id="pref-week-start-day">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-week-start-day">Week starts on</label>
+                  <select class="d-select d-select-sm w-auto min-w-0" id="pref-week-start-day">
                     <option value="0">Sunday</option>
                     <option value="1">Monday</option>
                     <option value="6">Saturday</option>
                   </select>
                 </div>
               </div>
-              <div class="pref-section">
-                <h3>Todos <button class="btn-small" id="addTodoBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <div class="module-list" id="todosList" style="max-height:300px; overflow-y:auto;"></div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Todos <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addTodoBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <div class="module-list flex max-h-[300px] min-w-0 flex-col gap-2 overflow-y-auto" id="todosList"></div>
               </div>
             </div>
 
             <!-- Column 2: Events -->
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Events <button class="btn-small" id="addEventBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <div class="module-list" id="eventsList" style="max-height:400px; overflow-y:auto;"></div>
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Events <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addEventBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <div class="module-list flex max-h-[400px] min-w-0 flex-col gap-2 overflow-y-auto" id="eventsList"></div>
               </div>
-              <div class="pref-section" id="eventForm" style="display:none;">
-                <h3>Add / Edit Event</h3>
+              <!-- Shown with style.display = 'block'; the Escape handler reads it (trap 9) -->
+              <div class="mb-6 last:mb-0" id="eventForm" style="display:none;">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Add / Edit Event</h3>
                 <input type="hidden" id="event-id">
-                <div class="pref-row">
-                  <label>Title</label>
-                  <input type="text" id="event-title" placeholder="Event title" style="flex:1;">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="event-title">Title</label>
+                  <input type="text" class="d-input d-input-sm min-w-0 flex-1" id="event-title" placeholder="Event title">
                 </div>
-                <div class="pref-row">
-                  <label>Date</label>
-                  <input type="date" id="event-date" style="width:180px;">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="event-date">Date</label>
+                  <input type="date" class="d-input d-input-sm w-44 min-w-0" id="event-date">
                 </div>
-                <div class="pref-row">
-                  <label>Time</label>
-                  <input type="time" id="event-time" style="width:120px;">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="event-time">Time</label>
+                  <input type="time" class="d-input d-input-sm w-32 min-w-0" id="event-time">
                 </div>
-                <div class="pref-row">
-                  <label></label>
-                  <div>
-                    <button class="btn-small" id="saveEventBtn"><i class="fas fa-check"></i> Save</button>
-                    <button class="btn-small" id="cancelEventBtn"><i class="fas fa-times"></i> Cancel</button>
-                  </div>
+                <div class="flex items-center justify-end gap-2 py-2.5">
+                  <button type="button" class="d-btn d-btn-sm d-btn-primary font-normal" id="saveEventBtn"><i class="fas fa-check"></i> Save</button>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="cancelEventBtn"><i class="fas fa-times"></i> Cancel</button>
                 </div>
               </div>
             </div>
 
             <!-- Column 3: ICS Calendars -->
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>ICS Calendar Cache</h3>
-                <div class="pref-row">
-                  <label>Cache Duration (minutes)</label>
-                  <input type="number" id="ics-cache-ttl" min="1" max="1440" value="15" style="width:100px;">
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">ICS Calendar Cache</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="ics-cache-ttl">Cache Duration (minutes)</label>
+                  <input type="number" class="d-input d-input-sm w-24 min-w-0" id="ics-cache-ttl" min="1" max="1440" value="15">
                 </div>
-                <div class="pref-row">
-                  <label>Refresh Calendars</label>
-                  <button class="btn-small" id="refreshICSCalendarsBtn"><i class="fas fa-sync-alt"></i> Refresh Now</button>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">Refresh Calendars</label>
+                  <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="refreshICSCalendarsBtn"><i class="fas fa-sync-alt"></i> Refresh Now</button>
                 </div>
-                <p class="small" style="color:var(--muted); margin-top:8px;">Calendars are cached to reduce API calls. Use refresh to update immediately.</p>
+                <p class="mt-2 text-xs text-muted">Calendars are cached to reduce API calls. Use refresh to update immediately.</p>
               </div>
-              <div class="pref-section">
-                <h3>ICS Calendars <button class="btn-small" id="addICSCalendarBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <p class="small" style="color:var(--muted); margin-bottom:16px;">Add external ICS calendar sources. Events from enabled calendars will be merged with your local events.</p>
-                <div class="module-list" id="icsCalendarsList" style="max-height:400px; overflow-y:auto;"></div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">ICS Calendars <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addICSCalendarBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <p class="mb-4 text-xs text-muted">Add external ICS calendar sources. Events from enabled calendars will be merged with your local events.</p>
+                <div class="module-list flex max-h-[400px] min-w-0 flex-col gap-2 overflow-y-auto" id="icsCalendarsList"></div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Search Tab -->
-        <div class="tab-content" id="tab-search">
-          <div class="sub-tabs">
-            <button class="sub-tab active" data-subtab="search-settings"><i class="fas fa-cog"></i> Settings & Engines</button>
-            <button class="sub-tab" data-subtab="search-history"><i class="fas fa-history"></i> History</button>
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-search">
+          <div class="d-tabs d-tabs-border mb-5 border-b border-line" role="tablist">
+            <button type="button" class="sub-tab d-tab active d-tab-active gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-subtab="search-settings"><i class="fas fa-cog"></i> Settings &amp; Engines</button>
+            <button type="button" class="sub-tab d-tab gap-2 text-[13px] font-medium text-muted hover:text-base-content [&.active]:text-primary" data-subtab="search-history"><i class="fas fa-history"></i> History</button>
           </div>
-          <div class="sub-tab-content active" id="subtab-search-settings">
-            <div class="pref-section">
-              <h3>Search Settings</h3>
-              <div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:12px;">
-                <div style="display:flex; align-items:center; gap:8px; padding:8px; border:1px solid var(--app-border); border-radius:6px; min-width:0; overflow:hidden;">
-                  <input type="checkbox" id="pref-same-tab-search" checked style="cursor:pointer; flex-shrink:0;">
-                  <label for="pref-same-tab-search" style="cursor:pointer; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">Open In Current Tab on Search</label>
+          <div class="sub-tab-content active hidden min-h-0 flex-1 flex-col [&.active]:flex" id="subtab-search-settings">
+            <div class="mb-6 last:mb-0">
+              <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Search Settings</h3>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="flex min-w-0 items-center gap-2 overflow-hidden rounded-field border border-line p-2">
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary shrink-0" id="pref-same-tab-search" checked>
+                  <label class="min-w-0 cursor-pointer truncate text-[13px]" for="pref-same-tab-search">Open In Current Tab on Search</label>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px; padding:8px; border:1px solid var(--app-border); border-radius:6px; min-width:0; overflow:hidden;">
-                  <input type="checkbox" id="pref-switch-engine" checked style="cursor:pointer; flex-shrink:0;">
-                  <label for="pref-switch-engine" style="cursor:pointer; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">Switch to Search Engine</label>
+                <div class="flex min-w-0 items-center gap-2 overflow-hidden rounded-field border border-line p-2">
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary shrink-0" id="pref-switch-engine" checked>
+                  <label class="min-w-0 cursor-pointer truncate text-[13px]" for="pref-switch-engine">Switch to Search Engine</label>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px; padding:8px; border:1px solid var(--app-border); border-radius:6px; min-width:0; overflow:hidden;">
-                  <input type="checkbox" id="pref-direct-visit-urls" checked style="cursor:pointer; flex-shrink:0;">
-                  <label for="pref-direct-visit-urls" style="cursor:pointer; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">Direct Visit URLs from Search</label>
+                <div class="flex min-w-0 items-center gap-2 overflow-hidden rounded-field border border-line p-2">
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary shrink-0" id="pref-direct-visit-urls" checked>
+                  <label class="min-w-0 cursor-pointer truncate text-[13px]" for="pref-direct-visit-urls">Direct Visit URLs from Search</label>
                 </div>
-                <div style="min-width:0;"></div>
               </div>
             </div>
-            <div class="pref-section">
-              <h3>Search Engines</h3>
-              <p class="small" style="color:var(--muted); margin-bottom:16px;">Enable or disable search engines. Only enabled engines will appear in the search dropdown.</p>
-              <div id="searchEnginesList" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:12px; max-width:100%;"></div>
+            <div class="mb-6 last:mb-0">
+              <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Search Engines</h3>
+              <p class="mb-4 text-xs text-muted">Enable or disable search engines. Only enabled engines will appear in the search dropdown.</p>
+              <div class="grid max-w-full grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3" id="searchEnginesList"></div>
             </div>
           </div>
-          <div class="sub-tab-content" id="subtab-search-history">
-            <div class="pref-section" style="display:flex; flex-direction:column; flex:1; min-height:0;">
-              <h3>Search History</h3>
-              <div class="pref-row">
-                <label>Search in history</label>
-                <input type="text" id="searchHistoryFilter" placeholder="Filter searches..." style="flex:1;">
+          <div class="sub-tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="subtab-search-history">
+            <div class="mb-6 flex min-h-0 flex-1 flex-col last:mb-0">
+              <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Search History</h3>
+              <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                <label class="text-[13px] font-medium" for="searchHistoryFilter">Search in history</label>
+                <input type="text" class="d-input d-input-sm min-w-0 flex-1" id="searchHistoryFilter" placeholder="Filter searches...">
               </div>
-              <div class="pref-row">
+              <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                 <label></label>
-                <button class="btn-small" id="clearSearchHistoryBtn"><i class="fas fa-trash"></i> Clear All</button>
+                <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="clearSearchHistoryBtn"><i class="fas fa-trash"></i> Clear All</button>
               </div>
-              <div class="module-list" id="searchHistoryList" style="flex:1; overflow-y:auto; margin-top:12px; min-height:0;"></div>
+              <div class="module-list mt-3 flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto" id="searchHistoryList"></div>
             </div>
           </div>
         </div>
 
         <!-- Layout Tab -->
-        <div class="tab-content" id="tab-layout">
-          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:20px; align-items:start;">
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Layout Settings</h3>
-                <div class="pref-row">
-                  <label>Max Width</label>
-                  <select id="layoutMaxWidth">
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-layout">
+          <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Layout Settings</h3>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="layoutMaxWidth">Max Width</label>
+                  <select class="d-select d-select-sm w-auto min-w-0" id="layoutMaxWidth">
                     <option value="30">30%</option>
                     <option value="40">40%</option>
                     <option value="50">50%</option>
@@ -642,9 +634,9 @@ if ('serviceWorker' in navigator) {
                     <option value="100">100%</option>
                   </select>
                 </div>
-                <div class="pref-row">
-                  <label>Total Columns</label>
-                  <select id="layoutColumns">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="layoutColumns">Total Columns</label>
+                  <select class="d-select d-select-sm w-auto min-w-0" id="layoutColumns">
                     <option value="1">1</option>
                     <option value="2">2</option>
                     <option value="3">3</option>
@@ -653,150 +645,151 @@ if ('serviceWorker' in navigator) {
                 </div>
               </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Spans</h3>
-                <p class="small" style="color:var(--muted); margin:10px 0 0 0; max-width:52em;">Set each module span next to its height mode in the Modules tab.</p>
+            <div class="flex min-w-0 flex-col gap-5 lg:col-span-2">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Spans</h3>
+                <p class="mt-2.5 max-w-[52em] text-xs text-muted">Set each module span next to its height mode in the Modules tab.</p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Modules Tab -->
-        <div class="tab-content" id="tab-modules">
-          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px; align-items:start;">
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Module Settings</h3>
-                <div class="module-list" id="moduleList"></div>
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-modules">
+          <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Module Settings</h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="moduleList"></div>
               </div>
-              <div class="pref-section">
-                <h3>Monitoring Modules <button class="btn-small" id="addMonitorBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <p class="small" style="color:var(--muted); margin:0 0 8px 0;">Tip: the <span class="mono">+</span> on the Monitoring card opens the same add dialog.</p>
-                <div class="pref-row">
-                  <label>Monitoring card height mode</label>
-                  <select data-module-height-single="monitoring">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Monitoring Modules <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addMonitorBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <p class="mb-2 text-xs text-muted">Tip: the <span class="font-mono">+</span> on the Monitoring card opens the same add dialog.</p>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">Monitoring card height mode</label>
+                  <select class="d-select d-select-sm w-auto min-w-0" data-module-height-single="monitoring">
                     <option value="auto">Auto</option>
                     <option value="oneX">1x</option>
                     <option value="double">2x</option>
                     <option value="fit">Fit</option>
                   </select>
                 </div>
-                <div class="pref-row">
-                  <label>Monitoring card columns</label>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <select id="monitor-columns">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="monitor-columns">Monitoring card columns</label>
+                  <div class="flex items-center gap-2">
+                    <select class="d-select d-select-sm w-auto min-w-0" id="monitor-columns">
                       <option value="1">1</option>
                       <option value="2">2</option>
                       <option value="3">3</option>
                     </select>
-                    <div class="monitor-layout-buttons">
-                      <button type="button" class="monitor-layout-btn" data-cols="1" title="1 monitor per row"><i class="fas fa-bars"></i></button>
-                      <button type="button" class="monitor-layout-btn" data-cols="2" title="2 monitors per row"><i class="fas fa-th-large"></i></button>
-                      <button type="button" class="monitor-layout-btn" data-cols="3" title="3 monitors per row"><i class="fas fa-th"></i></button>
+                    <div class="monitor-layout-buttons flex gap-2">
+                      <button type="button" class="monitor-layout-btn d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal text-muted hover:border-primary hover:text-primary [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content" data-cols="1" title="1 monitor per row"><i class="fas fa-bars"></i></button>
+                      <button type="button" class="monitor-layout-btn d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal text-muted hover:border-primary hover:text-primary [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content" data-cols="2" title="2 monitors per row"><i class="fas fa-th-large"></i></button>
+                      <button type="button" class="monitor-layout-btn d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal text-muted hover:border-primary hover:text-primary [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content" data-cols="3" title="3 monitors per row"><i class="fas fa-th"></i></button>
                     </div>
                   </div>
                 </div>
-                <div class="pref-row">
-                  <label>Show favicons (HTTPS)</label>
-                  <input type="checkbox" id="monitor-show-favicons">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="monitor-show-favicons">Show favicons (HTTPS)</label>
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="monitor-show-favicons">
                 </div>
-                <div class="pref-row">
-                  <label>Check timeout (seconds)</label>
-                  <input type="number" id="monitor-timeout" min="1" max="120" value="10" style="width:80px;">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="monitor-timeout">Check timeout (seconds)</label>
+                  <input type="number" class="d-input d-input-sm w-20 min-w-0" id="monitor-timeout" min="1" max="120" value="10">
                 </div>
-                <div class="module-list" id="monitorModuleList"></div>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="monitorModuleList"></div>
               </div>
-              <div class="pref-section">
-                <h3>SNMP Modules <button class="btn-small" id="addSnmpBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <p class="small" style="color:var(--muted); margin:0 0 8px 0;">Tip: the <span class="mono">+</span> on the SNMP card opens the same add dialog.</p>
-                <div class="pref-row">
-                  <label>SNMP card height mode</label>
-                  <select data-module-height-single="snmp">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">SNMP Modules <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addSnmpBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <p class="mb-2 text-xs text-muted">Tip: the <span class="font-mono">+</span> on the SNMP card opens the same add dialog.</p>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium">SNMP card height mode</label>
+                  <select class="d-select d-select-sm w-auto min-w-0" data-module-height-single="snmp">
                     <option value="auto">Auto</option>
                     <option value="oneX">1x</option>
                     <option value="double">2x</option>
                     <option value="fit">Fit</option>
                   </select>
                 </div>
-                <div class="module-list" id="snmpModuleList"></div>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="snmpModuleList"></div>
               </div>
-              <div class="pref-section">
-                <h3>GitHub Modules <button class="btn-small" id="addGitHubBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <div class="module-list" id="githubModuleList"></div>
-              </div>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>Calendar Modules</h3>
-                <div class="module-list" id="calendarModuleList"></div>
-              </div>
-              <div class="pref-section">
-                <h3>Todo Modules</h3>
-                <div class="module-list" id="todoModuleList"></div>
-              </div>
-              <div class="pref-section">
-                <h3>RSS Modules <button class="btn-small" id="addRssBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <div class="module-list" id="rssModuleList"></div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">GitHub Modules <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addGitHubBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="githubModuleList"></div>
               </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:20px;">
-              <div class="pref-section">
-                <h3>SMBIOS Modules</h3>
-                <div class="module-list" id="smbiosModuleList"></div>
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Calendar Modules</h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="calendarModuleList"></div>
               </div>
-              <div class="pref-section">
-                <h3>History Modules</h3>
-                <div class="module-list" id="historyModuleList"></div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Todo Modules</h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="todoModuleList"></div>
               </div>
-              <div class="pref-section">
-                <h3>Disk Modules <button class="btn-small" id="addDiskBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <div class="module-list" id="diskModuleList"></div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">RSS Modules <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addRssBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="rssModuleList"></div>
               </div>
-              <div class="pref-section">
-                <h3>World clock <button type="button" class="btn-small" id="addWorldClockBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <div class="module-list" id="worldclockModuleList"></div>
-                <div class="pref-row">
-                  <label>Your time zone label</label>
-                  <input type="text" id="pref-worldclock-local-label" placeholder="Blank = automatic (e.g. Athens from Europe/Athens)" style="max-width:260px;" autocomplete="off" spellcheck="false" title="Shown on the first row of the World clock card instead of the automatic name">
+            </div>
+            <div class="flex min-w-0 flex-col gap-5">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">SMBIOS Modules</h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="smbiosModuleList"></div>
+              </div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">History Modules</h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="historyModuleList"></div>
+              </div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Disk Modules <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addDiskBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="diskModuleList"></div>
+              </div>
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">World clock <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addWorldClockBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="worldclockModuleList"></div>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-worldclock-local-label">Your time zone label</label>
+                  <input type="text" class="d-input d-input-sm w-48 min-w-0" id="pref-worldclock-local-label" placeholder="Blank = automatic (e.g. Athens from Europe/Athens)" autocomplete="off" spellcheck="false" title="Shown on the first row of the World clock card instead of the automatic name">
                 </div>
-                <div class="pref-row">
-                  <label>Two columns on dashboard</label>
-                  <input type="checkbox" id="pref-worldclock-two-cols" title="Show clocks in two columns inside the World clock card">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-worldclock-two-cols">Two columns on dashboard</label>
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="pref-worldclock-two-cols" title="Show clocks in two columns inside the World clock card">
                 </div>
-                <div class="pref-row">
-                  <label>Converter on dashboard card</label>
-                  <input type="checkbox" id="pref-worldclock-calc-enabled" title="Show your local UTC offset → target zone (IANA or common codes) on the World clock card">
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <label class="text-[13px] font-medium" for="pref-worldclock-calc-enabled">Converter on dashboard card</label>
+                  <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="pref-worldclock-calc-enabled" title="Show your local UTC offset → target zone (IANA or common codes) on the World clock card">
                 </div>
-                <p class="small" style="color:var(--muted); margin:8px 0 12px 0;">Use <a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones" target="_blank" rel="noreferrer">IANA</a> names (e.g. <span class="mono">Europe/Athens</span>).</p>
+                <p class="mt-2 mb-3 text-xs text-muted">Use <a class="underline" href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones" target="_blank" rel="noreferrer">IANA</a> names (e.g. <span class="font-mono">Europe/Athens</span>).</p>
                 <datalist id="worldclock-tz-suggestions"></datalist>
-                <div class="module-list" id="worldclockList" style="max-height:320px; overflow-y:auto;"></div>
+                <div class="module-list flex max-h-[320px] min-w-0 flex-col gap-2 overflow-y-auto" id="worldclockList"></div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Quicklinks Tab -->
-        <div class="tab-content" id="tab-quicklinks">
-          <p class="small" style="color:var(--muted); margin:0 0 12px 0;">Tip: use the <span class="mono">+</span> on the Quick Links card to add a link without opening Preferences.</p>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; align-items:start;">
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-quicklinks">
+          <p class="mb-3 text-xs text-muted">Tip: use the <span class="font-mono">+</span> on the Quick Links card to add a link without opening Preferences.</p>
+          <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
             <!-- Left Column: Settings -->
-            <div>
-              <div class="pref-section">
-                <h3>Layout</h3>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; align-items:start;">
-                  <div class="layout-buttons">
-                    <button class="layout-btn" data-cols="1" title="1 link per row"><i class="fas fa-bars"></i></button>
-                    <button class="layout-btn" data-cols="2" title="2 links per row"><i class="fas fa-th-large"></i></button>
-                    <button class="layout-btn" data-cols="3" title="3 links per row"><i class="fas fa-th"></i></button>
+            <div class="min-w-0">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Layout</h3>
+                <div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
+                  <div class="layout-buttons flex gap-2">
+                    <button type="button" class="layout-btn d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal text-muted hover:border-primary hover:text-primary [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content" data-cols="1" title="1 link per row"><i class="fas fa-bars"></i></button>
+                    <button type="button" class="layout-btn d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal text-muted hover:border-primary hover:text-primary [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content" data-cols="2" title="2 links per row"><i class="fas fa-th-large"></i></button>
+                    <button type="button" class="layout-btn d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal text-muted hover:border-primary hover:text-primary [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content" data-cols="3" title="3 links per row"><i class="fas fa-th"></i></button>
                   </div>
-                  <div style="display:flex; flex-direction:column; gap:8px;">
-                    <label style="display:flex; align-items:center; gap:8px;">
-                      <input type="checkbox" id="quicklinksIconsOnly">
+                  <div class="flex flex-col gap-2">
+                    <label class="flex cursor-pointer items-center gap-2 text-[13px]">
+                      <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="quicklinksIconsOnly">
                       <span>Icons Only</span>
                     </label>
-                    <label id="quicklinksEqualSizeLabel" style="display:flex; align-items:center; gap:8px; opacity:0.5; pointer-events:none;">
-                      <input type="checkbox" id="quicklinksEqualSize" disabled>
+                    <!-- quicklinks.js sets opacity and pointer-events inline while Icons Only is off -->
+                    <label class="pointer-events-none flex cursor-pointer items-center gap-2 text-[13px] opacity-50" id="quicklinksEqualSizeLabel">
+                      <input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="quicklinksEqualSize" disabled>
                       <span>Button Size Equal to icon</span>
                     </label>
                   </div>
@@ -805,196 +798,107 @@ if ('serviceWorker' in navigator) {
             </div>
 
             <!-- Right Column: Quick Links -->
-            <div>
-              <div class="pref-section">
-                <h3>Quick Links <button class="btn-small" id="addQuicklinkBtn"><i class="fas fa-plus"></i> Add</button></h3>
-                <div class="module-list" id="quicklinksList"></div>
+            <div class="min-w-0">
+              <div class="mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Quick Links <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal tracking-normal normal-case hover:border-primary hover:text-primary" id="addQuicklinkBtn"><i class="fas fa-plus"></i> Add</button></h3>
+                <div class="module-list flex min-w-0 flex-col gap-2" id="quicklinksList"></div>
               </div>
             </div>
           </div>
         </div>
 
 
-        <!-- About Tab -->
         <!-- Weather Tab -->
-        <div class="tab-content" id="tab-weather">
-          <div class="pref-section">
-            <h3>Location</h3>
-            <div class="pref-row">
-              <label>Search Location</label>
-              <div class="location-input">
-                <input type="text" id="pref-weather-location" placeholder="e.g., Athens, Greece">
-                <button class="btn-small" id="searchLocationBtn"><i class="fas fa-search"></i></button>
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-weather">
+          <div class="mb-6 last:mb-0">
+            <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Location</h3>
+            <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+              <label class="text-[13px] font-medium" for="pref-weather-location">Search Location</label>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <input type="text" class="d-input d-input-sm w-48 min-w-0" id="pref-weather-location" placeholder="e.g., Athens, Greece">
+                <button type="button" class="d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="searchLocationBtn"><i class="fas fa-search"></i></button>
               </div>
             </div>
-            <div class="pref-row" id="locationResultsRow" style="display:none;">
-              <label>Select</label>
-              <div class="location-input">
-                <select id="pref-location-results"></select>
-                <button class="btn-small" id="setLocationBtn"><i class="fas fa-check"></i> Set</button>
+            <!-- Shown with style.display = 'flex' -->
+            <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0" id="locationResultsRow" style="display:none;">
+              <label class="text-[13px] font-medium" for="pref-location-results">Select</label>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <select class="d-select d-select-sm w-48 min-w-0" id="pref-location-results"></select>
+                <button type="button" class="d-btn d-btn-sm border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="setLocationBtn"><i class="fas fa-check"></i> Set</button>
               </div>
             </div>
-            <div class="pref-row" id="currentLocationRow">
-              <label>Current Location</label>
-              <span class="location-display" id="currentLocationDisplay">Not set</span>
+            <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0" id="currentLocationRow">
+              <label class="text-[13px] font-medium">Current Location</label>
+              <span class="text-[13px] text-muted" id="currentLocationDisplay">Not set</span>
             </div>
           </div>
-          <div class="pref-section">
-            <h3>API Settings</h3>
-            <div class="pref-row">
-              <label>Provider</label>
-              <select id="pref-weather-provider">
+          <div class="mb-6 last:mb-0">
+            <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">API Settings</h3>
+            <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+              <label class="text-[13px] font-medium" for="pref-weather-provider">Provider</label>
+              <select class="d-select d-select-sm w-auto min-w-0" id="pref-weather-provider">
                 <option value="openmeteo">Open-Meteo (Free, no key)</option>
                 <option value="openweathermap">OpenWeatherMap (Requires key)</option>
                 <option value="weatherapi">WeatherAPI.com (Requires key)</option>
               </select>
             </div>
-            <div class="pref-row">
-              <label>API Key</label>
-              <div class="location-input">
-                <input type="password" id="pref-weather-api-key" placeholder="Enter API key if required">
-                <button class="btn-small" id="toggleWeatherApiKey" title="Show/Hide"><i class="fas fa-eye"></i></button>
+            <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+              <label class="text-[13px] font-medium" for="pref-weather-api-key">API Key</label>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <input type="password" class="d-input d-input-sm w-48 min-w-0" id="pref-weather-api-key" placeholder="Enter API key if required">
+                <button type="button" class="d-btn d-btn-sm d-btn-square border-line bg-base-100 font-normal hover:border-primary hover:text-primary" id="toggleWeatherApiKey" title="Show/Hide"><i class="fas fa-eye"></i></button>
               </div>
             </div>
-            <div class="pref-row">
+            <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
               <label></label>
-              <div class="small" style="color:var(--muted);">
+              <div class="flex flex-col gap-1 text-xs text-muted">
                 <p>• Open-Meteo: Free, no API key required (default)</p>
-                <p>• OpenWeatherMap: Get key at <a href="https://openweathermap.org/api" target="_blank">openweathermap.org/api</a></p>
-                <p>• WeatherAPI.com: Get key at <a href="https://www.weatherapi.com/" target="_blank">weatherapi.com</a></p>
+                <p>• OpenWeatherMap: Get key at <a class="underline" href="https://openweathermap.org/api" target="_blank">openweathermap.org/api</a></p>
+                <p>• WeatherAPI.com: Get key at <a class="underline" href="https://www.weatherapi.com/" target="_blank">weatherapi.com</a></p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Debug Tab -->
-        <div class="tab-content" id="tab-debug">
-          <div class="pref-section">
-            <h3>Console Logging</h3>
-            <p class="small" style="color:var(--muted); margin-bottom:16px;">Enable console logging for specific modules to debug issues. Logs will appear in the browser console (frontend) and server logs (backend) when enabled. All debug logging is disabled by default.</p>
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;">
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-sw">
-                  <span>Service Worker</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-network">
-                  <span>Network</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-websocket">
-                  <span>WebSocket</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-search">
-                  <span>Search</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-app">
-                  <span>App</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-core">
-                  <span>Core</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-system">
-                  <span>System</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-weather">
-                  <span>Weather</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-github">
-                  <span>GitHub</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-rss">
-                  <span>RSS</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-layout">
-                  <span>Layout</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-preferences">
-                  <span>Preferences</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-config">
-                  <span>Config</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-calendar">
-                  <span>Calendar</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-todo">
-                  <span>Todo</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-quicklinks">
-                  <span>Quicklinks</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-timer">
-                  <span>Timer</span>
-                </label>
-              </div>
-              <div class="pref-row" style="flex-direction:column; align-items:flex-start; padding:8px 0;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="debug-bookmarks">
-                  <span>Bookmarks</span>
-                </label>
-              </div>
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-debug">
+          <div class="mb-6 last:mb-0">
+            <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Console Logging</h3>
+            <p class="mb-4 text-xs text-muted">Enable console logging for specific modules to debug issues. Logs will appear in the browser console (frontend) and server logs (backend) when enabled. All debug logging is disabled by default.</p>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-sw"><span>Service Worker</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-network"><span>Network</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-websocket"><span>WebSocket</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-search"><span>Search</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-app"><span>App</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-core"><span>Core</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-system"><span>System</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-weather"><span>Weather</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-github"><span>GitHub</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-rss"><span>RSS</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-layout"><span>Layout</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-preferences"><span>Preferences</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-config"><span>Config</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-calendar"><span>Calendar</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-todo"><span>Todo</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-quicklinks"><span>Quicklinks</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-timer"><span>Timer</span></label>
+              <label class="flex cursor-pointer items-center gap-2 py-2 text-[13px]"><input type="checkbox" class="d-toggle d-toggle-sm d-toggle-primary" id="debug-bookmarks"><span>Bookmarks</span></label>
             </div>
           </div>
         </div>
 
-        <div class="tab-content" id="tab-about">
-          <div class="pref-section about-section">
-            <div class="about-logo"><i class="fas fa-home fa-3x"></i></div>
-            <h3>LAN Index Dashboard</h3>
-            <p class="about-version">Version {{.AppVersion}}</p>
-            <p class="about-desc">A personal dashboard for monitoring your system, weather, GitHub activity, and more.</p>
-            <div class="about-links">
-              <a href="https://github.com/Earentir/homepage" target="_blank" rel="noreferrer"><i class="fab fa-github"></i> Source Code</a>
+        <!-- About Tab -->
+        <div class="tab-content hidden min-h-0 flex-1 flex-col [&.active]:flex" id="tab-about">
+          <div class="p-5 text-center">
+            <div class="mb-4 text-primary"><i class="fas fa-home fa-3x"></i></div>
+            <h3 class="mb-1 text-lg font-semibold">LAN Index Dashboard</h3>
+            <p class="mb-4 text-xs text-muted">Version {{.AppVersion}}</p>
+            <p class="mb-5 text-[13px] leading-relaxed">A personal dashboard for monitoring your system, weather, GitHub activity, and more.</p>
+            <div class="mb-5">
+              <a class="inline-flex items-center gap-1.5 text-[13px] text-primary hover:underline" href="https://github.com/Earentir/homepage" target="_blank" rel="noreferrer"><i class="fab fa-github"></i> Source Code</a>
             </div>
-            <p class="about-copyright">© {{.Year}} Earentir</p>
+            <p class="text-[11px] text-muted">© {{.Year}} Earentir</p>
           </div>
         </div>
       </div>

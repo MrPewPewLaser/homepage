@@ -530,28 +530,28 @@
 
     list.innerHTML = '';
     if (worldClockZones.length === 0) {
-      list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No extra zones. Click Add and enter an IANA zone (e.g. Europe/Athens for Greece).</div>';
+      list.innerHTML = window.prefEmptyHTML('No extra zones. Click Add and enter an IANA zone (e.g. Europe/Athens for Greece).');
       return;
     }
 
     worldClockZones.forEach(function(z, index) {
       const label = (z.label && z.label.trim()) || z.timeZone;
       const item = document.createElement('div');
-      item.className = 'module-item';
+      item.className = window.PREF_CLASS.item;
       item.draggable = true;
       item.dataset.index = String(index);
       item.innerHTML =
-        '<div class="module-icon drag-handle" style="cursor:grab;color:var(--muted);" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></div>' +
-        '<div class="module-icon"><i class="fas fa-clock"></i></div>' +
-        '<div class="module-info">' +
-        '<div class="module-name">' + (window.escapeHtml ? window.escapeHtml(label) : label) + '</div>' +
-        '<div class="module-desc mono">' + (window.escapeHtml ? window.escapeHtml(z.timeZone) : z.timeZone) + '</div>' +
-        '</div>' +
-        '<div class="module-controls">' +
-        '<button type="button" class="btn-small wc-move-up" data-i="' + index + '"' + (index === 0 ? ' disabled' : '') + ' title="Up"><i class="fas fa-arrow-up"></i></button>' +
-        '<button type="button" class="btn-small wc-move-down" data-i="' + index + '"' + (index === worldClockZones.length - 1 ? ' disabled' : '') + ' title="Down"><i class="fas fa-arrow-down"></i></button>' +
-        '<button type="button" class="btn-small wc-edit" data-i="' + index + '"><i class="fas fa-edit"></i></button>' +
-        '<button type="button" class="btn-small wc-del" data-i="' + index + '"><i class="fas fa-trash"></i></button>' +
+        window.prefHandleHTML() +
+        window.prefIconHTML('fa-clock') +
+        window.prefInfoHTML(
+          window.escapeHtml ? window.escapeHtml(label) : label,
+          '<span class="font-mono">' + (window.escapeHtml ? window.escapeHtml(z.timeZone) : z.timeZone) + '</span>'
+        ) +
+        '<div class="' + window.PREF_CLASS.itemControls + '">' +
+        '<button type="button" class="' + window.PREF_CLASS.iconBtn + ' wc-move-up" data-i="' + index + '"' + (index === 0 ? ' disabled' : '') + ' title="Up"><i class="fas fa-arrow-up"></i></button>' +
+        '<button type="button" class="' + window.PREF_CLASS.iconBtn + ' wc-move-down" data-i="' + index + '"' + (index === worldClockZones.length - 1 ? ' disabled' : '') + ' title="Down"><i class="fas fa-arrow-down"></i></button>' +
+        '<button type="button" class="' + window.PREF_CLASS.iconBtn + ' wc-edit" data-i="' + index + '"><i class="fas fa-edit"></i></button>' +
+        '<button type="button" class="' + window.PREF_CLASS.iconBtn + ' wc-del" data-i="' + index + '"><i class="fas fa-trash"></i></button>' +
         '</div>';
       list.appendChild(item);
 

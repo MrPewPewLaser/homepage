@@ -77,35 +77,27 @@ function showSpeedplaneEditDialog() {
   const config = speedplaneConfig || { name: '', host: '', port: '' };
 
   const dialog = document.createElement('div');
-  dialog.className = 'modal-overlay module-edit-overlay active';
-  dialog.innerHTML = `
-    <div class="modal module-edit" style="max-width:500px;">
-      <div class="modal-header">
-        <h2><i class="fas fa-tachometer-alt"></i> ${speedplaneConfig ? 'Edit' : 'Configure'} Speedplane</h2>
-        <button class="modal-close speedplane-dialog-close"><i class="fas fa-times"></i></button>
+  dialog.className = window.DIALOG_CLASS.overlay;
+  dialog.innerHTML = window.editDialogHTML({
+    icon: 'fas fa-tachometer-alt',
+    titleHtml: `${speedplaneConfig ? 'Edit' : 'Configure'} Speedplane`,
+    closeClass: 'speedplane-dialog-close',
+    saveId: 'speedplane-save',
+    bodyHtml: `
+      <div class="${window.PREF_CLASS.row}">
+        <label class="${window.PREF_CLASS.label}" for="speedplane-edit-name">Name (optional)</label>
+        <input type="text" class="${window.FIELD_INPUT_CLASS.text}" id="speedplane-edit-name" placeholder="e.g., Home Server" value="${config.name || ''}">
       </div>
-      <div class="modal-content">
-        <div class="pref-section">
-          <div class="pref-row">
-            <label>Name (optional)</label>
-            <input type="text" id="speedplane-edit-name" placeholder="e.g., Home Server" value="${config.name || ''}">
-          </div>
-          <div class="pref-row">
-            <label>Host / IP / URL</label>
-            <input type="text" id="speedplane-edit-host" placeholder="192.168.1.1, hostname, or http://example.com" value="${config.host || ''}">
-          </div>
-          <div class="pref-row">
-            <label>Port (optional if URL provided)</label>
-            <input type="number" id="speedplane-edit-port" placeholder="8080" min="1" max="65535" value="${config.port || ''}">
-          </div>
-        </div>
-        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
-          <button class="btn-small speedplane-dialog-close">Cancel</button>
-          <button class="btn-small" id="speedplane-save">Save</button>
-        </div>
+      <div class="${window.PREF_CLASS.row}">
+        <label class="${window.PREF_CLASS.label}" for="speedplane-edit-host">Host / IP / URL</label>
+        <input type="text" class="${window.FIELD_INPUT_CLASS.text}" id="speedplane-edit-host" placeholder="192.168.1.1, hostname, or http://example.com" value="${config.host || ''}">
       </div>
-    </div>
-  `;
+      <div class="${window.PREF_CLASS.row}">
+        <label class="${window.PREF_CLASS.label}" for="speedplane-edit-port">Port (optional if URL provided)</label>
+        <input type="number" class="${window.FIELD_INPUT_CLASS.number}" id="speedplane-edit-port" placeholder="8080" min="1" max="65535" value="${config.port || ''}">
+      </div>
+    `
+  });
   document.body.appendChild(dialog);
 
   function closeDialog() {
@@ -114,6 +106,11 @@ function showSpeedplaneEditDialog() {
 
   dialog.querySelectorAll('.speedplane-dialog-close').forEach(btn => {
     btn.addEventListener('click', closeDialog);
+  });
+
+  // A click outside the box closes it, as in the other edit dialogs
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) closeDialog();
   });
 
   document.getElementById('speedplane-save').addEventListener('click', async () => {

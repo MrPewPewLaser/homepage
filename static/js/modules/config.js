@@ -53,22 +53,20 @@ async function loadServerConfigs() {
     const configs = data.configs || [];
 
     if (configs.length === 0) {
-      listEl.innerHTML = '<div class="small" style="color:var(--muted);">No configs stored on server</div>';
+      listEl.innerHTML = '<div class="' + window.PREF_CLASS.hint + '">No configs stored on server</div>';
       return;
     }
 
     listEl.innerHTML = '';
     configs.forEach(name => {
       const item = document.createElement('div');
-      item.className = 'module-item';
-      item.style.marginBottom = '8px';
+      // #serverConfigsList spaces its rows
+      item.className = window.PREF_CLASS.item;
       item.innerHTML = `
-        <div class="module-info" style="flex:1;">
-          <div class="module-name">${window.escapeHtml(name)}</div>
-        </div>
-        <div class="module-controls">
-          <button class="btn-small download-config-btn" data-name="${window.escapeHtml(name)}" title="Download and apply"><i class="fas fa-download"></i></button>
-          <button class="btn-small delete-config-btn" data-name="${window.escapeHtml(name)}" title="Delete"><i class="fas fa-trash"></i></button>
+        ${window.prefInfoHTML(window.escapeHtml(name))}
+        <div class="${window.PREF_CLASS.itemControls}">
+          ${window.prefButtonHTML('download-config-btn', 'fa-download', `data-name="${window.escapeHtml(name)}" title="Download and apply"`)}
+          ${window.prefButtonHTML('delete-config-btn', 'fa-trash', `data-name="${window.escapeHtml(name)}" title="Delete"`)}
         </div>
       `;
 
@@ -118,7 +116,7 @@ async function loadServerConfigs() {
       listEl.appendChild(item);
     });
   } catch (err) {
-    listEl.innerHTML = '<div class="small" style="color:var(--muted);">Error loading configs: ' + err.message + '</div>';
+    listEl.innerHTML = '<div class="' + window.PREF_CLASS.hint + '">Error loading configs: ' + err.message + '</div>';
   }
 }
 

@@ -559,24 +559,24 @@ function renderDiskModuleList() {
   list.innerHTML = '';
 
   if (!diskModules || diskModules.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted); padding:10px;">No disk modules added yet. Click "Add" to create one.</div>';
+    list.innerHTML = window.prefEmptyHTML('No disk modules added yet. Click "Add" to create one.');
     return;
   }
 
   diskModules.forEach((mod, index) => {
     const item = document.createElement('div');
-    item.className = 'module-item' + (mod.enabled ? '' : ' disabled');
+    item.className = window.PREF_CLASS.item + (mod.enabled ? '' : ' disabled');
     item.innerHTML = `
-      <div class="module-icon"><i class="fas fa-hdd"></i></div>
-      <div class="module-info">
-        <div class="module-name">${mod.mountPoint === '/' ? 'Disk (Root)' : mod.mountPoint}</div>
-        <div class="module-desc">${mod.mountPoint}</div>
+      <div class="${window.PREF_CLASS.itemIcon}"><i class="fas fa-hdd"></i></div>
+      <div class="${window.PREF_CLASS.itemInfo}">
+        <div class="${window.PREF_CLASS.itemName}">${mod.mountPoint === '/' ? 'Disk (Root)' : mod.mountPoint}</div>
+        <div class="${window.PREF_CLASS.itemDesc}">${mod.mountPoint}</div>
       </div>
-      <div class="module-controls">
+      <div class="${window.PREF_CLASS.itemControls}">
         ${window.layoutSystem && window.layoutSystem.getModuleHeightModeSelectHtml ? window.layoutSystem.getModuleHeightModeSelectHtml(mod.id) : ''}
-        <button class="btn-small edit-disk-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-disk-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
-        <input type="checkbox" ${mod.enabled ? 'checked' : ''} data-index="${index}" title="Enable/disable">
+        <button class="${window.PREF_CLASS.iconBtn} edit-disk-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
+        <button class="${window.PREF_CLASS.iconBtn} delete-disk-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+        <input type="checkbox" class="${window.PREF_CLASS.toggle}" ${mod.enabled ? 'checked' : ''} data-index="${index}" title="Enable/disable">
       </div>
     `;
     list.appendChild(item);

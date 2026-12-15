@@ -128,35 +128,27 @@ function showDnsplaneEditDialog() {
   const config = dnsplaneConfig || { name: '', host: '', port: '' };
 
   const dialog = document.createElement('div');
-  dialog.className = 'modal-overlay module-edit-overlay active';
-  dialog.innerHTML =
-    '<div class="modal module-edit" style="max-width:500px;">' +
-    '<div class="modal-header">' +
-    '<h2><i class="fas fa-network-wired"></i> ' +
-    (dnsplaneConfig ? 'Edit' : 'Configure') +
-    ' DNSPlane</h2>' +
-    '<button class="modal-close dnsplane-dialog-close"><i class="fas fa-times"></i></button>' +
-    '</div>' +
-    '<div class="modal-content">' +
-    '<div class="pref-section">' +
-    '<div class="pref-row"><label>Name (optional)</label>' +
-    '<input type="text" id="dnsplane-edit-name" placeholder="e.g. Home DNS" value="' +
-    window.escapeHtml(config.name || '') +
-    '"></div>' +
-    '<div class="pref-row"><label>Host / IP</label>' +
-    '<input type="text" id="dnsplane-edit-host" placeholder="192.168.1.1" value="' +
-    window.escapeHtml(config.host || '') +
-    '"></div>' +
-    '<div class="pref-row"><label>API port</label>' +
-    '<input type="number" id="dnsplane-edit-port" placeholder="8083" min="1" max="65535" value="' +
-    (config.port ? String(config.port) : '') +
-    '"></div>' +
-    '<p class="small" style="color:var(--muted); margin:0;">Dashboard JSON path is fixed to <span class="mono">/stats/dashboard/data</span> on that port.</p>' +
-    '</div>' +
-    '<div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">' +
-    '<button class="btn-small dnsplane-dialog-close">Cancel</button>' +
-    '<button class="btn-small" id="dnsplane-save">Save</button>' +
-    '</div></div></div>';
+  dialog.className = window.DIALOG_CLASS.overlay;
+  dialog.innerHTML = window.editDialogHTML({
+    icon: 'fas fa-network-wired',
+    titleHtml: (dnsplaneConfig ? 'Edit' : 'Configure') + ' DNSPlane',
+    closeClass: 'dnsplane-dialog-close',
+    saveId: 'dnsplane-save',
+    bodyHtml:
+      '<div class="' + window.PREF_CLASS.row + '"><label class="' + window.PREF_CLASS.label + '" for="dnsplane-edit-name">Name (optional)</label>' +
+      '<input type="text" class="' + window.FIELD_INPUT_CLASS.text + '" id="dnsplane-edit-name" placeholder="e.g. Home DNS" value="' +
+      window.escapeHtml(config.name || '') +
+      '"></div>' +
+      '<div class="' + window.PREF_CLASS.row + '"><label class="' + window.PREF_CLASS.label + '" for="dnsplane-edit-host">Host / IP</label>' +
+      '<input type="text" class="' + window.FIELD_INPUT_CLASS.text + '" id="dnsplane-edit-host" placeholder="192.168.1.1" value="' +
+      window.escapeHtml(config.host || '') +
+      '"></div>' +
+      '<div class="' + window.PREF_CLASS.row + '"><label class="' + window.PREF_CLASS.label + '" for="dnsplane-edit-port">API port</label>' +
+      '<input type="number" class="' + window.FIELD_INPUT_CLASS.number + '" id="dnsplane-edit-port" placeholder="8083" min="1" max="65535" value="' +
+      (config.port ? String(config.port) : '') +
+      '"></div>' +
+      '<p class="' + window.PREF_CLASS.hint + '">Dashboard JSON path is fixed to <span class="font-mono">/stats/dashboard/data</span> on that port.</p>'
+  });
   document.body.appendChild(dialog);
 
   function closeDialog() {
@@ -165,6 +157,11 @@ function showDnsplaneEditDialog() {
 
   dialog.querySelectorAll('.dnsplane-dialog-close').forEach(function(btn) {
     btn.addEventListener('click', closeDialog);
+  });
+
+  // A click outside the box closes it, as in the other edit dialogs
+  dialog.addEventListener('click', function(e) {
+    if (e.target === dialog) closeDialog();
   });
 
   document.getElementById('dnsplane-save').addEventListener('click', async function() {

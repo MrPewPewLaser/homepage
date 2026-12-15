@@ -122,17 +122,17 @@ function renderSnmpModuleList() {
 
   snmpQueries.forEach((query, index) => {
     const item = document.createElement('div');
-    item.className = 'module-item' + (query.enabled !== false ? '' : ' disabled');
+    item.className = window.PREF_CLASS.item + (query.enabled !== false ? '' : ' disabled');
     item.innerHTML = `
-      <div class="module-icon"><i class="fas fa-network-wired"></i></div>
-      <div class="module-info">
-        <div class="module-name">${window.escapeHtml(query.title)}</div>
-        <div class="module-desc">${window.escapeHtml(query.host)}:${query.port} - ${window.escapeHtml(query.oid)}</div>
+      <div class="${window.PREF_CLASS.itemIcon}"><i class="fas fa-network-wired"></i></div>
+      <div class="${window.PREF_CLASS.itemInfo}">
+        <div class="${window.PREF_CLASS.itemName}">${window.escapeHtml(query.title)}</div>
+        <div class="${window.PREF_CLASS.itemDesc}">${window.escapeHtml(query.host)}:${query.port} - ${window.escapeHtml(query.oid)}</div>
       </div>
-      <div class="module-controls">
-        <button class="btn-small edit-snmp-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
-        <button class="btn-small delete-snmp-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
-        <input type="checkbox" ${query.enabled !== false ? 'checked' : ''} data-index="${index}" title="Enable/disable">
+      <div class="${window.PREF_CLASS.itemControls}">
+        <button class="${window.PREF_CLASS.iconBtn} edit-snmp-btn" data-index="${index}"><i class="fas fa-edit"></i></button>
+        <button class="${window.PREF_CLASS.iconBtn} delete-snmp-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+        <input type="checkbox" class="${window.PREF_CLASS.toggle}" ${query.enabled !== false ? 'checked' : ''} data-index="${index}" title="Enable/disable">
       </div>
     `;
     list.appendChild(item);

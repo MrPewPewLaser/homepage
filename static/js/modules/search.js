@@ -183,7 +183,7 @@ async function renderSearchHistory(filter = '') {
   }
 
   if (filtered.length === 0) {
-    list.innerHTML = '<div class="small" style="color:var(--muted);padding:10px;">No search history</div>';
+    list.innerHTML = window.prefEmptyHTML('No search history');
     return;
   }
 
@@ -192,15 +192,15 @@ async function renderSearchHistory(filter = '') {
   [...filtered].reverse().forEach((item, displayIndex) => {
     const actualIndex = searchHistory.indexOf(item);
     const div = document.createElement('div');
-    div.className = 'module-item';
+    div.className = window.PREF_CLASS.item;
     div.innerHTML = `
-      <div class="module-icon"><i class="fas fa-search"></i></div>
-      <div class="module-info">
-        <div class="module-name">${window.escapeHtml(item.term)}</div>
-        <div class="module-desc">${item.engine} • ${new Date(item.timestamp).toLocaleString()}</div>
+      <div class="${window.PREF_CLASS.itemIcon}"><i class="fas fa-search"></i></div>
+      <div class="${window.PREF_CLASS.itemInfo}">
+        <div class="${window.PREF_CLASS.itemName}">${window.escapeHtml(item.term)}</div>
+        <div class="${window.PREF_CLASS.itemDesc}">${item.engine} • ${new Date(item.timestamp).toLocaleString()}</div>
       </div>
-      <div class="module-controls">
-        <button class="btn-small delete-search-btn" data-index="${actualIndex}"><i class="fas fa-trash"></i></button>
+      <div class="${window.PREF_CLASS.itemControls}">
+        <button class="${window.PREF_CLASS.iconBtn} delete-search-btn" data-index="${actualIndex}"><i class="fas fa-trash"></i></button>
       </div>
     `;
     list.appendChild(div);

@@ -90,16 +90,24 @@ function applyGraphOptions(graph) {
   graph.dataset.gridLines = type === 'line' || barGridLines[moduleId] === true ? 'on' : 'off';
 }
 
+// The graph option buttons; the chosen ones have the class active (set below)
+const GRAPH_OPTION_CLASS = {
+  options: 'graph-options mt-1.5 flex gap-1.5',
+  toggle: 'graph-type-toggle d-join',
+  joinedButton: 'graph-option-btn d-join-item d-btn d-btn-xs w-7.5 border-line bg-base-200 px-0 font-normal text-muted hover:text-primary disabled:opacity-40 [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content',
+  button: 'graph-option-btn d-btn d-btn-xs w-7.5 border-line bg-base-200 px-0 font-normal text-muted hover:text-primary disabled:opacity-40 [&.active]:border-primary [&.active]:bg-primary [&.active]:text-primary-content'
+};
+
 // Graph options for a module's row in the preferences: line/bar switch and grid lines for bars
 function createGraphOptions(moduleId) {
   const options = document.createElement('div');
-  options.className = 'graph-options';
+  options.className = GRAPH_OPTION_CLASS.options;
   options.innerHTML = `
-    <div class="graph-type-toggle">
-      <button type="button" class="graph-option-btn" data-type="line" title="Line graph" aria-label="Line graph"><i class="fas fa-chart-line"></i></button>
-      <button type="button" class="graph-option-btn" data-type="bar" title="Bar graph" aria-label="Bar graph"><i class="fas fa-chart-column"></i></button>
+    <div class="${GRAPH_OPTION_CLASS.toggle}">
+      <button type="button" class="${GRAPH_OPTION_CLASS.joinedButton}" data-type="line" title="Line graph" aria-label="Line graph"><i class="fas fa-chart-line"></i></button>
+      <button type="button" class="${GRAPH_OPTION_CLASS.joinedButton}" data-type="bar" title="Bar graph" aria-label="Bar graph"><i class="fas fa-chart-column"></i></button>
     </div>
-    <button type="button" class="graph-option-btn grid-lines-btn" aria-label="Lines and percentages in the bar graph"><i class="fas fa-grip-lines"></i></button>
+    <button type="button" class="${GRAPH_OPTION_CLASS.button} grid-lines-btn" aria-label="Lines and percentages in the bar graph"><i class="fas fa-grip-lines"></i></button>
   `;
   const typeButtons = options.querySelectorAll('[data-type]');
   const linesButton = options.querySelector('.grid-lines-btn');
