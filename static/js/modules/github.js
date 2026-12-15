@@ -107,6 +107,38 @@ function setCachedGitHubData(moduleId, displayType, data) {
   saveGitHubCache(cache);
 }
 
+// Classes for the lists of repositories, pull requests, commits and issues.
+const GITHUB_ITEM_CLASS = {
+  item: 'border-t border-line py-2.5 first:border-t-0 first:pt-0 last:pb-0',
+  name: 'mb-1 flex items-center gap-2 font-semibold',
+  link: 'text-primary no-underline hover:underline',
+  desc: 'mb-1.5 text-xs leading-[1.4] text-muted',
+  meta: 'flex flex-wrap gap-3 text-[11px] text-muted',
+  metaItem: 'flex items-center gap-1'
+};
+// Badges for the state of a pull request or issue
+const GITHUB_STATE_BADGE_CLASS = {
+  open: 'd-badge d-badge-xs d-badge-success',
+  closed: 'd-badge d-badge-xs d-badge-neutral'
+};
+
+function githubStateBadgeHTML(state) {
+  const s = state || 'open';
+  return `<span class="${GITHUB_STATE_BADGE_CLASS[s] || 'd-badge d-badge-xs d-badge-ghost'}">${s}</span>`;
+}
+
+// One entry of a list: a linked title with an icon, then a line of details.
+function githubListItemHTML(url, icon, title, metaHtml) {
+  return `
+        <div class="${GITHUB_ITEM_CLASS.name}"><a class="${GITHUB_ITEM_CLASS.link}" href="${url}" target="_blank" rel="noreferrer"><i class="fas ${icon}"></i> ${title}</a></div>
+        <div class="${GITHUB_ITEM_CLASS.meta}">${metaHtml}</div>
+      `;
+}
+
+function githubMetaHTML(icon, text) {
+  return `<span class="${GITHUB_ITEM_CLASS.metaItem}"><i class="fas ${icon}"></i> ${text}</span>`;
+}
+
 function renderGitHubContent(moduleId, displayType, data, maxItems, accountType) {
   const container = document.getElementById("content-" + moduleId);
   const countEl = document.getElementById("count-" + moduleId);
@@ -116,7 +148,7 @@ function renderGitHubContent(moduleId, displayType, data, maxItems, accountType)
   if (!container) return;
 
   if (data.error) {
-    container.innerHTML = `<div class="small" style="color: red;">Error: ${data.error}</div>`;
+    container.innerHTML = window.cardNoteHTML(`Error: ${data.error}`, 'error');
     if (errEl) errEl.textContent = data.error;
     if (countEl) countEl.textContent = "Error";
     return;
@@ -145,10 +177,11 @@ function renderReposList(container, countEl, data, maxItems) {
     if (countEl) countEl.textContent = (data.total || data.repos.length) + " repositories";
     data.repos.slice(0, limit).forEach((repo) => {
       const item = document.createElement("div");
-      item.className = "repo-item";
+      item.className = GITHUB_ITEM_CLASS.item;
       const name = document.createElement("div");
-      name.className = "repo-name";
+      name.className = GITHUB_ITEM_CLASS.name;
       const link = document.createElement("a");
+      link.className = GITHUB_ITEM_CLASS.link;
       link.href = repo.url;
       link.target = "_blank";
       link.rel = "noreferrer";
@@ -157,24 +190,27 @@ function renderReposList(container, countEl, data, maxItems) {
       item.appendChild(name);
       if (repo.description) {
         const desc = document.createElement("div");
-        desc.className = "repo-desc";
+        desc.className = GITHUB_ITEM_CLASS.desc;
         desc.textContent = repo.description;
         item.appendChild(desc);
       }
       const meta = document.createElement("div");
-      meta.className = "repo-meta";
+      meta.className = GITHUB_ITEM_CLASS.meta;
       if (repo.stars > 0) {
         const stars = document.createElement("span");
+        stars.className = GITHUB_ITEM_CLASS.metaItem;
         stars.innerHTML = '<i class="fas fa-star"></i> ' + repo.stars;
         meta.appendChild(stars);
       }
       if (repo.language) {
         const lang = document.createElement("span");
+        lang.className = GITHUB_ITEM_CLASS.metaItem;
         lang.innerHTML = '<i class="fas fa-code"></i> ' + repo.language;
         meta.appendChild(lang);
       }
       if (repo.updated) {
         const updated = document.createElement("span");
+        updated.className = GITHUB_ITEM_CLASS.metaItem;
         updated.innerHTML = '<i class="fas fa-clock"></i> ' + repo.updated;
         meta.appendChild(updated);
       }
@@ -182,7 +218,7 @@ function renderReposList(container, countEl, data, maxItems) {
       container.appendChild(item);
     });
   } else {
-    container.innerHTML = '<div class="small">No repositories found.</div>';
+    container.innerHTML = window.cardNoteHTML('No repositories found.');
     if (countEl) countEl.textContent = "0 repositories";
   }
 }
@@ -193,19 +229,13 @@ function renderPRsList(container, countEl, data, maxItems) {
     if (countEl) countEl.textContent = (data.total || data.items.length) + " pull requests";
     data.items.slice(0, limit).forEach((pr) => {
       const item = document.createElement("div");
-      item.className = "repo-item";
-      item.innerHTML = `
-        <div class="repo-name"><a href="${pr.url}" target="_blank" rel="noreferrer"><i class="fas fa-code-branch"></i> ${pr.title}</a></div>
-        <div class="repo-meta">
-          <span><i class="fas fa-user"></i> ${pr.user || 'Unknown'}</span>
-          <span><i class="fas fa-clock"></i> ${pr.created || ''}</span>
-          <span class="badge-${pr.state || 'open'}">${pr.state || 'open'}</span>
-        </div>
-      `;
+      item.className = GITHUB_ITEM_CLASS.item;
+      item.innerHTML = githubListItemHTML(pr.url, 'fa-code-branch', pr.title,
+        githubMetaHTML('fa-user', pr.user || 'Unknown') + githubMetaHTML('fa-clock', pr.created || '') + githubStateBadgeHTML(pr.state));
       container.appendChild(item);
     });
   } else {
-    container.innerHTML = '<div class="small">No pull requests found.</div>';
+    container.innerHTML = window.cardNoteHTML('No pull requests found.');
     if (countEl) countEl.textContent = "0 pull requests";
   }
 }
@@ -216,18 +246,13 @@ function renderCommitsList(container, countEl, data, maxItems) {
     if (countEl) countEl.textContent = (data.items.length) + " recent commits";
     data.items.slice(0, limit).forEach((commit) => {
       const item = document.createElement("div");
-      item.className = "repo-item";
-      item.innerHTML = `
-        <div class="repo-name"><a href="${commit.url}" target="_blank" rel="noreferrer"><i class="fas fa-code-commit"></i> ${commit.message}</a></div>
-        <div class="repo-meta">
-          <span><i class="fas fa-user"></i> ${commit.author || 'Unknown'}</span>
-          <span><i class="fas fa-clock"></i> ${commit.date || ''}</span>
-        </div>
-      `;
+      item.className = GITHUB_ITEM_CLASS.item;
+      item.innerHTML = githubListItemHTML(commit.url, 'fa-code-commit', commit.message,
+        githubMetaHTML('fa-user', commit.author || 'Unknown') + githubMetaHTML('fa-clock', commit.date || ''));
       container.appendChild(item);
     });
   } else {
-    container.innerHTML = '<div class="small">No commits found.</div>';
+    container.innerHTML = window.cardNoteHTML('No commits found.');
     if (countEl) countEl.textContent = "0 commits";
   }
 }
@@ -238,19 +263,13 @@ function renderIssuesList(container, countEl, data, maxItems) {
     if (countEl) countEl.textContent = (data.total || data.items.length) + " issues";
     data.items.slice(0, limit).forEach((issue) => {
       const item = document.createElement("div");
-      item.className = "repo-item";
-      item.innerHTML = `
-        <div class="repo-name"><a href="${issue.url}" target="_blank" rel="noreferrer"><i class="fas fa-exclamation-circle"></i> ${issue.title}</a></div>
-        <div class="repo-meta">
-          <span><i class="fas fa-user"></i> ${issue.user || 'Unknown'}</span>
-          <span><i class="fas fa-clock"></i> ${issue.created || ''}</span>
-          <span class="badge-${issue.state || 'open'}">${issue.state || 'open'}</span>
-        </div>
-      `;
+      item.className = GITHUB_ITEM_CLASS.item;
+      item.innerHTML = githubListItemHTML(issue.url, 'fa-exclamation-circle', issue.title,
+        githubMetaHTML('fa-user', issue.user || 'Unknown') + githubMetaHTML('fa-clock', issue.created || '') + githubStateBadgeHTML(issue.state));
       container.appendChild(item);
     });
   } else {
-    container.innerHTML = '<div class="small">No issues found.</div>';
+    container.innerHTML = window.cardNoteHTML('No issues found.');
     if (countEl) countEl.textContent = "0 issues";
   }
 }
@@ -264,25 +283,25 @@ function renderStats(container, countEl, data, accountType) {
       // Repository stats
       statsTitle = "Repository stats";
       let repoStats = `
-        <div class="kv"><div class="k">Stars/Forks/Watchers</div><div class="v">${data.stats.stars || 0}/${data.stats.forks || 0}/${data.stats.watchers || 0}</div></div>
-        <div class="kv"><div class="k">Issues</div><div class="v">${data.stats.openIssues || 0}/${data.stats.totalIssues || 0}</div></div>
-        <div class="kv"><div class="k">PRs</div><div class="v">${data.stats.openPRs || 0}/${data.stats.totalPRs || 0}</div></div>
-        <div class="kv"><div class="k">Languages</div><div class="v">${data.stats.languages && data.stats.languages.length > 0 ? data.stats.languages.join(', ') : 'N/A'}</div></div>
-        <div class="kv"><div class="k">Created/Updated</div><div class="v">${data.stats.repoCreatedAt || 'N/A'}/${data.stats.repoUpdatedAt || 'N/A'}</div></div>
-        <div class="kv"><div class="k">Size</div><div class="v">${data.stats.size ? Math.round(data.stats.size / 1024 * 100) / 100 + ' MB' : 'N/A'}</div></div>`;
+        ${window.cardRowHTML('Stars/Forks/Watchers', `${data.stats.stars || 0}/${data.stats.forks || 0}/${data.stats.watchers || 0}`)}
+        ${window.cardRowHTML('Issues', `${data.stats.openIssues || 0}/${data.stats.totalIssues || 0}`)}
+        ${window.cardRowHTML('PRs', `${data.stats.openPRs || 0}/${data.stats.totalPRs || 0}`)}
+        ${window.cardRowHTML('Languages', `${data.stats.languages && data.stats.languages.length > 0 ? data.stats.languages.join(', ') : 'N/A'}`)}
+        ${window.cardRowHTML('Created/Updated', `${data.stats.repoCreatedAt || 'N/A'}/${data.stats.repoUpdatedAt || 'N/A'}`)}
+        ${window.cardRowHTML('Size', `${data.stats.size ? Math.round(data.stats.size / 1024 * 100) / 100 + ' MB' : 'N/A'}`)}`;
 
       if (data.stats.license) {
-        repoStats += `<div class="kv"><div class="k">License</div><div class="v">${data.stats.license}</div></div>`;
+        repoStats += `${window.cardRowHTML('License', `${data.stats.license}`)}`;
       }
 
       if (data.stats.isFork) {
-        repoStats += `<div class="kv"><div class="k">Type</div><div class="v">Fork</div></div>`;
+        repoStats += `${window.cardRowHTML('Type', `Fork`)}`;
       } else if (data.stats.isArchived) {
-        repoStats += `<div class="kv"><div class="k">Status</div><div class="v">Archived</div></div>`;
+        repoStats += `${window.cardRowHTML('Status', `Archived`)}`;
       }
 
       if (data.stats.topics && data.stats.topics.length > 0) {
-        repoStats += `<div class="kv"><div class="k">Topics</div><div class="v">${data.stats.topics.slice(0, 3).join(', ')}${data.stats.topics.length > 3 ? '...' : ''}</div></div>`;
+        repoStats += `${window.cardRowHTML('Topics', `${data.stats.topics.slice(0, 3).join(', ')}${data.stats.topics.length > 3 ? '...' : ''}`)}`;
       }
 
       statsHTML = repoStats;
@@ -292,60 +311,60 @@ function renderStats(container, countEl, data, accountType) {
       const accountTypeLabel = accountType === 'org' ? 'Organization' : 'User';
 
       statsHTML = `
-        <div class="kv"><div class="k">Public Repos</div><div class="v">${data.stats.publicRepos || 0}</div></div>`;
+        ${window.cardRowHTML('Public Repos', `${data.stats.publicRepos || 0}`)}`;
 
       // Show private repos for organizations
       if (accountType === 'org' && data.stats.privateRepos > 0) {
-        statsHTML += `<div class="kv"><div class="k">Private Repos</div><div class="v">${data.stats.privateRepos || 0}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Private Repos', `${data.stats.privateRepos || 0}`)}`;
       }
 
-      statsHTML += `<div class="kv"><div class="k">Followers/Following</div><div class="v">${data.stats.followers || 0}/${data.stats.following || 0}</div></div>`;
+      statsHTML += `${window.cardRowHTML('Followers/Following', `${data.stats.followers || 0}/${data.stats.following || 0}`)}`;
 
       if (data.stats.starredRepos > 0) {
-        statsHTML += `<div class="kv"><div class="k">Starred Repos</div><div class="v">${data.stats.starredRepos}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Starred Repos', `${data.stats.starredRepos}`)}`;
       }
 
       if (accountType === 'user' && data.stats.gists > 0) {
-        statsHTML += `<div class="kv"><div class="k">Gists</div><div class="v">${data.stats.gists}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Gists', `${data.stats.gists}`)}`;
       }
 
 
       // Show PRs and Issues for both users and organizations
-      statsHTML += `<div class="kv"><div class="k">PRs</div><div class="v">${data.stats.openPRs || 0}/${data.stats.totalPRs || 0}</div></div>`;
-      statsHTML += `<div class="kv"><div class="k">Issues</div><div class="v">${data.stats.openIssues || 0}/${data.stats.totalIssues || 0}</div></div>`;
+      statsHTML += `${window.cardRowHTML('PRs', `${data.stats.openPRs || 0}/${data.stats.totalPRs || 0}`)}`;
+      statsHTML += `${window.cardRowHTML('Issues', `${data.stats.openIssues || 0}/${data.stats.totalIssues || 0}`)}`;
 
       if (accountType === 'user' && data.stats.totalCommits > 0) {
-        statsHTML += `<div class="kv"><div class="k">Recent Commits</div><div class="v">${data.stats.totalCommits}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Recent Commits', `${data.stats.totalCommits}`)}`;
       }
 
 
       // Always show creation date if available
       if (data.stats.accountCreatedAt) {
-        statsHTML += `<div class="kv"><div class="k">Created/Updated</div><div class="v">${data.stats.accountCreatedAt}/${data.stats.accountUpdatedAt || 'N/A'}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Created/Updated', `${data.stats.accountCreatedAt}/${data.stats.accountUpdatedAt || 'N/A'}`)}`;
       }
 
       // Show other optional fields only if they have values
       if (data.stats.location) {
-        statsHTML += `<div class="kv"><div class="k">Location</div><div class="v">${data.stats.location}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Location', `${data.stats.location}`)}`;
       }
 
       if (data.stats.company) {
-        statsHTML += `<div class="kv"><div class="k">Company</div><div class="v">${data.stats.company}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Company', `${data.stats.company}`)}`;
       }
 
       if (data.stats.bio) {
-        statsHTML += `<div class="kv"><div class="k">Bio</div><div class="v">${data.stats.bio.substring(0, 50)}${data.stats.bio.length > 50 ? '...' : ''}</div></div>`;
+        statsHTML += `${window.cardRowHTML('Bio', `${data.stats.bio.substring(0, 50)}${data.stats.bio.length > 50 ? '...' : ''}`)}`;
       }
 
       if (data.stats.blog) {
-        statsHTML += `<div class="kv"><div class="k">Website</div><div class="v"><a href="${data.stats.blog}" target="_blank" rel="noreferrer">${data.stats.blog}</a></div></div>`;
+        statsHTML += `${window.cardRowHTML('Website', `<a class="d-link" href="${data.stats.blog}" target="_blank" rel="noreferrer">${data.stats.blog}</a>`)}`;
       }
     }
 
     if (countEl) countEl.textContent = statsTitle;
     container.innerHTML = statsHTML;
   } else {
-    container.innerHTML = '<div class="small">No stats available.</div>';
+    container.innerHTML = window.cardNoteHTML('No stats available.');
     if (countEl) countEl.textContent = "No stats";
   }
 }
@@ -435,20 +454,18 @@ function renderGitHubModules() {
     const typeInfo = githubDisplayTypes[displayType] || githubDisplayTypes.repos;
 
     const card = document.createElement('div');
-    card.className = 'card span-6';
+    card.className = window.CARD_CLASS.span6;
     card.setAttribute('data-module', mod.id);
     card.setAttribute('draggable', 'true');
 
     const hasTimer = index === 0;
-    const timerHtml = hasTimer ? '<div class="timer-circle" id="githubTimer" title="Double-click to refresh"></div>' : '';
     const titleSuffix = displayType !== 'repos' ? ' - ' + typeInfo.name : '';
 
-    card.innerHTML = `
-      <h3>${mod.name}${titleSuffix}<div class="header-icons"><a href="${mod.url}" target="_blank" rel="noreferrer"><i class="fas fa-external-link-alt"></i></a>${timerHtml}<i class="fas fa-grip-vertical drag-handle" title="Drag to reorder"></i></div></h3>
+    card.innerHTML = window.cardHeaderHTML({ titleHtml: mod.name + titleSuffix, link: String(mod.url), timerId: hasTimer ? 'githubTimer' : '' }) + `
       <div id="content-${mod.id}">
-        <div class="small">Loading...</div>
+        ${window.cardNoteHTML('Loading...')}
       </div>
-      <div class="small" id="err-${mod.id}"></div>
+      <div class="${window.CARD_NOTE_CLASS.muted}" id="err-${mod.id}"></div>
     `;
 
     container.appendChild(card);

@@ -65,47 +65,34 @@ const DNSPLANE_DOWN_WORDS = [
 /** Same green/red as boolLabel for feature rows (local_records, cache, etc.). */
 function featureValueColoredHtml(features, key) {
   const f = findFeature(features, key);
-  if (!f) return '<span class="muted">—</span>';
+  if (!f) return window.STAT_EMPTY_HTML;
   if (typeof f.ok === 'boolean') return boolLabel(f.ok);
   if (typeof f.enabled === 'boolean') return boolLabel(f.enabled);
   if (typeof f.up === 'boolean') return boolLabel(f.up);
   const v = f.value;
   if (typeof v === 'boolean') return boolLabel(v);
   const s = v != null ? String(v).trim() : '';
-  if (!s) return '<span class="muted">—</span>';
+  if (!s) return window.STAT_EMPTY_HTML;
   const lower = s.toLowerCase();
   if (DNSPLANE_UP_WORDS.includes(lower)) {
-    return '<span class="mono" style="color:#a3be8c;">' + window.escapeHtml(s) + '</span>';
+    return window.statMonoHTML(window.escapeHtml(s), 'success');
   }
   if (DNSPLANE_DOWN_WORDS.includes(lower)) {
-    return '<span class="mono" style="color:#bf616a;">' + window.escapeHtml(s) + '</span>';
+    return window.statMonoHTML(window.escapeHtml(s), 'error');
   }
   const digitsOnly = s.replace(/,/g, '');
   if (/^\d+$/.test(digitsOnly)) {
-    return '<span class="mono" style="color:#a3be8c;">' + window.escapeHtml(s) + '</span>';
+    return window.statMonoHTML(window.escapeHtml(s), 'success');
   }
-  return '<span class="mono">' + window.escapeHtml(s) + '</span>';
+  return window.statMonoHTML(window.escapeHtml(s));
 }
 
 function boolLabel(ok) {
-  if (ok === true) return '<span class="mono" style="color:#a3be8c;">up</span>';
-  if (ok === false) return '<span class="mono" style="color:#bf616a;">down</span>';
-  return '<span class="muted">—</span>';
+  if (ok === true) return window.statMonoHTML('up', 'success');
+  if (ok === false) return window.statMonoHTML('down', 'error');
+  return window.STAT_EMPTY_HTML;
 }
 
-function dnsplaneStatCell(kLabel, vHtml) {
-  return (
-    '<div class="dnsplane-stat-cell"><span class="k">' +
-    kLabel +
-    '</span><span class="v">' +
-    vHtml +
-    '</span></div>'
-  );
-}
-
-function dnsplaneStatRow(leftCell, rightCell) {
-  return '<div class="dnsplane-stat-row">' + leftCell + rightCell + '</div>';
-}
 
 function renderDnsplane() {
   const container = document.getElementById('dnsplaneContainer');
@@ -113,7 +100,7 @@ function renderDnsplane() {
 
   if (!dnsplaneConfig || !dnsplaneConfig.host || !dnsplaneConfig.port) {
     container.innerHTML =
-      '<div class="small" style="color:var(--muted);">Use Preferences → Modules → configure (edit) to set host and API port.</div>';
+      window.cardNoteHTML('Use Preferences → Modules → configure (edit) to set host and API port.');
     return;
   }
 
@@ -123,17 +110,17 @@ function renderDnsplane() {
     const nameText = window.escapeHtml(dnsplaneConfig.name || dnsplaneConfig.host + ':' + dnsplaneConfig.port);
     const dashUrl = dashboardUrl(dnsplaneConfig.host, dnsplaneConfig.port);
     container.innerHTML =
-      '<div class="kv dnsplane-card-header">' +
-      '<div class="k">' +
-      '<span class="monitor-status" id="dnsplane-status"><i class="fas fa-circle" style="color:var(--muted);"></i></span> ' +
+      '<div class="' + window.CARD_CLASS.serviceHeader + '">' +
+      '<div class="' + window.CARD_CLASS.key + '">' +
+      '<span id="dnsplane-status">' + window.STATUS_ICON_HTML.idle + '</span> ' +
       nameText +
-      ' <a href="' +
+      ' <a class="' + window.CARD_CLASS.serviceLink + '" href="' +
       window.escapeHtml(dashUrl) +
-      '" target="_blank" rel="noreferrer" title="Open DNSPlane dashboard" style="margin-left:6px; color:var(--muted); font-size:0.9em;"><i class="fas fa-external-link-alt"></i></a>' +
+      '" target="_blank" rel="noreferrer" title="Open DNSPlane dashboard"><i class="fas fa-external-link-alt"></i></a>' +
       '</div>' +
-      '<div class="v mono" id="dnsplane-subtitle">—</div>' +
+      '<div class="' + window.CARD_CLASS.valueMono + '" id="dnsplane-subtitle">—</div>' +
       '</div>' +
-      '<div id="dnsplane-data"><div class="muted">Loading…</div></div>';
+      '<div id="dnsplane-data"><div class="text-muted">Loading…</div></div>';
   }
 }
 
@@ -255,7 +242,7 @@ async function checkDnsplane() {
     return;
   }
 
-  statusEl.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:var(--accent);"></i>';
+  statusEl.innerHTML = window.STATUS_ICON_HTML.checking;
 
   let host = dnsplaneConfig.host;
   let port = dnsplaneConfig.port;
@@ -272,7 +259,7 @@ async function checkDnsplane() {
     const pack = await res.json();
 
     if (pack.success && pack.data) {
-      statusEl.innerHTML = '<i class="fas fa-check-circle" style="color:#a3be8c;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.up;
       const d = pack.data;
       const st = d.status || {};
       const feats = st.features;
@@ -291,44 +278,44 @@ async function checkDnsplane() {
       if (tuiConnected && tui.addr) tuiLine += ' · ' + String(tui.addr);
       if (tuiConnected && tui.since_rfc3339) tuiLine += ' · since ' + String(tui.since_rfc3339);
 
+      const row = window.cardStatRowHTML;
+      const cell = window.cardStatCellHTML;
       dataEl.innerHTML =
-        '<div class="dnsplane-stat-grid">' +
-        dnsplaneStatRow(
-          dnsplaneStatCell('DNS', boolLabel(st.dns_up === true)),
-          dnsplaneStatCell('API', boolLabel(st.api_up === true))
+        '<div class="' + window.CARD_CLASS.statGrid + '">' +
+        row(cell('DNS', boolLabel(st.dns_up === true)), cell('API', boolLabel(st.api_up === true))) +
+        row(
+          cell('Ready', boolLabel(st.ready === true)),
+          cell('Local records', featureValueColoredHtml(feats, 'local_records'))
         ) +
-        dnsplaneStatRow(
-          dnsplaneStatCell('Ready', boolLabel(st.ready === true)),
-          dnsplaneStatCell('Local records', featureValueColoredHtml(feats, 'local_records'))
+        row(
+          cell('Resolver cache', featureValueColoredHtml(feats, 'cache')),
+          cell('TUI client', '<span class="text-[0.88em] leading-[1.35]">' + window.escapeHtml(tuiLine) + '</span>')
         ) +
-        dnsplaneStatRow(
-          dnsplaneStatCell('Resolver cache', featureValueColoredHtml(feats, 'cache')),
-          dnsplaneStatCell('TUI client', '<span class="dnsplane-tui-val">' + window.escapeHtml(tuiLine) + '</span>')
+        row(
+          cell(
+            'Queries / answered',
+            window.statMonoHTML(
+              (counters.total_queries != null ? Number(counters.total_queries).toLocaleString() : '—') +
+              ' / ' +
+              (counters.total_queries_answered != null
+                ? Number(counters.total_queries_answered).toLocaleString()
+                : '—')
+            )
+          )
         ) +
-        '<div class="dnsplane-stat-row dnsplane-stat-totals">' +
-        dnsplaneStatCell(
-          'Queries / answered',
-          '<span class="mono">' +
-            (counters.total_queries != null ? Number(counters.total_queries).toLocaleString() : '—') +
-            ' / ' +
-            (counters.total_queries_answered != null
-              ? Number(counters.total_queries_answered).toLocaleString()
-              : '—') +
-            '</span>'
-        ) +
-        '</div></div>';
+        '</div>';
     } else {
-      statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.down;
       dataEl.innerHTML =
-        '<div class="muted" style="color:#bf616a;">' +
+        '<div class="text-status-error">' +
         window.escapeHtml(pack.error || 'Error fetching dashboard') +
         '</div>';
       if (subEl) subEl.textContent = '—';
     }
   } catch (err) {
-    statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
+    statusEl.innerHTML = window.STATUS_ICON_HTML.down;
     dataEl.innerHTML =
-      '<div class="muted" style="color:#bf616a;">' + window.escapeHtml(err.message || String(err)) + '</div>';
+      '<div class="text-status-error">' + window.escapeHtml(err.message || String(err)) + '</div>';
     if (subEl) subEl.textContent = '—';
   }
 }

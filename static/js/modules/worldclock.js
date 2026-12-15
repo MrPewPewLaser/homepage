@@ -178,13 +178,24 @@
     return window.escapeHtml ? window.escapeHtml(t) : t;
   }
 
+  // Classes for the card's list of clocks, in one or two columns. In one column the last row has
+  // no line under it; two columns become one on narrow screens.
+  const WORLDCLOCK_LIST_CLASS = {
+    one: 'flex w-full flex-col text-[13px]',
+    two: 'grid w-full grid-cols-1 content-start gap-x-3 text-[13px] min-[521px]:grid-cols-2'
+  };
+  const WORLDCLOCK_ROW_CLASS = {
+    one: 'grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto_minmax(0,72px)] items-center gap-x-2 gap-y-1.5 border-b border-line px-1 py-2 last:border-b-0',
+    two: 'grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto_minmax(0,72px)] items-center gap-x-2 gap-y-1.5 border-b border-line px-1 py-2'
+  };
+
   function rowHtml(label, timeStr, offStr, noteStr, titleAttr) {
     return (
-      '<div class="wc-row" title="' + attrSafe(titleAttr) + '">' +
-      '<span class="wc-label">' + escTxt(label) + '</span>' +
-      '<span class="wc-time mono">' + escTxt(timeStr) + '</span>' +
-      '<span class="wc-offset">' + escTxt(offStr) + '</span>' +
-      '<span class="wc-date-note">' + escTxt(noteStr) + '</span>' +
+      '<div class="' + WORLDCLOCK_ROW_CLASS[worldClockTwoColumns ? 'two' : 'one'] + '" title="' + attrSafe(titleAttr) + '">' +
+      '<span class="min-w-0 truncate font-semibold">' + escTxt(label) + '</span>' +
+      '<span class="text-right font-mono whitespace-nowrap tabular-nums">' + escTxt(timeStr) + '</span>' +
+      '<span class="text-xs whitespace-nowrap text-muted">' + escTxt(offStr) + '</span>' +
+      '<span class="text-right text-[11px] whitespace-nowrap text-primary">' + escTxt(noteStr) + '</span>' +
       '</div>'
     );
   }
@@ -416,7 +427,7 @@
 
     const now = new Date();
     const localTz = localTimeZoneId();
-    const wrapClass = 'worldclock-rows' + (worldClockTwoColumns ? ' worldclock-two-cols' : '');
+    const wrapClass = WORLDCLOCK_LIST_CLASS[worldClockTwoColumns ? 'two' : 'one'];
 
     const localLbl = getLocalClockLabel();
     const localTip = buildTooltip(now, localTz, localLbl);

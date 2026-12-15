@@ -161,26 +161,14 @@ async function refreshCPUInfo() {
     if (vendorIcon) {
       // Show vendor logo icon (only for Apple)
       const iconEl = document.createElement('i');
-      iconEl.className = `${iconClass} ${vendorIcon} vendor-icon`;
-      iconEl.style.marginLeft = '8px';
-      iconEl.style.fontSize = '28px';
-      iconEl.style.width = '28px';
-      iconEl.style.height = '28px';
-      iconEl.style.display = 'inline-block';
-      iconEl.style.color = 'var(--txt)';
-      iconEl.style.verticalAlign = 'middle';
+      iconEl.className = `${iconClass} ${vendorIcon} vendor-icon ml-2 inline-block size-7 align-middle text-[28px] text-base-content`;
       titleEl.insertBefore(iconEl, headerIcons);
         if (window.debugLog) window.debugLog('system', 'CPU Info: Added vendor icon', vendorIcon, iconClass);
     } else {
       // Show vendor name as text (for AMD, Intel, RISC-V, etc.)
       const textEl = document.createElement('span');
-      textEl.className = 'vendor-text';
+      textEl.className = 'vendor-text ml-2 align-middle text-[0.75em] font-medium text-base-content';
       textEl.textContent = j.vendor;
-      textEl.style.marginLeft = '8px';
-      textEl.style.fontSize = '0.75em';
-      textEl.style.color = 'var(--txt)';
-      textEl.style.fontWeight = '500';
-      textEl.style.verticalAlign = 'middle';
       titleEl.insertBefore(textEl, headerIcons);
         if (window.debugLog) window.debugLog('system', 'CPU Info: Added vendor text', j.vendor);
     }
@@ -189,7 +177,7 @@ async function refreshCPUInfo() {
 
     // CPU Name (no label, just the name)
     if (j.name) {
-      html += `<div class="kv"><div class="k"></div><div class="v mono">${j.name}</div></div>`;
+      html += window.cardRowHTML('', `${j.name}`, { mono: true });
     }
 
     // Family/Model/Stepping
@@ -198,19 +186,19 @@ async function refreshCPUInfo() {
       if (j.family !== undefined) fmsStr += 'Family ' + j.family;
       if (j.model !== undefined) fmsStr += (fmsStr ? ', ' : '') + 'Model ' + j.model;
       if (j.stepping !== undefined) fmsStr += (fmsStr ? ', ' : '') + 'Stepping ' + j.stepping;
-      html += `<div class="kv"><div class="k">Signature</div><div class="v mono">${fmsStr}</div></div>`;
+      html += window.cardRowHTML('Signature', `${fmsStr}`, { mono: true });
     }
 
     // Cores
     if (j.physicalCores !== undefined || j.virtualCores !== undefined) {
       const physical = j.physicalCores || 'N/A';
       const virtual = j.virtualCores || 'N/A';
-      html += `<div class="kv"><div class="k">Cores</div><div class="v mono">${physical} physical / ${virtual} logical</div></div>`;
+      html += window.cardRowHTML('Cores', `${physical} physical / ${virtual} logical`, { mono: true });
     }
 
     // Hybrid CPU info (Intel P-core/E-core)
     if (j.hybridCPU && j.coreType) {
-      html += `<div class="kv"><div class="k">Core Type</div><div class="v mono">${j.coreType} (Hybrid CPU)</div></div>`;
+      html += window.cardRowHTML('Core Type', `${j.coreType} (Hybrid CPU)`, { mono: true });
     }
 
     // Cache info - special handling for L1
@@ -249,7 +237,7 @@ async function refreshCPUInfo() {
           l1Parts.push(`Instruction: ${sizeStr}`);
         }
         if (l1Parts.length > 0) {
-          cacheHtml += `<div class="kv" style="border-top:1px solid var(--app-border); padding-top:12px;"><div class="k">L1</div><div class="v mono">${l1Parts.join(', ')}</div></div>`;
+          cacheHtml += window.cardRowHTML('L1', l1Parts.join(', '), { mono: true, group: true });
         }
       }
 
@@ -258,13 +246,13 @@ async function refreshCPUInfo() {
         const sizeStr = c.sizeKB >= 1024 ? (c.sizeKB / 1024).toFixed(1) + ' MB' : c.sizeKB + ' KB';
         const label = 'L' + c.level;
         const valueStr = c.type ? `${c.type}: ${sizeStr}` : sizeStr;
-        cacheHtml += `<div class="kv"><div class="k">${label}</div><div class="v mono">${valueStr}</div></div>`;
+        cacheHtml += window.cardRowHTML(label, valueStr, { mono: true });
       });
 
       html += cacheHtml;
     }
 
-    el.innerHTML = html || '<div class="muted">No CPU info available</div>';
+    el.innerHTML = html || '<div class="text-muted">No CPU info available</div>';
   } catch(err) {
     if (window.debugError) window.debugError('system', "Error refreshing CPU Info:", err);
   }
@@ -279,7 +267,7 @@ async function refreshRAMInfo() {
     if (!el) return;
 
     if (j.error) {
-      el.innerHTML = `<div class="small" style="color:var(--muted);">${j.error}</div>`;
+      el.innerHTML = window.cardNoteHTML(j.error);
       return;
     }
 
@@ -287,12 +275,12 @@ async function refreshRAMInfo() {
 
     // Total Size
     if (j.totalSizeString) {
-      html += `<div class="kv"><div class="k">Total Size</div><div class="v mono">${j.totalSizeString}</div></div>`;
+      html += window.cardRowHTML('Total Size', `${j.totalSizeString}`, { mono: true });
     }
 
     // Modules
     if (j.modules && j.modules.length > 0) {
-      html += `<div class="kv" style="border-top:1px solid var(--app-border); padding-top:12px;"><div class="k">Modules</div><div class="v mono" style="font-size:0.9em;">`;
+      html += `<div class="${window.CARD_CLASS.rowGroup}"><div class="${window.CARD_CLASS.key}">Modules</div><div class="font-mono text-[0.9em] font-semibold">`;
       j.modules.forEach((module, idx) => {
         // First line: Size, Type, Form Factor, Max Speed/Current Speed
         const line1Parts = [];
@@ -318,17 +306,17 @@ async function refreshRAMInfo() {
         const line1 = line1Parts.length > 0 ? line1Parts.join(' • ') : 'Unknown module';
         const line2 = line2Parts.length > 0 ? line2Parts.join(' • ') : '';
 
-        html += `<div style="margin-bottom:${idx < j.modules.length - 1 ? '6px' : '0'}; word-break:break-word;">${line1}${line2 ? '<br>' + line2 : ''}</div>`;
+        html += `<div class="break-words not-last:mb-1.5">${line1}${line2 ? '<br>' + line2 : ''}</div>`;
       });
       html += `</div></div>`;
     }
 
-    el.innerHTML = html || '<div class="muted">No RAM info available</div>';
+    el.innerHTML = html || '<div class="text-muted">No RAM info available</div>';
   } catch(err) {
     if (window.debugError) window.debugError('system', "Error refreshing RAM Info:", err);
     const el = document.getElementById("raminfoContent");
     if (el) {
-      el.innerHTML = '<div class="small" style="color:var(--muted);">Error loading RAM info</div>';
+      el.innerHTML = window.cardNoteHTML('Error loading RAM info');
     }
   }
 }
@@ -342,7 +330,7 @@ async function refreshFirmwareInfo() {
     if (!el) return;
 
     if (j.error) {
-      el.innerHTML = `<div class="small" style="color:var(--muted);">${j.error}</div>`;
+      el.innerHTML = window.cardNoteHTML(j.error);
       return;
     }
 
@@ -350,25 +338,25 @@ async function refreshFirmwareInfo() {
 
     // Vendor
     if (j.vendor) {
-      html += `<div class="kv"><div class="k">Vendor</div><div class="v mono">${j.vendor}</div></div>`;
+      html += window.cardRowHTML('Vendor', `${j.vendor}`, { mono: true });
     }
 
     // Version
     if (j.version) {
-      html += `<div class="kv"><div class="k">Version</div><div class="v mono">${j.version}</div></div>`;
+      html += window.cardRowHTML('Version', `${j.version}`, { mono: true });
     }
 
     // Release Date
     if (j.releaseDate) {
-      html += `<div class="kv"><div class="k">Release Date</div><div class="v mono">${j.releaseDate}</div></div>`;
+      html += window.cardRowHTML('Release Date', `${j.releaseDate}`, { mono: true });
     }
 
-    el.innerHTML = html || '<div class="muted">No firmware info available</div>';
+    el.innerHTML = html || '<div class="text-muted">No firmware info available</div>';
   } catch(err) {
     if (window.debugError) window.debugError('system', "Error refreshing Firmware Info:", err);
     const el = document.getElementById("firmwareContent");
     if (el) {
-      el.innerHTML = '<div class="small" style="color:var(--muted);">Error loading firmware info</div>';
+      el.innerHTML = window.cardNoteHTML('Error loading firmware info');
     }
   }
 }
@@ -382,7 +370,7 @@ async function refreshSystemInfo() {
     if (!el) return;
 
     if (j.error) {
-      el.innerHTML = `<div class="small" style="color:var(--muted);">${j.error}</div>`;
+      el.innerHTML = window.cardNoteHTML(j.error);
       return;
     }
 
@@ -390,50 +378,50 @@ async function refreshSystemInfo() {
 
     // Manufacturer
     if (j.manufacturer) {
-      html += `<div class="kv"><div class="k">Manufacturer</div><div class="v mono">${j.manufacturer}</div></div>`;
+      html += window.cardRowHTML('Manufacturer', `${j.manufacturer}`, { mono: true });
     }
 
     // Product Name
     if (j.productName) {
-      html += `<div class="kv"><div class="k">Product</div><div class="v mono">${j.productName}</div></div>`;
+      html += window.cardRowHTML('Product', `${j.productName}`, { mono: true });
     }
 
     // Version
     if (j.version) {
-      html += `<div class="kv"><div class="k">Version</div><div class="v mono">${j.version}</div></div>`;
+      html += window.cardRowHTML('Version', `${j.version}`, { mono: true });
     }
 
     // Serial Number
     if (j.serialNumber) {
-      html += `<div class="kv"><div class="k">Serial Number</div><div class="v mono">${j.serialNumber}</div></div>`;
+      html += window.cardRowHTML('Serial Number', `${j.serialNumber}`, { mono: true });
     }
 
     // UUID
     if (j.uuid) {
-      html += `<div class="kv"><div class="k">UUID</div><div class="v mono">${j.uuid}</div></div>`;
+      html += window.cardRowHTML('UUID', `${j.uuid}`, { mono: true });
     }
 
     // Wake Up Type
     if (j.wakeUpType) {
-      html += `<div class="kv"><div class="k">Wake Up Type</div><div class="v mono">${j.wakeUpType}</div></div>`;
+      html += window.cardRowHTML('Wake Up Type', `${j.wakeUpType}`, { mono: true });
     }
 
     // SKU Number
     if (j.skuNumber) {
-      html += `<div class="kv"><div class="k">SKU</div><div class="v mono">${j.skuNumber}</div></div>`;
+      html += window.cardRowHTML('SKU', `${j.skuNumber}`, { mono: true });
     }
 
     // Family
     if (j.family) {
-      html += `<div class="kv"><div class="k">Family</div><div class="v mono">${j.family}</div></div>`;
+      html += window.cardRowHTML('Family', `${j.family}`, { mono: true });
     }
 
-    el.innerHTML = html || '<div class="muted">No system info available</div>';
+    el.innerHTML = html || '<div class="text-muted">No system info available</div>';
   } catch(err) {
     if (window.debugError) window.debugError('system', "Error refreshing System Info:", err);
     const el = document.getElementById("systeminfoContent");
     if (el) {
-      el.innerHTML = '<div class="small" style="color:var(--muted);">Error loading system info</div>';
+      el.innerHTML = window.cardNoteHTML('Error loading system info');
     }
   }
 }
@@ -447,7 +435,7 @@ async function refreshBaseboardInfo() {
     if (!el) return;
 
     if (j.error) {
-      el.innerHTML = `<div class="small" style="color:var(--muted);">${j.error}</div>`;
+      el.innerHTML = window.cardNoteHTML(j.error);
       return;
     }
 
@@ -455,50 +443,50 @@ async function refreshBaseboardInfo() {
 
     // Manufacturer
     if (j.manufacturer) {
-      html += `<div class="kv"><div class="k">Manufacturer</div><div class="v mono">${j.manufacturer}</div></div>`;
+      html += window.cardRowHTML('Manufacturer', `${j.manufacturer}`, { mono: true });
     }
 
     // Product
     if (j.product) {
-      html += `<div class="kv"><div class="k">Product</div><div class="v mono">${j.product}</div></div>`;
+      html += window.cardRowHTML('Product', `${j.product}`, { mono: true });
     }
 
     // Version
     if (j.version) {
-      html += `<div class="kv"><div class="k">Version</div><div class="v mono">${j.version}</div></div>`;
+      html += window.cardRowHTML('Version', `${j.version}`, { mono: true });
     }
 
     // Serial Number
     if (j.serialNumber) {
-      html += `<div class="kv"><div class="k">Serial Number</div><div class="v mono">${j.serialNumber}</div></div>`;
+      html += window.cardRowHTML('Serial Number', `${j.serialNumber}`, { mono: true });
     }
 
     // Asset Tag
     if (j.assetTag) {
-      html += `<div class="kv"><div class="k">Asset Tag</div><div class="v mono">${j.assetTag}</div></div>`;
+      html += window.cardRowHTML('Asset Tag', `${j.assetTag}`, { mono: true });
     }
 
     // Location in Chassis
     if (j.locationInChassis) {
-      html += `<div class="kv"><div class="k">Location</div><div class="v mono">${j.locationInChassis}</div></div>`;
+      html += window.cardRowHTML('Location', `${j.locationInChassis}`, { mono: true });
     }
 
     // Board Type
     if (j.boardType) {
-      html += `<div class="kv"><div class="k">Board Type</div><div class="v mono">${j.boardType}</div></div>`;
+      html += window.cardRowHTML('Board Type', `${j.boardType}`, { mono: true });
     }
 
     // Feature Flags
     if (j.featureFlags && j.featureFlags.length > 0) {
-      html += `<div class="kv"><div class="k">Features</div><div class="v mono">${j.featureFlags.join(', ')}</div></div>`;
+      html += window.cardRowHTML('Features', `${j.featureFlags.join(', ')}`, { mono: true });
     }
 
-    el.innerHTML = html || '<div class="muted">No baseboard info available</div>';
+    el.innerHTML = html || '<div class="text-muted">No baseboard info available</div>';
   } catch(err) {
     if (window.debugError) window.debugError('system', "Error refreshing Baseboard Info:", err);
     const el = document.getElementById("baseboardContent");
     if (el) {
-      el.innerHTML = '<div class="small" style="color:var(--muted);">Error loading baseboard info</div>';
+      el.innerHTML = window.cardNoteHTML('Error loading baseboard info');
     }
   }
 }
@@ -520,22 +508,20 @@ function renderDiskModules() {
     const displayName = mod.mountPoint === '/' ? 'Disk' : `Disk ${mod.mountPoint}`;
 
     const card = document.createElement('div');
-    card.className = 'card span-4';
+    card.className = window.CARD_CLASS.span4;
     card.setAttribute('data-module', mod.id);
     card.setAttribute('draggable', 'true');
 
     // First disk module gets the main disk timer
     const hasTimer = index === 0;
     const timerId = hasTimer ? 'diskTimer' : '';
-    const timerHtml = hasTimer ? `<div class="timer-circle" id="diskTimer" title="Double-click to refresh"></div>` : '';
 
-    card.innerHTML = `
-      <h3><i class="fas fa-hdd"></i> ${displayName}<div class="header-icons">${timerHtml}<i class="fas fa-grip-vertical drag-handle" title="Drag to reorder"></i></div></h3>
-      <div class="kv-vertical">
-        <div class="k-small">Total / Used (%) / Free (%)</div>
-        <div class="v mono" id="diskSummary_${safeMount}">—</div>
+    card.innerHTML = window.cardHeaderHTML({ icon: 'fa-hdd', titleHtml: displayName, timerId }) + `
+      <div class="flex flex-col gap-1">
+        <div class="text-[0.75em] text-muted">Total / Used (%) / Free (%)</div>
+        <div class="font-mono font-semibold" id="diskSummary_${safeMount}">—</div>
       </div>
-      <div class="small" id="diskErr_${safeMount}"></div>
+      <div class="${window.CARD_NOTE_CLASS.muted}" id="diskErr_${safeMount}"></div>
       <div class="usage-graph" id="diskGraph_${safeMount}"></div>
     `;
 

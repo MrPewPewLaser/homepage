@@ -28,7 +28,7 @@ function createClickableElement(text, className = '', titleText = 'Click to copy
   const span = document.createElement('span');
   span.textContent = text;
   span.className = className;
-  span.style.cursor = 'pointer';
+  span.classList.add('cursor-pointer');
   span.title = titleText;
   span.addEventListener('click', async () => {
     if (await copyToClipboard(text)) {
@@ -383,9 +383,10 @@ async function refresh() {
 function setOfflineStatus(statusTextEl, pulseEl) {
   isOffline = true;
   if (statusTextEl) statusTextEl.textContent = "Offline";
+  // The dot and its pulse take the text colour
   if (pulseEl) {
-    pulseEl.style.background = "var(--bad, #ef4444)";
-    pulseEl.style.boxShadow = "0 0 0 0 rgba(239, 68, 68, 0.7)";
+    pulseEl.classList.remove("text-success");
+    pulseEl.classList.add("text-error");
   }
 }
 
@@ -393,8 +394,8 @@ function setOnlineStatus(statusTextEl, pulseEl) {
   isOffline = false;
   if (statusTextEl) statusTextEl.textContent = "Online";
   if (pulseEl) {
-    pulseEl.style.background = "";
-    pulseEl.style.boxShadow = "";
+    pulseEl.classList.remove("text-error");
+    pulseEl.classList.add("text-success");
   }
 }
 

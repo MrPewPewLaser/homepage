@@ -77,11 +77,30 @@ async function getNextTodos(count = 5) {
 
 // Date formatting is now handled by backend - todos include formattedDueDate field
 
-// Get priority color class
-function getPriorityClass(priority) {
+// Priority badges, by the todo's priority
+const TODO_PRIORITY_BADGE_CLASS = {
+  low: 'd-badge d-badge-xs d-badge-success font-semibold uppercase',
+  medium: 'd-badge d-badge-xs d-badge-warning font-semibold uppercase',
+  high: 'd-badge d-badge-xs d-badge-error font-semibold uppercase'
+};
+
+function todoPriorityBadgeHTML(priority) {
   if (!priority) return '';
-  return 'priority-' + priority;
+  const cls = TODO_PRIORITY_BADGE_CLASS[priority] || 'd-badge d-badge-xs d-badge-ghost font-semibold uppercase';
+  return `<span class="${cls}">${window.escapeHtml(priority)}</span>`;
 }
+
+// Rows of the Next Todos card. module-item and todo-next-card-item are hooks for setupDragAndDrop
+// and renderNextTodos; drag-over and dragging are set while a row is dragged.
+const TODO_CARD_ITEM_CLASS = {
+  active: 'module-item todo-next-card-item flex w-full min-w-0 items-center gap-2 rounded-field border border-line bg-base-100 p-2 transition-colors hover:border-primary [&.drag-over]:-mt-0.5 [&.drag-over]:border-t-2 [&.drag-over]:border-t-primary [&.dragging]:cursor-grabbing [&.dragging]:opacity-50',
+  completed: 'module-item todo-next-card-item flex w-full min-w-0 items-center gap-2 rounded-field border border-line bg-base-100 p-2 opacity-60 transition-colors hover:border-primary [&.drag-over]:-mt-0.5 [&.drag-over]:border-t-2 [&.drag-over]:border-t-primary [&.dragging]:cursor-grabbing [&.dragging]:opacity-50'
+};
+const TODO_CARD_TITLE_CLASS = {
+  active: 'truncate',
+  completed: 'truncate line-through'
+};
+const TODO_CARD_BUTTON_CLASS = 'd-btn d-btn-xs d-btn-square';
 
 // Render next todos module - uses backend processing (same row layout as Preferences → Todos)
 async function renderNextTodos() {
@@ -91,7 +110,7 @@ async function renderNextTodos() {
   const nextTodos = await getNextTodos(5);
 
   if (nextTodos.length === 0) {
-    container.innerHTML = '<div class="muted" style="padding:8px 0;">No todos</div>';
+    container.innerHTML = '<div class="py-2 text-muted">No todos</div>';
     return;
   }
 
@@ -100,35 +119,33 @@ async function renderNextTodos() {
     const index = todos.findIndex(t => t.id === todo.id);
     const canMoveUp = index > 0;
     const canMoveDown = index >= 0 && index < todos.length - 1;
-    const priorityClass = getPriorityClass(todo.priority);
-    const priorityBadge = todo.priority
-      ? `<span class="todo-priority ${priorityClass}">${window.escapeHtml(todo.priority)}</span>`
-      : '';
+    const priorityBadge = todoPriorityBadgeHTML(todo.priority);
+    const state = todo.completed ? 'completed' : 'active';
     const formattedDate = todo.formattedDueDate || '';
     const dueDateText = formattedDate ? ` - ${formattedDate}` : '';
 
     html += `
-      <div class="module-item todo-next-card-item${todo.completed ? ' completed' : ''}" data-todo-id="${todo.id}" draggable="false">
-        <div class="module-icon todo-reorder-handle" style="color: var(--muted);" title="Drag to reorder todos" aria-label="Reorder todo">
+      <div class="${TODO_CARD_ITEM_CLASS[state]}" data-todo-id="${todo.id}" draggable="false">
+        <div class="todo-reorder-handle flex size-8 shrink-0 cursor-grab items-center justify-center rounded-selector bg-primary/10 text-sm text-muted opacity-85 active:cursor-grabbing" title="Drag to reorder todos" aria-label="Reorder todo">
           <i class="fas fa-grip-vertical"></i>
         </div>
-        <div class="module-info">
-          <div class="module-name" style="display:flex; align-items:center; gap:8px;">
-            <input type="checkbox" class="todo-list-checkbox todo-checkbox" data-todo-id="${todo.id}" ${todo.completed ? 'checked' : ''} style="cursor:pointer;">
-            <span>${window.escapeHtml(todo.title)}</span>
+        <div class="min-w-0 flex-1 overflow-hidden">
+          <div class="flex min-w-0 items-center gap-2 text-[13px] font-semibold">
+            <input type="checkbox" class="todo-list-checkbox todo-checkbox d-checkbox d-checkbox-sm d-checkbox-primary" data-todo-id="${todo.id}" ${todo.completed ? 'checked' : ''}>
+            <span class="${TODO_CARD_TITLE_CLASS[state]}">${window.escapeHtml(todo.title)}</span>
             ${priorityBadge}
           </div>
-          <div class="module-desc">${todo.completed ? 'Completed' : 'Active'}${dueDateText}</div>
+          <div class="mt-0.5 truncate text-[11px] text-muted">${todo.completed ? 'Completed' : 'Active'}${dueDateText}</div>
         </div>
-        <div class="module-controls">
-          <button type="button" class="btn-small move-todo-up-btn" data-todo-id="${todo.id}" ${!canMoveUp ? 'disabled' : ''} title="Move up">
+        <div class="flex shrink-0 items-center gap-1">
+          <button type="button" class="${TODO_CARD_BUTTON_CLASS} move-todo-up-btn" data-todo-id="${todo.id}" ${!canMoveUp ? 'disabled' : ''} title="Move up">
             <i class="fas fa-arrow-up"></i>
           </button>
-          <button type="button" class="btn-small move-todo-down-btn" data-todo-id="${todo.id}" ${!canMoveDown ? 'disabled' : ''} title="Move down">
+          <button type="button" class="${TODO_CARD_BUTTON_CLASS} move-todo-down-btn" data-todo-id="${todo.id}" ${!canMoveDown ? 'disabled' : ''} title="Move down">
             <i class="fas fa-arrow-down"></i>
           </button>
-          <button type="button" class="btn-small edit-todo-btn" data-todo-id="${todo.id}" title="Edit"><i class="fas fa-edit"></i></button>
-          <button type="button" class="btn-small delete-todo-btn" data-todo-id="${todo.id}" title="Delete"><i class="fas fa-trash"></i></button>
+          <button type="button" class="${TODO_CARD_BUTTON_CLASS} edit-todo-btn" data-todo-id="${todo.id}" title="Edit"><i class="fas fa-edit"></i></button>
+          <button type="button" class="${TODO_CARD_BUTTON_CLASS} delete-todo-btn" data-todo-id="${todo.id}" title="Delete"><i class="fas fa-trash"></i></button>
         </div>
       </div>
     `;
@@ -268,8 +285,7 @@ async function renderTodosPreferenceList() {
     item.dataset.todoId = todo.id;
     const canMoveUp = index > 0;
     const canMoveDown = index < todos.length - 1;
-    const priorityClass = getPriorityClass(todo.priority);
-    const priorityBadge = todo.priority ? `<span class="todo-priority ${priorityClass}">${todo.priority}</span>` : '';
+    const priorityBadge = todoPriorityBadgeHTML(todo.priority);
     // Use formatted date from backend if available
     const formattedTodo = formattedMap.get(todo.id);
     const dueDateText = formattedTodo && formattedTodo.formattedDueDate ? ` - ${formattedTodo.formattedDueDate}` : (todo.dueDate ? ` - ${todo.dueDate}` : '');

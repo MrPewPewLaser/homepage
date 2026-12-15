@@ -160,30 +160,60 @@ async function fetchAndCacheFavicon(url) {
   return null;
 }
 
+// Classes for the Quick Links card. Text tiles and icon tiles use the column setting; equal-size
+// icon tiles are squares that wrap.
+const QUICKLINKS_GRID_CLASS = {
+  1: 'grid grid-cols-1 gap-2',
+  2: 'grid grid-cols-2 gap-2',
+  3: 'grid grid-cols-3 gap-2',
+  equalSize: 'flex flex-wrap gap-2'
+};
+const QUICKLINKS_TILE_CLASS = {
+  text: 'flex w-full min-w-0 items-center gap-2 overflow-hidden rounded-selector border border-line bg-base-300 px-2.5 py-2 transition-colors hover:border-primary',
+  icon: 'flex w-full min-w-0 items-center justify-center gap-2 overflow-hidden rounded-selector border border-line bg-base-300 p-2 transition-colors hover:border-primary',
+  equalSize: 'flex aspect-square flex-none items-center justify-center overflow-hidden rounded-selector border border-line bg-base-300 p-2 transition-colors hover:border-primary'
+};
+const QUICKLINKS_LINK_CLASS = {
+  text: 'flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-[13px] text-base-content no-underline hover:text-primary',
+  icon: 'flex min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden text-[13px] text-base-content no-underline hover:text-primary'
+};
+const QUICKLINKS_ICON_CLASS = 'flex size-3.5 shrink-0 items-center justify-center text-sm text-primary';
+const QUICKLINKS_TITLE_CLASS = 'min-w-0 shrink truncate';
+
+function quicklinkIconHTML(inner) {
+  return '<span class="' + QUICKLINKS_ICON_CLASS + '">' + inner + '</span>';
+}
+
+function quicklinkFaviconHTML(src) {
+  return '<img class="size-3.5 shrink-0" src="' + src + '" width="14" height="14">';
+}
+
+function quicklinkTitleHTML(title) {
+  return quicklinksIconsOnly ? '' : '<span class="' + QUICKLINKS_TITLE_CLASS + '">' + title + '</span>';
+}
+
 function renderQuicklinks() {
   const container = document.getElementById('quicklinksContainer');
   if (!container) return;
 
   if (quicklinks.length === 0) {
-    container.innerHTML = '<div class="small" style="color:var(--muted);">Add links in Preferences → Quicklinks</div>';
+    container.innerHTML = window.cardNoteHTML('Add links in Preferences → Quicklinks');
     return;
   }
 
   container.innerHTML = '';
   const grid = document.createElement('div');
-  grid.className = 'quicklinks-grid cols-' + quicklinksLayout;
-  if (quicklinksIconsOnly) {
-    grid.classList.add('icons-only');
-    if (quicklinksEqualSize) {
-      grid.classList.add('equal-size');
-    }
-  }
+  const equalSize = quicklinksIconsOnly && quicklinksEqualSize;
+  grid.className = equalSize ? QUICKLINKS_GRID_CLASS.equalSize : (QUICKLINKS_GRID_CLASS[quicklinksLayout] || QUICKLINKS_GRID_CLASS[1]);
+  const tileClass = equalSize ? QUICKLINKS_TILE_CLASS.equalSize : (quicklinksIconsOnly ? QUICKLINKS_TILE_CLASS.icon : QUICKLINKS_TILE_CLASS.text);
+  const linkClass = quicklinksIconsOnly ? QUICKLINKS_LINK_CLASS.icon : QUICKLINKS_LINK_CLASS.text;
 
   quicklinks.forEach(link => {
     const item = document.createElement('div');
-    item.className = 'ql-item';
+    item.className = tileClass;
 
     const a = document.createElement('a');
+    a.className = linkClass;
     a.href = link.url;
     a.target = '_blank';
     a.rel = 'noreferrer';
@@ -192,20 +222,20 @@ function renderQuicklinks() {
     }
 
     if (link.icon) {
-      a.innerHTML = '<span class="ql-icon"><i class="fas ' + link.icon + '"></i></span>' + (quicklinksIconsOnly ? '' : '<span class="ql-title">' + link.title + '</span>');
+      a.innerHTML = quicklinkIconHTML('<i class="fas ' + link.icon + '"></i>') + quicklinkTitleHTML(link.title);
     } else {
       const cache = getFaviconCache();
       try {
         const cacheKey = new URL(link.url).origin;
         if (cache[cacheKey] && cache[cacheKey].expires > Date.now()) {
-          a.innerHTML = '<span class="ql-icon"><img src="' + cache[cacheKey].data + '" width="14" height="14"></span>' + (quicklinksIconsOnly ? '' : '<span class="ql-title">' + link.title + '</span>');
+          a.innerHTML = quicklinkIconHTML(quicklinkFaviconHTML(cache[cacheKey].data)) + quicklinkTitleHTML(link.title);
         } else {
           const iconSpan = document.createElement('span');
-          iconSpan.className = 'ql-icon';
+          iconSpan.className = QUICKLINKS_ICON_CLASS;
           iconSpan.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
           if (!quicklinksIconsOnly) {
             const titleSpan = document.createElement('span');
-            titleSpan.className = 'ql-title';
+            titleSpan.className = QUICKLINKS_TITLE_CLASS;
             titleSpan.textContent = link.title;
             a.appendChild(titleSpan);
           }
@@ -213,14 +243,14 @@ function renderQuicklinks() {
 
           fetchAndCacheFavicon(link.url).then(favicon => {
             if (favicon) {
-              iconSpan.innerHTML = '<img src="' + favicon + '" width="14" height="14">';
+              iconSpan.innerHTML = quicklinkFaviconHTML(favicon);
             } else {
               iconSpan.innerHTML = '<i class="fas fa-link"></i>';
             }
           });
         }
       } catch (e) {
-        a.innerHTML = '<span class="ql-icon"><i class="fas fa-link"></i></span>' + (quicklinksIconsOnly ? '' : '<span class="ql-title">' + link.title + '</span>');
+        a.innerHTML = quicklinkIconHTML('<i class="fas fa-link"></i>') + quicklinkTitleHTML(link.title);
       }
     }
 

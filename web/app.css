@@ -23,6 +23,11 @@
 @theme inline {
   --color-muted: var(--app-muted);
   --color-line: var(--app-border);
+  /* Status text in cards. Some themes' success, warning and error colours are too pale to read as
+     text on their own background, so these move them a little towards the text colour. */
+  --color-status-success: color-mix(in oklab, var(--color-success) 70%, var(--color-base-content));
+  --color-status-warning: color-mix(in oklab, var(--color-warning) 70%, var(--color-base-content));
+  --color-status-error: color-mix(in oklab, var(--color-error) 70%, var(--color-base-content));
 }
 
 /* Defaults for the theme variables that daisyUI doesn't have. A theme in web/themes.css sets the
@@ -53,6 +58,8 @@
     --app-card-hover-border: var(--app-border);
     /* An overlay painted over the card */
     --app-card-sheen: none;
+    /* The refresh timer in card headings: a circle, or square in the square themes */
+    --app-timer-radius: 50%;
 
     /* The brand dot pulses between these two shadows. */
     --app-dot-glow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 8%, transparent), 0 0 16px var(--app-glow);

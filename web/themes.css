@@ -418,6 +418,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+    --app-timer-radius: 0;
   }
 }
 
@@ -478,6 +479,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+    --app-timer-radius: 0;
   }
 }
 
@@ -538,6 +540,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+    --app-timer-radius: 0;
   }
 }
 
@@ -598,6 +601,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+    --app-timer-radius: 0;
   }
 }
 
@@ -658,6 +662,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+    --app-timer-radius: 0;
   }
 }
 
@@ -1569,6 +1574,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+    --app-timer-radius: 2px;
   }
 }
 
@@ -1625,6 +1631,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+    --app-timer-radius: 2px;
   }
 }
 
@@ -1681,6 +1688,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+    --app-timer-radius: 2px;
   }
 }
 
@@ -1737,6 +1745,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+    --app-timer-radius: 2px;
   }
 }
 
@@ -1793,6 +1802,7 @@
     --app-control-hover-glow: 0 0 12px var(--app-glow);
     --app-hover-border: var(--color-primary);
     --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+    --app-timer-radius: 2px;
   }
 }
 

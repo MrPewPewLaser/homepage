@@ -87,11 +87,36 @@ function getSavedMonitorShowFavicons() {
   return true;
 }
 
+// Classes for the monitoring card's column setting. Narrow screens get fewer columns.
+const MONITOR_COLUMNS_CLASS = {
+  1: 'grid grid-cols-1 gap-2',
+  2: 'grid grid-cols-1 gap-2 min-[641px]:grid-cols-2',
+  3: 'grid grid-cols-1 gap-2 min-[641px]:grid-cols-2 min-[901px]:grid-cols-3'
+};
+// Rows have separator lines only in a single column.
+const MONITOR_ROW_CLASS = {
+  1: 'monitor-row flex min-w-0 justify-between gap-2.5 border-t border-line py-2 first-of-type:border-t-0 first-of-type:pt-0',
+  2: 'monitor-row flex min-w-0 justify-between gap-2.5 py-2',
+  3: 'monitor-row flex min-w-0 justify-between gap-2.5 py-2'
+};
+// The SSL lock next to an https service
+const MONITOR_SSL_ICON_CLASS = {
+  expired: 'fas fa-lock-open text-status-error',
+  expiring: 'fas fa-lock text-status-warning',
+  valid: 'fas fa-lock text-status-success'
+};
+const MONITOR_FAVICON_CLASS = 'inline-flex size-3.5 items-center justify-center text-xs text-muted';
+
+function monitorFaviconImgHTML(src) {
+  return '<img class="size-3.5 rounded-[3px]" src="' + src + '" width="14" height="14" alt="">';
+}
+
 function applyMonitorColumns(columns) {
   const container = document.getElementById('monitoringContainer');
   if (!container) return;
-  container.classList.remove('monitor-cols-1', 'monitor-cols-2', 'monitor-cols-3');
-  container.classList.add('monitor-cols-' + columns);
+  container.className = MONITOR_COLUMNS_CLASS[columns] || MONITOR_COLUMNS_CLASS[1];
+  const rowClass = MONITOR_ROW_CLASS[columns] || MONITOR_ROW_CLASS[1];
+  container.querySelectorAll(':scope > .monitor-row').forEach(row => { row.className = rowClass; });
 }
 
 function saveMonitorColumns(columns) {
@@ -215,7 +240,7 @@ function renderMonitors() {
   applyMonitorColumns(monitorColumns);
 
   if (monitors.length === 0) {
-    container.innerHTML = '<div class="small" style="color:var(--muted);">Add services in Preferences → Monitoring</div>';
+    container.innerHTML = window.cardNoteHTML('Add services in Preferences → Monitoring');
     refreshMonitoringCardVisibility();
     return;
   }
@@ -223,26 +248,26 @@ function renderMonitors() {
   container.innerHTML = '';
   monitors.forEach((mon, index) => {
     const row = document.createElement('div');
-    row.className = 'kv monitor-row';
+    row.className = MONITOR_ROW_CLASS[monitorColumns] || MONITOR_ROW_CLASS[1];
     row.dataset.index = index;
 
     const k = document.createElement('div');
-    k.className = 'k';
+    k.className = 'flex min-w-0 items-center gap-1.5 text-muted';
     const isHttps = mon.type === 'http' && mon.url && mon.url.startsWith('https://');
-    const sslIconHtml = isHttps ? '<span class="ssl-status" id="mon-ssl-' + index + '" style="margin-left:4px;"></span>' : '';
+    const sslIconHtml = isHttps ? '<span class="ml-1" id="mon-ssl-' + index + '"></span>' : '';
     let faviconHtml = '';
     if (monitorShowFavicons && isHttps) {
       const cachedFavicon = getCachedFavicon(mon.url);
       if (cachedFavicon) {
-        faviconHtml = '<span class="monitor-favicon"><img src="' + cachedFavicon + '" width="14" height="14" alt=""></span>';
+        faviconHtml = '<span class="' + MONITOR_FAVICON_CLASS + '">' + monitorFaviconImgHTML(cachedFavicon) + '</span>';
       } else {
-        faviconHtml = '<span class="monitor-favicon" id="mon-favicon-' + index + '"><i class="fas fa-globe"></i></span>';
+        faviconHtml = '<span class="' + MONITOR_FAVICON_CLASS + '" id="mon-favicon-' + index + '"><i class="fas fa-globe"></i></span>';
       }
     }
-    k.innerHTML = '<span class="monitor-status" id="mon-status-' + index + '"><i class="fas fa-circle" style="color:var(--muted);"></i></span>' + sslIconHtml + faviconHtml + ' <span class="monitor-name">' + mon.name + '</span>';
+    k.innerHTML = '<span id="mon-status-' + index + '">' + window.STATUS_ICON_HTML.idle + '</span>' + sslIconHtml + faviconHtml + ' <span class="truncate">' + mon.name + '</span>';
 
     const v = document.createElement('div');
-    v.className = 'v mono';
+    v.className = 'font-mono font-semibold whitespace-nowrap';
     v.id = 'mon-result-' + index;
     v.textContent = '—';
 
@@ -255,7 +280,7 @@ function renderMonitors() {
       if (faviconEl) {
         fetchAndCacheFavicon(mon.url).then(favicon => {
           if (favicon) {
-            faviconEl.innerHTML = '<img src="' + favicon + '" width="14" height="14" alt="">';
+            faviconEl.innerHTML = monitorFaviconImgHTML(favicon);
           } else {
             faviconEl.innerHTML = '<i class="fas fa-globe"></i>';
           }
@@ -273,7 +298,7 @@ async function checkMonitor(mon, index) {
 
   if (!statusEl || !resultEl) return;
 
-  statusEl.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:var(--accent);"></i>';
+  statusEl.innerHTML = window.STATUS_ICON_HTML.checking;
 
   try {
     let url = '/api/monitor?type=' + mon.type;
@@ -297,24 +322,24 @@ async function checkMonitor(mon, index) {
 
     if (data.success) {
       delete monitorDownSince[index];
-      statusEl.innerHTML = '<i class="fas fa-check-circle" style="color:#a3be8c;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.up;
       resultEl.textContent = data.latency ? data.latency + 'ms' : 'OK';
-      resultEl.style.color = '';
+      window.setStatusTextClass(resultEl, 'normal');
     } else {
       if (!monitorDownSince[index]) {
         monitorDownSince[index] = Date.now();
       }
       const timeoutLike = typeof data.error === 'string' && /timeout|timed out/i.test(data.error);
       if (timeoutLike) {
-        statusEl.innerHTML = '<i class="fas fa-hourglass-half" style="color:#ebcb8b;"></i>';
+        statusEl.innerHTML = window.STATUS_ICON_HTML.slow;
         resultEl.textContent = 'timeout';
-        resultEl.style.color = '#ebcb8b';
+        window.setStatusTextClass(resultEl, 'warning');
         resultEl.title = data.error;
       } else {
         const timeSince = formatTimeSince(Date.now() - monitorDownSince[index]);
-        statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
+        statusEl.innerHTML = window.STATUS_ICON_HTML.down;
         resultEl.textContent = timeSince;
-        resultEl.style.color = '#bf616a';
+        window.setStatusTextClass(resultEl, 'error');
         resultEl.title = '';
       }
     }
@@ -326,20 +351,17 @@ async function checkMonitor(mon, index) {
         const daysUntilExpiry = Math.floor((expiry - now) / (1000 * 60 * 60 * 24));
         const expiryStr = expiry.toLocaleDateString() + ' (' + (daysUntilExpiry >= 0 ? daysUntilExpiry + ' days' : 'expired') + ')';
 
-        let sslColor, sslIcon;
+        let sslIconClass;
         if (daysUntilExpiry < 0) {
-          sslColor = '#bf616a';
-          sslIcon = 'fa-lock-open';
+          sslIconClass = MONITOR_SSL_ICON_CLASS.expired;
         } else if (daysUntilExpiry < 15) {
-          sslColor = '#ebcb8b';
-          sslIcon = 'fa-lock';
+          sslIconClass = MONITOR_SSL_ICON_CLASS.expiring;
         } else {
-          sslColor = '#a3be8c';
-          sslIcon = 'fa-lock';
+          sslIconClass = MONITOR_SSL_ICON_CLASS.valid;
         }
-        sslEl.innerHTML = '<i class="fas ' + sslIcon + '" style="color:' + sslColor + ';" title="SSL expires: ' + expiryStr + '"></i>';
+        sslEl.innerHTML = '<i class="' + sslIconClass + '" title="SSL expires: ' + expiryStr + '"></i>';
       } else if (data.sslError) {
-        sslEl.innerHTML = '<i class="fas fa-lock-open" style="color:#bf616a;" title="SSL error: ' + data.sslError + '"></i>';
+        sslEl.innerHTML = '<i class="' + MONITOR_SSL_ICON_CLASS.expired + '" title="SSL error: ' + data.sslError + '"></i>';
       } else {
         sslEl.innerHTML = '';
       }
@@ -349,15 +371,15 @@ async function checkMonitor(mon, index) {
       monitorDownSince[index] = Date.now();
     }
     if (e && e.name === 'AbortError') {
-      statusEl.innerHTML = '<i class="fas fa-hourglass-half" style="color:#ebcb8b;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.slow;
       resultEl.textContent = 'timeout';
-      resultEl.style.color = '#ebcb8b';
+      window.setStatusTextClass(resultEl, 'warning');
       resultEl.title = 'Request timed out';
     } else {
       const timeSince = formatTimeSince(Date.now() - monitorDownSince[index]);
-      statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.down;
       resultEl.textContent = timeSince;
-      resultEl.style.color = '#bf616a';
+      window.setStatusTextClass(resultEl, 'error');
       resultEl.title = '';
     }
     if (sslEl) sslEl.innerHTML = '';

@@ -1,5 +1,10 @@
 // Weather module
 
+// One value in a weather row: an icon and its text, kept on one line.
+function weatherItem(icon, title, text) {
+  return '<span class="whitespace-nowrap"><i class="fas ' + icon + ' mr-0.5 text-muted" title="' + title + '"></i> ' + text + '</span>';
+}
+
 async function refreshWeather() {
   try {
     // Get saved location from localStorage
@@ -38,35 +43,35 @@ async function refreshWeather() {
         const items = [];
         
         // Wrap each icon+value pair in a span to prevent breaking
-        items.push('<span style="white-space: nowrap;"><i class="fas fa-thermometer-half" title="Temperature"></i> ' + j.current.temperature.toFixed(0) + (j.current.tempUnit || '°C') + '</span>');
-        items.push('<span style="white-space: nowrap;"><i class="fas fa-tint" title="Humidity"></i> ' + j.current.humidity.toFixed(0) + '%</span>');
-        items.push('<span style="white-space: nowrap;"><i class="fas fa-wind" title="Wind"></i> ' + j.current.windSpeed.toFixed(0) + (j.current.windUnit || ' km/h') + '</span>');
+        items.push(weatherItem('fa-thermometer-half', 'Temperature', j.current.temperature.toFixed(0) + (j.current.tempUnit || '°C')));
+        items.push(weatherItem('fa-tint', 'Humidity', j.current.humidity.toFixed(0) + '%'));
+        items.push(weatherItem('fa-wind', 'Wind', j.current.windSpeed.toFixed(0) + (j.current.windUnit || ' km/h')));
         
         if (j.current.feelsLike !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-hand-holding" title="Feels like"></i> ' + j.current.feelsLike.toFixed(0) + '°</span>');
+          items.push(weatherItem('fa-hand-holding', 'Feels like', j.current.feelsLike.toFixed(0) + '°'));
         }
         if (j.current.pressure !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-compress-arrows-alt" title="Pressure"></i> ' + j.current.pressure.toFixed(0) + ' hPa</span>');
+          items.push(weatherItem('fa-compress-arrows-alt', 'Pressure', j.current.pressure.toFixed(0) + ' hPa'));
         }
         if (j.current.windDirection !== undefined) {
           const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
           const dir = dirs[Math.round(j.current.windDirection / 22.5) % 16];
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-compass" title="Wind direction"></i> ' + dir + ' (' + j.current.windDirection + '°)</span>');
+          items.push(weatherItem('fa-compass', 'Wind direction', dir + ' (' + j.current.windDirection + '°)'));
         }
         if (j.current.uvIndex !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-sun" title="UV Index"></i> ' + j.current.uvIndex.toFixed(0) + '</span>');
+          items.push(weatherItem('fa-sun', 'UV Index', j.current.uvIndex.toFixed(0)));
         }
         if (j.current.precipitationProb !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-cloud-rain" title="Precipitation"></i> ' + j.current.precipitationProb.toFixed(0) + '%</span>');
+          items.push(weatherItem('fa-cloud-rain', 'Precipitation', j.current.precipitationProb.toFixed(0) + '%'));
         }
         if (j.current.cloudCover !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-cloud" title="Cloud cover"></i> ' + j.current.cloudCover.toFixed(0) + '%</span>');
+          items.push(weatherItem('fa-cloud', 'Cloud cover', j.current.cloudCover.toFixed(0) + '%'));
         }
         if (j.current.visibility !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-eye" title="Visibility"></i> ' + j.current.visibility.toFixed(1) + ' km</span>');
+          items.push(weatherItem('fa-eye', 'Visibility', j.current.visibility.toFixed(1) + ' km'));
         }
         if (j.current.dewPoint !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-droplet" title="Dew point"></i> ' + j.current.dewPoint.toFixed(0) + '°</span>');
+          items.push(weatherItem('fa-droplet', 'Dew point', j.current.dewPoint.toFixed(0) + '°'));
         }
 
         nowDataEl.innerHTML = items.join(' • ');
@@ -98,24 +103,24 @@ async function refreshWeather() {
         const items = [];
         
         // Wrap each icon+value pair in a span to prevent breaking
-        items.push('<span style="white-space: nowrap;"><i class="fas fa-temperature-high" title="High"></i> ' + j.today.tempMax.toFixed(0) + '°</span>');
-        items.push('<span style="white-space: nowrap;"><i class="fas fa-temperature-low" title="Low"></i> ' + j.today.tempMin.toFixed(0) + '°</span>');
+        items.push(weatherItem('fa-temperature-high', 'High', j.today.tempMax.toFixed(0) + '°'));
+        items.push(weatherItem('fa-temperature-low', 'Low', j.today.tempMin.toFixed(0) + '°'));
         
         if (j.today.precipitationProb !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-cloud-rain" title="Precipitation"></i> ' + j.today.precipitationProb.toFixed(0) + '%</span>');
+          items.push(weatherItem('fa-cloud-rain', 'Precipitation', j.today.precipitationProb.toFixed(0) + '%'));
         }
         
         if (j.today.sunrise) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-sun" title="Sunrise"></i> ' + j.today.sunrise + '</span>');
+          items.push(weatherItem('fa-sun', 'Sunrise', j.today.sunrise));
         }
         
         if (j.today.sunset) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-moon" title="Sunset"></i> ' + j.today.sunset + '</span>');
+          items.push(weatherItem('fa-moon', 'Sunset', j.today.sunset));
         }
         
         // UV Index Max - available in daily (and current has UV Index)
         if (j.today.uvIndexMax !== undefined && j.current && j.current.uvIndex !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-sun" title="UV Index Max"></i> ' + j.today.uvIndexMax.toFixed(0) + '</span>');
+          items.push(weatherItem('fa-sun', 'UV Index Max', j.today.uvIndexMax.toFixed(0)));
         }
         
         todayDataEl.innerHTML = items.join(' • ');
@@ -153,24 +158,24 @@ async function refreshWeather() {
         const items = [];
         
         // Wrap each icon+value pair in a span to prevent breaking
-        items.push('<span style="white-space: nowrap;"><i class="fas fa-temperature-high" title="High"></i> ' + j.tomorrow.tempMax.toFixed(0) + '°</span>');
-        items.push('<span style="white-space: nowrap;"><i class="fas fa-temperature-low" title="Low"></i> ' + j.tomorrow.tempMin.toFixed(0) + '°</span>');
+        items.push(weatherItem('fa-temperature-high', 'High', j.tomorrow.tempMax.toFixed(0) + '°'));
+        items.push(weatherItem('fa-temperature-low', 'Low', j.tomorrow.tempMin.toFixed(0) + '°'));
         
         if (j.tomorrow.precipitationProb !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-cloud-rain" title="Precipitation"></i> ' + j.tomorrow.precipitationProb.toFixed(0) + '%</span>');
+          items.push(weatherItem('fa-cloud-rain', 'Precipitation', j.tomorrow.precipitationProb.toFixed(0) + '%'));
         }
         
         if (j.tomorrow.sunrise) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-sun" title="Sunrise"></i> ' + j.tomorrow.sunrise + '</span>');
+          items.push(weatherItem('fa-sun', 'Sunrise', j.tomorrow.sunrise));
         }
         
         if (j.tomorrow.sunset) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-moon" title="Sunset"></i> ' + j.tomorrow.sunset + '</span>');
+          items.push(weatherItem('fa-moon', 'Sunset', j.tomorrow.sunset));
         }
         
         // UV Index Max - available in daily (and current has UV Index)
         if (j.tomorrow.uvIndexMax !== undefined && j.current && j.current.uvIndex !== undefined) {
-          items.push('<span style="white-space: nowrap;"><i class="fas fa-sun" title="UV Index Max"></i> ' + j.tomorrow.uvIndexMax.toFixed(0) + '</span>');
+          items.push(weatherItem('fa-sun', 'UV Index Max', j.tomorrow.uvIndexMax.toFixed(0)));
         }
         
         tomorrowDataEl.innerHTML = items.join(' • ');

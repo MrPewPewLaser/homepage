@@ -414,7 +414,7 @@ async function renderCalendar() {
 
   // If backend data not available, show error
   if (!monthData) {
-    container.innerHTML = '<div class="muted" style="padding:8px 0;">Unable to load calendar</div>';
+    container.innerHTML = '<div class="py-2 text-muted">Unable to load calendar</div>';
     return;
   }
 
@@ -629,7 +629,7 @@ async function renderWeekCalendar() {
   }
 
   // Backend data not available - show error
-  container.innerHTML = '<div class="muted" style="padding:8px 0;">Unable to load week calendar</div>';
+  container.innerHTML = '<div class="py-2 text-muted">Unable to load week calendar</div>';
 }
 
 function prevWeek() {
@@ -655,7 +655,7 @@ async function renderUpcomingEvents() {
   const events = await getUpcomingEvents(5);
 
   if (events.length === 0) {
-    container.innerHTML = '<div class="muted" style="padding:8px 0;">No upcoming events</div>';
+    container.innerHTML = '<div class="py-2 text-muted">No upcoming events</div>';
     return;
   }
 
@@ -665,9 +665,9 @@ async function renderUpcomingEvents() {
     // Backend provides formattedDate, but if missing use basic format
     const formattedDate = evt.formattedDate || (evt.date + (evt.time ? ' ' + evt.time : ''));
     html += `
-      <div class="kv" style="flex-direction:column; align-items:flex-start; gap:4px;">
-        <div class="v" style="font-weight:500;">${window.escapeHtml(evt.title)}</div>
-        <div class="muted" style="font-size:0.85em;">${formattedDate}</div>
+      <div class="flex flex-col items-start gap-1 border-t border-line py-2 first-of-type:border-t-0 first-of-type:pt-0">
+        <div class="font-medium">${window.escapeHtml(evt.title)}</div>
+        <div class="text-[0.85em] text-muted">${formattedDate}</div>
       </div>
     `;
   }

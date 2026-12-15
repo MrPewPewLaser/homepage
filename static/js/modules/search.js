@@ -212,6 +212,12 @@ async function renderSearchHistory(filter = '') {
   });
 }
 
+// Engine menu: small uppercase group headings, with the engines indented beneath them
+const ENGINE_MENU_CLASS = {
+  title: 'd-menu-title mt-2 mb-1 px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.5px] text-muted uppercase first:mt-0',
+  item: 'py-2.5 pr-2.5 pl-5 text-[13px] leading-[15px]'
+};
+
 function renderEngines() {
   const menu = document.getElementById("engineMenu");
   if (!menu) return;
@@ -274,7 +280,7 @@ function renderEngines() {
 
     // Category heading, then one item per engine (daisyUI menu markup)
     const categoryHeader = document.createElement("li");
-    categoryHeader.className = "d-menu-title";
+    categoryHeader.className = ENGINE_MENU_CLASS.title;
     categoryHeader.textContent = categoryMap[categoryKey];
     menu.appendChild(categoryHeader);
 
@@ -283,6 +289,7 @@ function renderEngines() {
       const item = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
+      btn.className = ENGINE_MENU_CLASS.item;
       btn.textContent = e.name;
       btn.onclick = function() {
         currentEngineIndex = originalIndex;

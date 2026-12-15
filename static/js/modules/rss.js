@@ -60,12 +60,24 @@ function setCachedFeed(moduleId, data) {
   saveRssCache(cache);
 }
 
+// Classes for a feed entry: title (with an image preview on hover), text and date.
+const RSS_CLASS = {
+  item: 'mb-4 border-b border-line pb-4',
+  title: 'mb-2 font-semibold',
+  titleWithImage: 'rss-title-hover relative mb-2 font-semibold',
+  link: 'text-base-content no-underline',
+  preview: 'rss-image-preview absolute top-full left-0 z-[1000] mt-2 hidden rounded-box border border-line bg-base-100 p-2 shadow-lg',
+  image: 'max-h-[200px] max-w-[300px] rounded-selector',
+  text: 'text-[0.9em] leading-normal whitespace-pre-wrap text-muted',
+  date: 'mt-1 text-[0.85em] text-muted'
+};
+
 function renderRssContent(moduleId, items) {
   const contentEl = document.getElementById(`rss-content-${moduleId}`);
   if (!contentEl) return;
 
   if (!items || items.length === 0) {
-    contentEl.innerHTML = '<div class="muted">No items found</div>';
+    contentEl.innerHTML = '<div class="text-muted">No items found</div>';
     return;
   }
 
@@ -81,21 +93,21 @@ function renderRssContent(moduleId, items) {
     let titleHtml = '';
     if (showTitle) {
       if (item.image) {
-        titleHtml = `<div style="font-weight:600; margin-bottom:8px; position:relative;" class="rss-title-hover">
-          <a href="${item.link}" target="_blank" rel="noreferrer" style="color:var(--txt); text-decoration:none;">${item.title || 'Untitled'}</a>
-          <div class="rss-image-preview" style="display:none; position:absolute; z-index:1000; left:0; top:100%; margin-top:8px; background:var(--bg); border:1px solid var(--app-border); border-radius:8px; padding:8px; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
-            <img src="${item.image}" style="max-width:300px; max-height:200px; border-radius:4px;" alt="">
+        titleHtml = `<div class="${RSS_CLASS.titleWithImage}">
+          <a class="${RSS_CLASS.link}" href="${item.link}" target="_blank" rel="noreferrer">${item.title || 'Untitled'}</a>
+          <div class="${RSS_CLASS.preview}">
+            <img class="${RSS_CLASS.image}" src="${item.image}" alt="">
           </div>
         </div>`;
       } else {
-        titleHtml = `<div style="font-weight:600; margin-bottom:8px;"><a href="${item.link}" target="_blank" rel="noreferrer" style="color:var(--txt); text-decoration:none;">${item.title || 'Untitled'}</a></div>`;
+        titleHtml = `<div class="${RSS_CLASS.title}"><a class="${RSS_CLASS.link}" href="${item.link}" target="_blank" rel="noreferrer">${item.title || 'Untitled'}</a></div>`;
       }
     }
-    const textHtml = showText && item.description ? `<div style="color:var(--muted); font-size:0.9em; line-height:1.5; white-space:pre-wrap;">${item.description}</div>` : '';
-    const dateHtml = showDate && item.pubDate ? `<div class="muted" style="font-size:0.85em; margin-top:4px;">${item.pubDate}</div>` : '';
+    const textHtml = showText && item.description ? `<div class="${RSS_CLASS.text}">${item.description}</div>` : '';
+    const dateHtml = showDate && item.pubDate ? `<div class="${RSS_CLASS.date}">${item.pubDate}</div>` : '';
 
     html += `
-      <div style="margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--app-border);">
+      <div class="${RSS_CLASS.item}">
         ${titleHtml}
         ${textHtml}
         ${dateHtml}
@@ -157,16 +169,14 @@ function renderRssModules() {
     if (modulesInLayout.has(mod.id)) return;
 
     const card = document.createElement('div');
-    card.className = 'card span-6';
+    card.className = window.CARD_CLASS.span6;
     card.setAttribute('data-module', mod.id);
     card.setAttribute('draggable', 'true');
 
     const hasTimer = index === 0;
-    const timerHtml = hasTimer ? '<div class="timer-circle" id="rssTimer" title="Double-click to refresh"></div>' : '';
 
-    card.innerHTML = `
-      <h3><i class="fas fa-rss"></i> ${mod.name || 'RSS Feed'}<div class="header-icons"><a href="${mod.url}" target="_blank" rel="noreferrer"><i class="fas fa-external-link-alt"></i></a>${timerHtml}<i class="fas fa-grip-vertical drag-handle" title="Drag to reorder"></i></div></h3>
-      <div id="rss-content-${mod.id}">Loading...</div>
+    card.innerHTML = window.cardHeaderHTML({ icon: 'fa-rss', titleHtml: mod.name || 'RSS Feed', link: String(mod.url), timerId: hasTimer ? 'rssTimer' : '' }) + `
+      <div id="rss-content-${mod.id}">${window.cardNoteHTML('Loading...')}</div>
     `;
     container.appendChild(card);
 
@@ -193,12 +203,12 @@ async function refreshRssModule(mod) {
     if (!contentEl) return;
 
     if (j.error) {
-      contentEl.innerHTML = `<div class="error">Error: ${j.error}</div>`;
+      contentEl.innerHTML = `<div class="text-status-error">Error: ${j.error}</div>`;
       return;
     }
 
     if (!j.items || j.items.length === 0) {
-      contentEl.innerHTML = '<div class="muted">No items found</div>';
+      contentEl.innerHTML = '<div class="text-muted">No items found</div>';
       return;
     }
 
@@ -213,7 +223,7 @@ async function refreshRssModule(mod) {
       if (cachedData) {
         renderRssContent(mod.id, cachedData);
       } else {
-        contentEl.innerHTML = `<div class="error">Error loading feed</div>`;
+        contentEl.innerHTML = `<div class="text-status-error">Error loading feed</div>`;
       }
     }
     if (window.debugError) window.debugError('rss', "Error refreshing RSS module:", err);

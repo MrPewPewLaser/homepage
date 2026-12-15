@@ -253,6 +253,117 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// Card markup shared by the modules. Class names are written out in full so that Tailwind finds
+// them; never build one from parts (docs/tailwind-daisyui-migration.md, trap 7).
+const CARD_CLASS = {
+  // Card shells built in JavaScript; layout.js reads span-4 and span-6.
+  span4: 'card d-card app-card span-4 p-3.5',
+  span6: 'card d-card app-card span-6 p-3.5',
+  // A key/value row. Every row after the first has a line above it.
+  row: 'flex justify-between gap-2.5 border-t border-line py-2 first-of-type:border-t-0 first-of-type:pt-0',
+  // A row that starts a new group, with more space above its line.
+  rowGroup: 'flex justify-between gap-2.5 border-t border-line pt-3 pb-2',
+  key: 'text-muted',
+  value: 'font-semibold',
+  valueMono: 'font-mono font-semibold',
+  // Buttons and links in a card heading
+  headerIcons: 'header-icons ml-auto flex items-center gap-2 text-primary',
+  iconButton: 'd-btn d-btn-ghost d-btn-xs d-btn-square text-primary',
+  headerLink: 'flex items-center opacity-70 transition-opacity hover:opacity-100',
+  // The service line at the top of Speedplane and DNSPlane: status, name, link and a value
+  serviceHeader: 'flex justify-between gap-2.5 pb-2',
+  serviceLink: 'ml-1.5 text-[0.9em] text-muted',
+  // Two-column stat grid (Speedplane, DNSPlane): rows of key/value cells with lines between rows
+  statGrid: 'mt-0.5 flex flex-col',
+  statRow: 'grid grid-cols-2 gap-x-5 border-b border-line py-2.5 first:border-t',
+  statRowWide: 'grid grid-cols-1 border-b border-line py-2.5 first:border-t',
+  statCell: 'flex min-w-0 items-baseline justify-between gap-2.5',
+  statKey: 'shrink-0 text-muted',
+  statValue: 'min-w-0 text-right font-semibold'
+};
+
+// Small monospace values inside a stat grid, by status colour.
+const STAT_MONO_CLASS = {
+  normal: 'font-mono text-[0.92em]',
+  success: 'font-mono text-[0.92em] text-status-success',
+  error: 'font-mono text-[0.92em] text-status-error'
+};
+// A missing value
+const STAT_EMPTY_HTML = '<span class="text-muted">—</span>';
+
+// A line of small text in a card: an empty state, a hint or an error.
+const CARD_NOTE_CLASS = {
+  muted: 'text-xs text-muted',
+  error: 'text-xs text-status-error'
+};
+
+// Text colours for a status. 'normal' keeps the inherited colour.
+const STATUS_TEXT_CLASS = {
+  normal: '',
+  muted: 'text-muted',
+  success: 'text-status-success',
+  warning: 'text-status-warning',
+  error: 'text-status-error'
+};
+
+// Status icons for the rows in Monitoring and SNMP and the headers of Speedplane and DNSPlane.
+const STATUS_ICON_HTML = {
+  idle: '<i class="fas fa-circle text-muted"></i>',
+  checking: '<i class="fas fa-spinner fa-spin text-primary"></i>',
+  up: '<i class="fas fa-check-circle text-status-success"></i>',
+  slow: '<i class="fas fa-hourglass-half text-status-warning"></i>',
+  down: '<i class="fas fa-times-circle text-status-error"></i>'
+};
+
+// Give an element one of the STATUS_TEXT_CLASS colours, removing the others.
+function setStatusTextClass(el, tone) {
+  if (!el) return;
+  el.classList.remove('text-muted', 'text-status-success', 'text-status-warning', 'text-status-error');
+  const cls = STATUS_TEXT_CLASS[tone] || '';
+  if (cls) el.classList.add(cls);
+}
+
+// A key/value row. valueHtml is inserted as HTML; escape user data before passing it.
+function cardRowHTML(label, valueHtml, { mono = false, group = false, id = '' } = {}) {
+  const idAttr = id ? ` id="${id}"` : '';
+  return `<div class="${group ? CARD_CLASS.rowGroup : CARD_CLASS.row}"><div class="${CARD_CLASS.key}">${label}</div><div class="${mono ? CARD_CLASS.valueMono : CARD_CLASS.value}"${idAttr}>${valueHtml}</div></div>`;
+}
+
+// A line of small text. html is inserted as HTML; escape user data before passing it.
+function cardNoteHTML(html, tone = 'muted') {
+  return `<div class="${CARD_NOTE_CLASS[tone] || CARD_NOTE_CLASS.muted}">${html}</div>`;
+}
+
+// A stat grid row with one or two cells from cardStatCellHTML.
+function cardStatRowHTML(...cells) {
+  return `<div class="${cells.length > 1 ? CARD_CLASS.statRow : CARD_CLASS.statRowWide}">${cells.join('')}</div>`;
+}
+
+// One key/value cell of a stat grid. valueHtml is inserted as HTML.
+function cardStatCellHTML(label, valueHtml) {
+  return `<div class="${CARD_CLASS.statCell}"><span class="${CARD_CLASS.statKey}">${label}</span><span class="${CARD_CLASS.statValue}">${valueHtml}</span></div>`;
+}
+
+// A monospace value for a stat grid. text is inserted as HTML.
+function statMonoHTML(text, tone = 'normal') {
+  return `<span class="${STAT_MONO_CLASS[tone] || STAT_MONO_CLASS.normal}">${text}</span>`;
+}
+
+// A small icon button for a card heading.
+function cardIconButtonHTML(id, icon, title) {
+  return `<button type="button" class="${CARD_CLASS.iconButton}" id="${id}" title="${title}"><i class="fas ${icon}"></i></button>`;
+}
+
+// A card heading: the <h3> that layout.js keeps as the card's first child. titleHtml is inserted as
+// HTML. extraHtml goes before the timer and the drag handle; link, when given, adds an external link.
+function cardHeaderHTML({ icon = '', titleHtml, link = null, timerId = '', extraHtml = '' }) {
+  const iconHtml = icon ? `<i class="fas ${icon}"></i> ` : '';
+  // The GitHub and RSS cards always showed the link, even with no URL saved (they pass String(mod.url)).
+  const linkHtml = link !== null ? `<a class="${CARD_CLASS.headerLink}" href="${link}" target="_blank" rel="noreferrer"><i class="fas fa-external-link-alt"></i></a>` : '';
+  const timerHtml = timerId ? `<div class="timer-circle" id="${timerId}" title="Double-click to refresh"></div>` : '';
+  return `<h3 class="app-card-title">${iconHtml}${titleHtml}<div class="${CARD_CLASS.headerIcons}">${extraHtml}${linkHtml}${timerHtml}<i class="fas fa-grip-vertical drag-handle" title="Drag to reorder"></i></div></h3>`;
+}
+
 function isModalOpen() {
   const modals = document.querySelectorAll('.modal-overlay');
   for (const modal of modals) {
@@ -966,6 +1077,19 @@ window.startTimer = startTimer;
 window.updateTimerStatus = updateTimerStatus;
 // formatBytes and fmtUptime removed - backend always provides formatted values
 window.escapeHtml = escapeHtml;
+window.CARD_CLASS = CARD_CLASS;
+window.CARD_NOTE_CLASS = CARD_NOTE_CLASS;
+window.STATUS_TEXT_CLASS = STATUS_TEXT_CLASS;
+window.STATUS_ICON_HTML = STATUS_ICON_HTML;
+window.setStatusTextClass = setStatusTextClass;
+window.cardRowHTML = cardRowHTML;
+window.cardNoteHTML = cardNoteHTML;
+window.STAT_EMPTY_HTML = STAT_EMPTY_HTML;
+window.cardStatRowHTML = cardStatRowHTML;
+window.cardStatCellHTML = cardStatCellHTML;
+window.statMonoHTML = statMonoHTML;
+window.cardIconButtonHTML = cardIconButtonHTML;
+window.cardHeaderHTML = cardHeaderHTML;
 window.isModalOpen = isModalOpen;
 window.fetchWithTimeout = fetchWithTimeout;
 window.saveToStorage = saveToStorage;

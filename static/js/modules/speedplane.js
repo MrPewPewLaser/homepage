@@ -39,26 +39,13 @@ function constructServiceUrl(host, port) {
   return `http://${host}:${port}`;
 }
 
-function speedplaneStatCell(kLabel, vHtml) {
-  return (
-    '<div class="speedplane-stat-cell"><span class="k">' +
-    kLabel +
-    '</span><span class="v">' +
-    vHtml +
-    '</span></div>'
-  );
-}
-
-function speedplaneStatRow(leftCell, rightCell) {
-  return '<div class="speedplane-stat-row">' + leftCell + rightCell + '</div>';
-}
 
 function renderSpeedplane() {
   const container = document.getElementById('speedplaneContainer');
   if (!container) return;
 
   if (!speedplaneConfig || !speedplaneConfig.host || !speedplaneConfig.port) {
-    container.innerHTML = '<div class="small" style="color:var(--muted);">Click the edit button to configure Speedplane</div>';
+    container.innerHTML = window.cardNoteHTML('Click the edit button to configure Speedplane');
     return;
   }
 
@@ -72,15 +59,15 @@ function renderSpeedplane() {
     const nameText = window.escapeHtml(speedplaneConfig.name || speedplaneConfig.host + ':' + speedplaneConfig.port);
     const serviceUrl = constructServiceUrl(speedplaneConfig.host, speedplaneConfig.port);
     container.innerHTML = `
-      <div class="kv speedplane-card-header">
-        <div class="k">
-          <span class="monitor-status" id="speedplane-status"><i class="fas fa-circle" style="color:var(--muted);"></i></span> ${nameText}
-          <a href="${serviceUrl}" target="_blank" rel="noreferrer" title="Open Speedplane service" style="margin-left:6px; color:var(--muted); font-size:0.9em;"><i class="fas fa-external-link-alt"></i></a>
+      <div class="${window.CARD_CLASS.serviceHeader}">
+        <div class="${window.CARD_CLASS.key}">
+          <span id="speedplane-status">${window.STATUS_ICON_HTML.idle}</span> ${nameText}
+          <a class="${window.CARD_CLASS.serviceLink}" href="${serviceUrl}" target="_blank" rel="noreferrer" title="Open Speedplane service"><i class="fas fa-external-link-alt"></i></a>
         </div>
-        <div class="v mono" id="speedplane-timestamp">—</div>
+        <div class="${window.CARD_CLASS.valueMono}" id="speedplane-timestamp">—</div>
       </div>
       <div id="speedplane-data">
-        <div class="muted">Loading...</div>
+        <div class="text-muted">Loading...</div>
       </div>
     `;
   }
@@ -212,7 +199,7 @@ async function checkSpeedplane() {
     return;
   }
 
-  statusEl.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:var(--accent);"></i>';
+  statusEl.innerHTML = window.STATUS_ICON_HTML.checking;
 
   try {
     // Parse host and port - handle full URLs
@@ -231,7 +218,7 @@ async function checkSpeedplane() {
     const data = await res.json();
 
     if (data.success && data.data) {
-      statusEl.innerHTML = '<i class="fas fa-check-circle" style="color:#a3be8c;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.up;
 
       const speedData = data.data;
       let html = '';
@@ -250,31 +237,31 @@ async function checkSpeedplane() {
 
       const downloadHtml =
         speedData.download_mbps !== undefined
-          ? '<span class="mono">' + formatMbps(speedData.download_mbps) + '</span>'
-          : '<span class="muted">—</span>';
+          ? window.statMonoHTML(formatMbps(speedData.download_mbps))
+          : window.STAT_EMPTY_HTML;
       const uploadHtml =
         speedData.upload_mbps !== undefined
-          ? '<span class="mono">' + formatMbps(speedData.upload_mbps) + '</span>'
-          : '<span class="muted">—</span>';
+          ? window.statMonoHTML(formatMbps(speedData.upload_mbps))
+          : window.STAT_EMPTY_HTML;
       const pingHtml =
         speedData.ping_ms !== undefined
-          ? '<span class="mono">' + formatMs(speedData.ping_ms) + '</span>'
-          : '<span class="muted">—</span>';
+          ? window.statMonoHTML(formatMs(speedData.ping_ms))
+          : window.STAT_EMPTY_HTML;
       const jitterHtml =
         speedData.jitter_ms !== undefined
-          ? '<span class="mono">' + formatMs(speedData.jitter_ms) + '</span>'
-          : '<span class="muted">—</span>';
+          ? window.statMonoHTML(formatMs(speedData.jitter_ms))
+          : window.STAT_EMPTY_HTML;
       const packetLossHtml =
         speedData.packet_loss_pct !== undefined
-          ? '<span class="mono">' + formatPct(speedData.packet_loss_pct) + '</span>'
-          : '<span class="muted">—</span>';
+          ? window.statMonoHTML(formatPct(speedData.packet_loss_pct))
+          : window.STAT_EMPTY_HTML;
       const ispHtml = speedData.isp
         ? window.escapeHtml(speedData.isp)
-        : '<span class="muted">—</span>';
+        : window.STAT_EMPTY_HTML;
       const extIpHtml = speedData.external_ip
-        ? '<span class="mono">' + window.escapeHtml(speedData.external_ip) + '</span>'
-        : '<span class="muted">—</span>';
-      let serverHtml = '<span class="muted">—</span>';
+        ? window.statMonoHTML(window.escapeHtml(speedData.external_ip))
+        : window.STAT_EMPTY_HTML;
+      let serverHtml = window.STAT_EMPTY_HTML;
       if (speedData.server_name || speedData.server_country) {
         const serverParts = [];
         if (speedData.server_name) serverParts.push(window.escapeHtml(speedData.server_name));
@@ -282,26 +269,25 @@ async function checkSpeedplane() {
         if (serverParts.length > 0) serverHtml = serverParts.join(', ');
       }
 
+      const row = window.cardStatRowHTML;
+      const cell = window.cardStatCellHTML;
       html +=
-        '<div class="speedplane-stat-grid">' +
-        speedplaneStatRow(speedplaneStatCell('Download', downloadHtml), speedplaneStatCell('Upload', uploadHtml)) +
-        speedplaneStatRow(speedplaneStatCell('Ping', pingHtml), speedplaneStatCell('Jitter', jitterHtml)) +
-        speedplaneStatRow(
-          speedplaneStatCell('Packet loss', packetLossHtml),
-          speedplaneStatCell('External IP', extIpHtml)
-        ) +
-        speedplaneStatRow(speedplaneStatCell('ISP', ispHtml), speedplaneStatCell('Server', serverHtml)) +
+        '<div class="' + window.CARD_CLASS.statGrid + '">' +
+        row(cell('Download', downloadHtml), cell('Upload', uploadHtml)) +
+        row(cell('Ping', pingHtml), cell('Jitter', jitterHtml)) +
+        row(cell('Packet loss', packetLossHtml), cell('External IP', extIpHtml)) +
+        row(cell('ISP', ispHtml), cell('Server', serverHtml)) +
         '</div>';
 
       dataEl.innerHTML = html;
     } else {
-      statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
-      dataEl.innerHTML = '<div class="muted" style="color:#bf616a;">' + (data.error || 'Error fetching data') + '</div>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.down;
+      dataEl.innerHTML = '<div class="text-status-error">' + (data.error || 'Error fetching data') + '</div>';
       if (timestampEl) timestampEl.textContent = '—';
     }
   } catch (err) {
-    statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
-    dataEl.innerHTML = '<div class="muted" style="color:#bf616a;">Error: ' + window.escapeHtml(err.message) + '</div>';
+    statusEl.innerHTML = window.STATUS_ICON_HTML.down;
+    dataEl.innerHTML = '<div class="text-status-error">Error: ' + window.escapeHtml(err.message) + '</div>';
     if (timestampEl) timestampEl.textContent = '—';
   }
 }

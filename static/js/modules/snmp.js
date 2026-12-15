@@ -57,7 +57,7 @@ function renderSnmpQueries() {
 
   const enabledQueries = snmpQueries.filter(q => q.enabled !== false);
   if (enabledQueries.length === 0) {
-    container.innerHTML = '<div class="small" style="color:var(--muted);">Add queries in Preferences → Modules → SNMP Modules</div>';
+    container.innerHTML = window.cardNoteHTML('Add queries in Preferences → Modules → SNMP Modules');
     refreshSnmpCardVisibility();
     return;
   }
@@ -65,15 +65,15 @@ function renderSnmpQueries() {
   container.innerHTML = '';
   enabledQueries.forEach((query, index) => {
     const row = document.createElement('div');
-    row.className = 'kv';
+    row.className = window.CARD_CLASS.row;
     row.dataset.index = index;
 
     const k = document.createElement('div');
-    k.className = 'k';
-    k.innerHTML = '<span class="monitor-status" id="snmp-status-' + index + '"><i class="fas fa-circle" style="color:var(--muted);"></i></span> ' + window.escapeHtml(query.title);
+    k.className = window.CARD_CLASS.key;
+    k.innerHTML = '<span id="snmp-status-' + index + '">' + window.STATUS_ICON_HTML.idle + '</span> ' + window.escapeHtml(query.title);
 
     const v = document.createElement('div');
-    v.className = 'v mono';
+    v.className = window.CARD_CLASS.valueMono;
     v.id = 'snmp-value-' + index;
     v.textContent = '—';
 
@@ -371,7 +371,7 @@ async function checkSnmpQuery(query, index) {
 
   if (!statusEl || !valueEl) return;
 
-  statusEl.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:var(--accent);"></i>';
+  statusEl.innerHTML = window.STATUS_ICON_HTML.checking;
 
   try {
     const url = `/api/snmp?host=${encodeURIComponent(query.host)}&port=${encodeURIComponent(query.port)}&community=${encodeURIComponent(query.community)}&oid=${encodeURIComponent(query.oid)}`;
@@ -379,7 +379,7 @@ async function checkSnmpQuery(query, index) {
     const data = await res.json();
 
     if (data.success && data.value !== undefined) {
-      statusEl.innerHTML = '<i class="fas fa-check-circle" style="color:#a3be8c;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.up;
 
       const divisor = parseInt(query.divisor) || 1;
       const rawValue = parseFloat(data.value) || 0;
@@ -426,16 +426,16 @@ async function checkSnmpQuery(query, index) {
 
       const finalValue = prefix + displayValue + suffix;
       valueEl.textContent = finalValue;
-      valueEl.style.color = '';
+      window.setStatusTextClass(valueEl, 'normal');
     } else {
-      statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
+      statusEl.innerHTML = window.STATUS_ICON_HTML.down;
       valueEl.textContent = data.error || 'Error';
-      valueEl.style.color = '#bf616a';
+      window.setStatusTextClass(valueEl, 'error');
     }
   } catch (err) {
-    statusEl.innerHTML = '<i class="fas fa-times-circle" style="color:#bf616a;"></i>';
+    statusEl.innerHTML = window.STATUS_ICON_HTML.down;
     valueEl.textContent = 'Error: ' + err.message;
-    valueEl.style.color = '#bf616a';
+    window.setStatusTextClass(valueEl, 'error');
   }
 }
 
