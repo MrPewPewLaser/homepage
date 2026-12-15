@@ -1,5 +1,9 @@
-/* daisyUI themes, one per template and colour scheme: data-theme="<template>-<scheme>".
-   Names and menu labels are in static/themes.json. */
+/* daisyUI themes, one per template and colour scheme: data-theme="<template>-<scheme>". Menu labels
+   are in static/themes.json.
+
+   Each theme has two parts. The @plugin block sets daisyUI's colours and radii. The rule after it
+   sets the --app-* variables, whose defaults are in web/app.css; they are kept out of the @plugin
+   block because the plugin splits values at commas. */
 
 @plugin "../.tools/daisyui-theme.mjs" {
   name: "nordic-default";
@@ -33,9 +37,13 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(216,222,233,.55);
-  --app-border: rgba(216,222,233,.12);
-  --app-glow: rgba(136,192,208,.15);
+}
+@layer base {
+  [data-theme="nordic-default"] {
+    --app-muted: rgba(216,222,233,.55);
+    --app-border: rgba(216,222,233,.12);
+    --app-glow: rgba(136,192,208,.15);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -70,9 +78,13 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(216,222,233,.55);
-  --app-border: rgba(216,222,233,.12);
-  --app-glow: rgba(136,192,208,.15);
+}
+@layer base {
+  [data-theme="nordic-dark"] {
+    --app-muted: rgba(216,222,233,.55);
+    --app-border: rgba(216,222,233,.12);
+    --app-glow: rgba(136,192,208,.15);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -104,12 +116,33 @@
   --radius-selector: 6px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(255,255,255,.65);
-  --app-border: rgba(255,107,157,.15);
-  --app-glow: rgba(255,107,157,.3);
+}
+@layer base {
+  [data-theme="modern-default"] {
+    --app-muted: rgba(255,255,255,.65);
+    --app-border: rgba(255,107,157,.15);
+    --app-glow: rgba(255,107,157,.3);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 50%), radial-gradient(ellipse at bottom right, rgb(78 205 196 / .06), transparent 50%);
+    --app-heading-tracking: .3px;
+    --app-bar-bg: color-mix(in oklab, var(--color-base-200) 85%, transparent);
+    --app-bar-blur: blur(20px) saturate(180%);
+    --app-bar-shadow: 0 4px 20px rgb(0 0 0 / 0.3);
+    --app-card-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-base-200) 80%, transparent), color-mix(in oklab, var(--color-base-300) 60%, transparent));
+    --app-card-shadow: 0 8px 32px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-shadow: 0 12px 40px rgb(0 0 0 / 0.4), 0 0 0 1px color-mix(in oklab, var(--color-primary) 20%, transparent), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-border: color-mix(in oklab, var(--color-primary) 30%, transparent);
+    --app-card-sheen: radial-gradient(circle at 30% 0%, color-mix(in oklab, var(--color-primary) 7%, transparent), transparent 70%);
+    --app-dot-glow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 15%, transparent), 0 0 20px color-mix(in oklab, var(--color-primary) 40%, transparent), 0 0 40px color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-dot-glow-peak: 0 0 0 6px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 30px color-mix(in oklab, var(--color-primary) 50%, transparent), 0 0 60px color-mix(in oklab, var(--color-primary) 30%, transparent);
+    --app-control-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 10%, transparent), color-mix(in oklab, var(--color-primary) 5%, transparent));
+    --app-control-hover-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 20%, transparent), color-mix(in oklab, var(--color-primary) 10%, transparent));
+    --app-control-hover-glow: 0 4px 12px color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 8px 32px color-mix(in oklab, var(--color-primary) 20%, transparent), inset 0 1px 0 rgb(255 255 255 / .05);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -141,12 +174,29 @@
   --radius-selector: 6px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #6b7280;
-  --app-border: #e5e7eb;
-  --app-glow: transparent;
+}
+@layer base {
+  [data-theme="minimal-default"] {
+    --app-muted: #6b7280;
+    --app-border: #e5e7eb;
+    --app-glow: transparent;
+    --app-heading-case: none;
+    --app-heading-tracking: 0;
+    --app-bar-bg: var(--color-base-100);
+    --app-bar-blur: none;
+    --app-card-bg: var(--color-base-100);
+    --app-card-shadow: none;
+    --app-card-hover-shadow: 0 0 0 1px var(--color-primary);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: none;
+    --app-control-bg: var(--color-base-200);
+    --app-control-hover-bg: var(--color-base-100);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -178,12 +228,29 @@
   --radius-selector: 6px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #9ca3af;
-  --app-border: #4b5563;
-  --app-glow: transparent;
+}
+@layer base {
+  [data-theme="minimal-dark"] {
+    --app-muted: #9ca3af;
+    --app-border: #4b5563;
+    --app-glow: transparent;
+    --app-heading-case: none;
+    --app-heading-tracking: 0;
+    --app-bar-bg: var(--color-base-100);
+    --app-bar-blur: none;
+    --app-card-bg: var(--color-base-100);
+    --app-card-shadow: none;
+    --app-card-hover-shadow: 0 0 0 1px var(--color-primary);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: none;
+    --app-control-bg: var(--color-base-200);
+    --app-control-hover-bg: var(--color-base-100);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -215,12 +282,29 @@
   --radius-selector: 6px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #059669;
-  --app-border: #bbf7d0;
-  --app-glow: transparent;
+}
+@layer base {
+  [data-theme="minimal-green"] {
+    --app-muted: #059669;
+    --app-border: #bbf7d0;
+    --app-glow: transparent;
+    --app-heading-case: none;
+    --app-heading-tracking: 0;
+    --app-bar-bg: var(--color-base-100);
+    --app-bar-blur: none;
+    --app-card-bg: var(--color-base-100);
+    --app-card-shadow: none;
+    --app-card-hover-shadow: 0 0 0 1px var(--color-primary);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: none;
+    --app-control-bg: var(--color-base-200);
+    --app-control-hover-bg: var(--color-base-100);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -252,12 +336,29 @@
   --radius-selector: 6px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #ea580c;
-  --app-border: #fed7aa;
-  --app-glow: transparent;
+}
+@layer base {
+  [data-theme="minimal-orange"] {
+    --app-muted: #ea580c;
+    --app-border: #fed7aa;
+    --app-glow: transparent;
+    --app-heading-case: none;
+    --app-heading-tracking: 0;
+    --app-bar-bg: var(--color-base-100);
+    --app-bar-blur: none;
+    --app-card-bg: var(--color-base-100);
+    --app-card-shadow: none;
+    --app-card-hover-shadow: 0 0 0 1px var(--color-primary);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: none;
+    --app-control-bg: var(--color-base-200);
+    --app-control-hover-bg: var(--color-base-100);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -292,9 +393,32 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #00CC00;
-  --app-border: rgba(0,255,0,.2);
-  --app-glow: rgba(0,255,0,.3);
+}
+@layer base {
+  [data-theme="matrix-default"] {
+    --app-muted: #00CC00;
+    --app-border: rgba(0,255,0,.2);
+    --app-glow: rgba(0,255,0,.3);
+    --app-font: "Courier New", Courier, monospace;
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 8px var(--app-glow);
+    --app-heading-tracking: .3px;
+    --app-bar-bg: color-mix(in oklab, var(--color-base-200) 95%, transparent);
+    --app-bar-blur: blur(8px);
+    --app-bar-shadow: 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent), inset 0 0 20px color-mix(in oklab, var(--color-primary) 2%, transparent);
+    --app-card-bg: color-mix(in oklab, var(--color-base-200) 90%, transparent);
+    --app-card-shadow: inset 0 0 20px color-mix(in oklab, var(--color-primary) 5%, transparent), 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-hover-shadow: inset 0 0 30px color-mix(in oklab, var(--color-primary) 10%, transparent), 0 0 30px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-primary) 2%, transparent));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 30px var(--app-glow);
+    --app-dot-glow-peak: 0 0 5px var(--color-primary), 0 0 10px var(--app-glow), 0 0 15px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -329,9 +453,32 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #00AA00;
-  --app-border: rgba(0,255,0,.15);
-  --app-glow: rgba(0,255,0,.25);
+}
+@layer base {
+  [data-theme="matrix-dark"] {
+    --app-muted: #00AA00;
+    --app-border: rgba(0,255,0,.15);
+    --app-glow: rgba(0,255,0,.25);
+    --app-font: "Courier New", Courier, monospace;
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 8px var(--app-glow);
+    --app-heading-tracking: .3px;
+    --app-bar-bg: color-mix(in oklab, var(--color-base-200) 95%, transparent);
+    --app-bar-blur: blur(8px);
+    --app-bar-shadow: 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent), inset 0 0 20px color-mix(in oklab, var(--color-primary) 2%, transparent);
+    --app-card-bg: color-mix(in oklab, var(--color-base-200) 90%, transparent);
+    --app-card-shadow: inset 0 0 20px color-mix(in oklab, var(--color-primary) 5%, transparent), 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-hover-shadow: inset 0 0 30px color-mix(in oklab, var(--color-primary) 10%, transparent), 0 0 30px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-primary) 2%, transparent));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 30px var(--app-glow);
+    --app-dot-glow-peak: 0 0 5px var(--color-primary), 0 0 10px var(--app-glow), 0 0 15px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -366,9 +513,32 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #00CC88;
-  --app-border: rgba(0,255,170,.25);
-  --app-glow: rgba(0,255,170,.35);
+}
+@layer base {
+  [data-theme="matrix-emerald"] {
+    --app-muted: #00CC88;
+    --app-border: rgba(0,255,170,.25);
+    --app-glow: rgba(0,255,170,.35);
+    --app-font: "Courier New", Courier, monospace;
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 8px var(--app-glow);
+    --app-heading-tracking: .3px;
+    --app-bar-bg: color-mix(in oklab, var(--color-base-200) 95%, transparent);
+    --app-bar-blur: blur(8px);
+    --app-bar-shadow: 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent), inset 0 0 20px color-mix(in oklab, var(--color-primary) 2%, transparent);
+    --app-card-bg: color-mix(in oklab, var(--color-base-200) 90%, transparent);
+    --app-card-shadow: inset 0 0 20px color-mix(in oklab, var(--color-primary) 5%, transparent), 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-hover-shadow: inset 0 0 30px color-mix(in oklab, var(--color-primary) 10%, transparent), 0 0 30px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-primary) 2%, transparent));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 30px var(--app-glow);
+    --app-dot-glow-peak: 0 0 5px var(--color-primary), 0 0 10px var(--app-glow), 0 0 15px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -403,9 +573,32 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #2ECC00;
-  --app-border: rgba(57,255,20,.3);
-  --app-glow: rgba(57,255,20,.4);
+}
+@layer base {
+  [data-theme="matrix-neon"] {
+    --app-muted: #2ECC00;
+    --app-border: rgba(57,255,20,.3);
+    --app-glow: rgba(57,255,20,.4);
+    --app-font: "Courier New", Courier, monospace;
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 8px var(--app-glow);
+    --app-heading-tracking: .3px;
+    --app-bar-bg: color-mix(in oklab, var(--color-base-200) 95%, transparent);
+    --app-bar-blur: blur(8px);
+    --app-bar-shadow: 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent), inset 0 0 20px color-mix(in oklab, var(--color-primary) 2%, transparent);
+    --app-card-bg: color-mix(in oklab, var(--color-base-200) 90%, transparent);
+    --app-card-shadow: inset 0 0 20px color-mix(in oklab, var(--color-primary) 5%, transparent), 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-hover-shadow: inset 0 0 30px color-mix(in oklab, var(--color-primary) 10%, transparent), 0 0 30px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-primary) 2%, transparent));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 30px var(--app-glow);
+    --app-dot-glow-peak: 0 0 5px var(--color-primary), 0 0 10px var(--app-glow), 0 0 15px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -440,9 +633,32 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #00CC6A;
-  --app-border: rgba(0,255,136,.25);
-  --app-glow: rgba(0,255,136,.3);
+}
+@layer base {
+  [data-theme="matrix-terminal"] {
+    --app-muted: #00CC6A;
+    --app-border: rgba(0,255,136,.25);
+    --app-glow: rgba(0,255,136,.3);
+    --app-font: "Courier New", Courier, monospace;
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 8px var(--app-glow);
+    --app-heading-tracking: .3px;
+    --app-bar-bg: color-mix(in oklab, var(--color-base-200) 95%, transparent);
+    --app-bar-blur: blur(8px);
+    --app-bar-shadow: 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent), inset 0 0 20px color-mix(in oklab, var(--color-primary) 2%, transparent);
+    --app-card-bg: color-mix(in oklab, var(--color-base-200) 90%, transparent);
+    --app-card-shadow: inset 0 0 20px color-mix(in oklab, var(--color-primary) 5%, transparent), 0 0 20px color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-hover-shadow: inset 0 0 30px color-mix(in oklab, var(--color-primary) 10%, transparent), 0 0 30px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-primary) 2%, transparent));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 30px var(--app-glow);
+    --app-dot-glow-peak: 0 0 5px var(--color-primary), 0 0 10px var(--app-glow), 0 0 15px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 0 15px color-mix(in oklab, var(--color-primary) 20%, transparent), 0 0 20px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -477,9 +693,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(148,163,184,.7);
-  --app-border: rgba(100,181,246,.2);
-  --app-glow: rgba(59,130,246,.2);
+}
+@layer base {
+  [data-theme="ocean-default"] {
+    --app-muted: rgba(148,163,184,.7);
+    --app-border: rgba(100,181,246,.2);
+    --app-glow: rgba(59,130,246,.2);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom left, rgb(20 184 166 / .06), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -514,9 +749,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(165,243,252,.7);
-  --app-border: rgba(6,182,212,.25);
-  --app-glow: rgba(6,182,212,.25);
+}
+@layer base {
+  [data-theme="ocean-cyan"] {
+    --app-muted: rgba(165,243,252,.7);
+    --app-border: rgba(6,182,212,.25);
+    --app-glow: rgba(6,182,212,.25);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom left, rgb(20 184 166 / .06), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -551,9 +805,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(148,163,184,.6);
-  --app-border: rgba(100,181,246,.15);
-  --app-glow: rgba(59,130,246,.15);
+}
+@layer base {
+  [data-theme="ocean-dark"] {
+    --app-muted: rgba(148,163,184,.6);
+    --app-border: rgba(100,181,246,.15);
+    --app-glow: rgba(59,130,246,.15);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom left, rgb(20 184 166 / .06), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -588,9 +861,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #075985;
-  --app-border: rgba(37,99,235,.2);
-  --app-glow: rgba(37,99,235,.1);
+}
+@layer base {
+  [data-theme="ocean-light"] {
+    --app-muted: #075985;
+    --app-border: rgba(37,99,235,.2);
+    --app-glow: rgba(37,99,235,.1);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom left, rgb(20 184 166 / .06), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -625,9 +917,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(148,163,184,.7);
-  --app-border: rgba(20,184,166,.25);
-  --app-glow: rgba(20,184,166,.2);
+}
+@layer base {
+  [data-theme="ocean-teal"] {
+    --app-muted: rgba(148,163,184,.7);
+    --app-border: rgba(20,184,166,.25);
+    --app-glow: rgba(20,184,166,.2);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom left, rgb(20 184 166 / .06), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -662,9 +973,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(156,163,175,.7);
-  --app-border: rgba(74,222,128,.2);
-  --app-glow: rgba(34,197,94,.2);
+}
+@layer base {
+  [data-theme="forest-default"] {
+    --app-muted: rgba(156,163,175,.7);
+    --app-border: rgba(74,222,128,.2);
+    --app-glow: rgba(34,197,94,.2);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom right, rgb(16 185 129 / .05), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -699,9 +1029,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(156,163,175,.6);
-  --app-border: rgba(74,222,128,.15);
-  --app-glow: rgba(34,197,94,.15);
+}
+@layer base {
+  [data-theme="forest-dark"] {
+    --app-muted: rgba(156,163,175,.6);
+    --app-border: rgba(74,222,128,.15);
+    --app-glow: rgba(34,197,94,.15);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom right, rgb(16 185 129 / .05), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -736,9 +1085,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(156,163,175,.7);
-  --app-border: rgba(16,185,129,.25);
-  --app-glow: rgba(16,185,129,.2);
+}
+@layer base {
+  [data-theme="forest-emerald"] {
+    --app-muted: rgba(156,163,175,.7);
+    --app-border: rgba(16,185,129,.25);
+    --app-glow: rgba(16,185,129,.2);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom right, rgb(16 185 129 / .05), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -773,9 +1141,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #166534;
-  --app-border: rgba(22,163,74,.25);
-  --app-glow: rgba(22,163,74,.1);
+}
+@layer base {
+  [data-theme="forest-light"] {
+    --app-muted: #166534;
+    --app-border: rgba(22,163,74,.25);
+    --app-glow: rgba(22,163,74,.1);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom right, rgb(16 185 129 / .05), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -810,9 +1197,28 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(190,242,100,.7);
-  --app-border: rgba(101,163,13,.25);
-  --app-glow: rgba(101,163,13,.2);
+}
+@layer base {
+  [data-theme="forest-moss"] {
+    --app-muted: rgba(190,242,100,.7);
+    --app-border: rgba(101,163,13,.25);
+    --app-glow: rgba(101,163,13,.2);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 60%), radial-gradient(ellipse at bottom right, rgb(16 185 129 / .05), transparent 50%);
+    --app-heading-tracking: .2px;
+    --app-bar-blur: blur(12px) saturate(150%);
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 70%, transparent), color-mix(in oklab, var(--color-base-300) 50%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    --app-card-hover-shadow: 0 6px 24px color-mix(in oklab, var(--color-primary) 25%, transparent);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent), 0 0 20px var(--app-glow);
+    --app-dot-glow-peak: 0 0 0 5px color-mix(in oklab, var(--color-primary) 18%, transparent), 0 0 30px var(--app-glow);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -847,9 +1253,31 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(200,200,255,.7);
-  --app-border: rgba(255,20,147,.3);
-  --app-glow: rgba(255,20,147,.4);
+}
+@layer base {
+  [data-theme="bladerunner-default"] {
+    --app-muted: rgba(200,200,255,.7);
+    --app-border: rgba(255,20,147,.3);
+    --app-glow: rgba(255,20,147,.4);
+    --app-page-bg: radial-gradient(ellipse at top left, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 50%), radial-gradient(ellipse at bottom right, rgb(0 255 255 / .06), transparent 50%), linear-gradient(135deg, color-mix(in oklab, var(--color-base-200) 30%, transparent), transparent);
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 10px var(--app-glow);
+    --app-bar-blur: blur(15px) saturate(180%);
+    --app-bar-shadow: 0 2px 20px rgb(0 0 0 / 0.4), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 80%, transparent), color-mix(in oklab, var(--color-base-300) 60%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 20px rgb(0 0 0 / 0.4), 0 0 20px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-shadow: 0 6px 30px rgb(0 0 0 / 0.5), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 3%, transparent), rgb(0 255 255 / .02));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 40px var(--app-glow), 0 0 60px color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-dot-glow-peak: 0 0 15px var(--color-primary), 0 0 30px var(--app-glow), 0 0 60px var(--app-glow), 0 0 90px color-mix(in oklab, var(--color-primary) 30%, transparent);
+    --app-control-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 10%, transparent), rgb(0 255 255 / .05));
+    --app-control-hover-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 20%, transparent), rgb(0 255 255 / .1));
+    --app-control-hover-glow: 0 0 20px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 30px rgb(0 0 0 / 0.5), 0 0 30px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -884,9 +1312,31 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(200,255,255,.7);
-  --app-border: rgba(0,255,255,.3);
-  --app-glow: rgba(0,255,255,.4);
+}
+@layer base {
+  [data-theme="bladerunner-cyberpunk"] {
+    --app-muted: rgba(200,255,255,.7);
+    --app-border: rgba(0,255,255,.3);
+    --app-glow: rgba(0,255,255,.4);
+    --app-page-bg: radial-gradient(ellipse at top left, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 50%), radial-gradient(ellipse at bottom right, rgb(0 255 255 / .06), transparent 50%), linear-gradient(135deg, color-mix(in oklab, var(--color-base-200) 30%, transparent), transparent);
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 10px var(--app-glow);
+    --app-bar-blur: blur(15px) saturate(180%);
+    --app-bar-shadow: 0 2px 20px rgb(0 0 0 / 0.4), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 80%, transparent), color-mix(in oklab, var(--color-base-300) 60%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 20px rgb(0 0 0 / 0.4), 0 0 20px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-shadow: 0 6px 30px rgb(0 0 0 / 0.5), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 3%, transparent), rgb(0 255 255 / .02));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 40px var(--app-glow), 0 0 60px color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-dot-glow-peak: 0 0 15px var(--color-primary), 0 0 30px var(--app-glow), 0 0 60px var(--app-glow), 0 0 90px color-mix(in oklab, var(--color-primary) 30%, transparent);
+    --app-control-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 10%, transparent), rgb(0 255 255 / .05));
+    --app-control-hover-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 20%, transparent), rgb(0 255 255 / .1));
+    --app-control-hover-glow: 0 0 20px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 30px rgb(0 0 0 / 0.5), 0 0 30px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -921,9 +1371,31 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(180,180,255,.6);
-  --app-border: rgba(255,105,180,.25);
-  --app-glow: rgba(255,105,180,.3);
+}
+@layer base {
+  [data-theme="bladerunner-dark"] {
+    --app-muted: rgba(180,180,255,.6);
+    --app-border: rgba(255,105,180,.25);
+    --app-glow: rgba(255,105,180,.3);
+    --app-page-bg: radial-gradient(ellipse at top left, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 50%), radial-gradient(ellipse at bottom right, rgb(0 255 255 / .06), transparent 50%), linear-gradient(135deg, color-mix(in oklab, var(--color-base-200) 30%, transparent), transparent);
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 10px var(--app-glow);
+    --app-bar-blur: blur(15px) saturate(180%);
+    --app-bar-shadow: 0 2px 20px rgb(0 0 0 / 0.4), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 80%, transparent), color-mix(in oklab, var(--color-base-300) 60%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 20px rgb(0 0 0 / 0.4), 0 0 20px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-shadow: 0 6px 30px rgb(0 0 0 / 0.5), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 3%, transparent), rgb(0 255 255 / .02));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 40px var(--app-glow), 0 0 60px color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-dot-glow-peak: 0 0 15px var(--color-primary), 0 0 30px var(--app-glow), 0 0 60px var(--app-glow), 0 0 90px color-mix(in oklab, var(--color-primary) 30%, transparent);
+    --app-control-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 10%, transparent), rgb(0 255 255 / .05));
+    --app-control-hover-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 20%, transparent), rgb(0 255 255 / .1));
+    --app-control-hover-glow: 0 0 20px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 30px rgb(0 0 0 / 0.5), 0 0 30px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -958,9 +1430,31 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(200,200,255,.7);
-  --app-border: rgba(255,0,255,.35);
-  --app-glow: rgba(255,0,255,.5);
+}
+@layer base {
+  [data-theme="bladerunner-neon"] {
+    --app-muted: rgba(200,200,255,.7);
+    --app-border: rgba(255,0,255,.35);
+    --app-glow: rgba(255,0,255,.5);
+    --app-page-bg: radial-gradient(ellipse at top left, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 50%), radial-gradient(ellipse at bottom right, rgb(0 255 255 / .06), transparent 50%), linear-gradient(135deg, color-mix(in oklab, var(--color-base-200) 30%, transparent), transparent);
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 10px var(--app-glow);
+    --app-bar-blur: blur(15px) saturate(180%);
+    --app-bar-shadow: 0 2px 20px rgb(0 0 0 / 0.4), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 80%, transparent), color-mix(in oklab, var(--color-base-300) 60%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 20px rgb(0 0 0 / 0.4), 0 0 20px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-shadow: 0 6px 30px rgb(0 0 0 / 0.5), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 3%, transparent), rgb(0 255 255 / .02));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 40px var(--app-glow), 0 0 60px color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-dot-glow-peak: 0 0 15px var(--color-primary), 0 0 30px var(--app-glow), 0 0 60px var(--app-glow), 0 0 90px color-mix(in oklab, var(--color-primary) 30%, transparent);
+    --app-control-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 10%, transparent), rgb(0 255 255 / .05));
+    --app-control-hover-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 20%, transparent), rgb(0 255 255 / .1));
+    --app-control-hover-glow: 0 0 20px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 30px rgb(0 0 0 / 0.5), 0 0 30px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -995,9 +1489,31 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: rgba(200,180,255,.7);
-  --app-border: rgba(157,78,221,.3);
-  --app-glow: rgba(157,78,221,.4);
+}
+@layer base {
+  [data-theme="bladerunner-purple"] {
+    --app-muted: rgba(200,180,255,.7);
+    --app-border: rgba(157,78,221,.3);
+    --app-glow: rgba(157,78,221,.4);
+    --app-page-bg: radial-gradient(ellipse at top left, color-mix(in oklab, var(--color-primary) 8%, transparent), transparent 50%), radial-gradient(ellipse at bottom right, rgb(0 255 255 / .06), transparent 50%), linear-gradient(135deg, color-mix(in oklab, var(--color-base-200) 30%, transparent), transparent);
+    --app-text-glow: 0 0 5px var(--app-glow);
+    --app-title-glow: 0 0 10px var(--app-glow);
+    --app-bar-blur: blur(15px) saturate(180%);
+    --app-bar-shadow: 0 2px 20px rgb(0 0 0 / 0.4), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 80%, transparent), color-mix(in oklab, var(--color-base-300) 60%, transparent));
+    --app-card-blur: blur(8px);
+    --app-card-shadow: 0 4px 20px rgb(0 0 0 / 0.4), 0 0 20px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-shadow: 0 6px 30px rgb(0 0 0 / 0.5), 0 0 40px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 3%, transparent), rgb(0 255 255 / .02));
+    --app-dot-glow: 0 0 10px var(--color-primary), 0 0 20px var(--app-glow), 0 0 40px var(--app-glow), 0 0 60px color-mix(in oklab, var(--color-primary) 20%, transparent);
+    --app-dot-glow-peak: 0 0 15px var(--color-primary), 0 0 30px var(--app-glow), 0 0 60px var(--app-glow), 0 0 90px color-mix(in oklab, var(--color-primary) 30%, transparent);
+    --app-control-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 10%, transparent), rgb(0 255 255 / .05));
+    --app-control-hover-bg: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 20%, transparent), rgb(0 255 255 / .1));
+    --app-control-hover-glow: 0 0 20px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 4px 30px rgb(0 0 0 / 0.5), 0 0 30px var(--app-glow), inset 0 1px 0 rgb(255 255 255 / .05);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1029,12 +1545,31 @@
   --radius-selector: 4px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #B0B0B0;
-  --app-border: rgba(255,140,0,.25);
-  --app-glow: rgba(255,140,0,.2);
+}
+@layer base {
+  [data-theme="alien-default"] {
+    --app-muted: #B0B0B0;
+    --app-border: rgba(255,140,0,.25);
+    --app-glow: rgba(255,140,0,.2);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 3%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 50%, transparent), transparent);
+    --app-heading-tracking: .3px;
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.4), inset 0 1px 0 color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 90%, transparent), color-mix(in oklab, var(--color-base-300) 70%, transparent));
+    --app-card-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.4), 0 0 8px color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-card-hover-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.5), 0 0 16px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 2%, transparent), transparent);
+    --app-dot-glow: 0 0 8px var(--color-primary), 0 0 16px var(--app-glow), inset 0 0 4px color-mix(in oklab, var(--color-primary) 50%, transparent);
+    --app-dot-glow-peak: 0 0 12px var(--color-primary), 0 0 24px var(--app-glow), inset 0 0 6px color-mix(in oklab, var(--color-primary) 70%, transparent);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 8%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 15%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1066,12 +1601,31 @@
   --radius-selector: 4px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #C0C0C0;
-  --app-border: rgba(255,184,77,.3);
-  --app-glow: rgba(255,184,77,.25);
+}
+@layer base {
+  [data-theme="alien-amber"] {
+    --app-muted: #C0C0C0;
+    --app-border: rgba(255,184,77,.3);
+    --app-glow: rgba(255,184,77,.25);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 3%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 50%, transparent), transparent);
+    --app-heading-tracking: .3px;
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.4), inset 0 1px 0 color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 90%, transparent), color-mix(in oklab, var(--color-base-300) 70%, transparent));
+    --app-card-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.4), 0 0 8px color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-card-hover-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.5), 0 0 16px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 2%, transparent), transparent);
+    --app-dot-glow: 0 0 8px var(--color-primary), 0 0 16px var(--app-glow), inset 0 0 4px color-mix(in oklab, var(--color-primary) 50%, transparent);
+    --app-dot-glow-peak: 0 0 12px var(--color-primary), 0 0 24px var(--app-glow), inset 0 0 6px color-mix(in oklab, var(--color-primary) 70%, transparent);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 8%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 15%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1103,12 +1657,31 @@
   --radius-selector: 4px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #A0A0A0;
-  --app-border: rgba(255,165,0,.2);
-  --app-glow: rgba(255,165,0,.15);
+}
+@layer base {
+  [data-theme="alien-dark"] {
+    --app-muted: #A0A0A0;
+    --app-border: rgba(255,165,0,.2);
+    --app-glow: rgba(255,165,0,.15);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 3%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 50%, transparent), transparent);
+    --app-heading-tracking: .3px;
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.4), inset 0 1px 0 color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 90%, transparent), color-mix(in oklab, var(--color-base-300) 70%, transparent));
+    --app-card-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.4), 0 0 8px color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-card-hover-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.5), 0 0 16px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 2%, transparent), transparent);
+    --app-dot-glow: 0 0 8px var(--color-primary), 0 0 16px var(--app-glow), inset 0 0 4px color-mix(in oklab, var(--color-primary) 50%, transparent);
+    --app-dot-glow-peak: 0 0 12px var(--color-primary), 0 0 24px var(--app-glow), inset 0 0 6px color-mix(in oklab, var(--color-primary) 70%, transparent);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 8%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 15%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1140,12 +1713,31 @@
   --radius-selector: 4px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #909090;
-  --app-border: rgba(204,119,0,.3);
-  --app-glow: rgba(204,119,0,.2);
+}
+@layer base {
+  [data-theme="alien-industrial"] {
+    --app-muted: #909090;
+    --app-border: rgba(204,119,0,.3);
+    --app-glow: rgba(204,119,0,.2);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 3%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 50%, transparent), transparent);
+    --app-heading-tracking: .3px;
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.4), inset 0 1px 0 color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 90%, transparent), color-mix(in oklab, var(--color-base-300) 70%, transparent));
+    --app-card-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.4), 0 0 8px color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-card-hover-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.5), 0 0 16px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 2%, transparent), transparent);
+    --app-dot-glow: 0 0 8px var(--color-primary), 0 0 16px var(--app-glow), inset 0 0 4px color-mix(in oklab, var(--color-primary) 50%, transparent);
+    --app-dot-glow-peak: 0 0 12px var(--color-primary), 0 0 24px var(--app-glow), inset 0 0 6px color-mix(in oklab, var(--color-primary) 70%, transparent);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 8%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 15%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1177,12 +1769,31 @@
   --radius-selector: 4px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #B0B0B0;
-  --app-border: rgba(255,107,53,.3);
-  --app-glow: rgba(255,107,53,.25);
+}
+@layer base {
+  [data-theme="alien-rust"] {
+    --app-muted: #B0B0B0;
+    --app-border: rgba(255,107,53,.3);
+    --app-glow: rgba(255,107,53,.25);
+    --app-page-bg: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-primary) 3%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 50%, transparent), transparent);
+    --app-heading-tracking: .3px;
+    --app-bar-shadow: 0 2px 12px rgb(0 0 0 / 0.4), inset 0 1px 0 color-mix(in oklab, var(--color-primary) 10%, transparent);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 90%, transparent), color-mix(in oklab, var(--color-base-300) 70%, transparent));
+    --app-card-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.4), 0 0 8px color-mix(in oklab, var(--color-primary) 5%, transparent);
+    --app-card-hover-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.5), 0 0 16px var(--app-glow);
+    --app-card-hover-border: var(--color-primary);
+    --app-card-sheen: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 2%, transparent), transparent);
+    --app-dot-glow: 0 0 8px var(--color-primary), 0 0 16px var(--app-glow), inset 0 0 4px color-mix(in oklab, var(--color-primary) 50%, transparent);
+    --app-dot-glow-peak: 0 0 12px var(--color-primary), 0 0 24px var(--app-glow), inset 0 0 6px color-mix(in oklab, var(--color-primary) 70%, transparent);
+    --app-control-bg: color-mix(in oklab, var(--color-primary) 8%, transparent);
+    --app-control-hover-bg: color-mix(in oklab, var(--color-primary) 15%, transparent);
+    --app-control-hover-glow: 0 0 12px var(--app-glow);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 0 16px var(--app-glow);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1214,12 +1825,29 @@
   --radius-selector: 6px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #606060;
-  --app-border: #e5e5e5;
-  --app-glow: transparent;
+}
+@layer base {
+  [data-theme="youtube-default"] {
+    --app-muted: #606060;
+    --app-border: #e5e5e5;
+    --app-glow: transparent;
+    --app-heading-case: none;
+    --app-heading-tracking: 0;
+    --app-bar-bg: var(--color-base-100);
+    --app-bar-blur: none;
+    --app-card-bg: var(--color-base-100);
+    --app-card-shadow: none;
+    --app-card-hover-shadow: 0 0 0 1px var(--color-primary);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: none;
+    --app-control-bg: var(--color-base-200);
+    --app-control-hover-bg: var(--color-base-100);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1251,12 +1879,29 @@
   --radius-selector: 6px;
   --size-field: 0.25rem;
   --size-selector: 0.25rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #b3b3b3;
-  --app-border: #2a2a2a;
-  --app-glow: transparent;
+}
+@layer base {
+  [data-theme="youtube-dark"] {
+    --app-muted: #b3b3b3;
+    --app-border: #2a2a2a;
+    --app-glow: transparent;
+    --app-heading-case: none;
+    --app-heading-tracking: 0;
+    --app-bar-bg: var(--color-base-100);
+    --app-bar-blur: none;
+    --app-card-bg: var(--color-base-100);
+    --app-card-shadow: none;
+    --app-card-hover-shadow: 0 0 0 1px var(--color-primary);
+    --app-card-hover-border: var(--color-primary);
+    --app-dot-glow: none;
+    --app-control-bg: var(--color-base-200);
+    --app-control-hover-bg: var(--color-base-100);
+    --app-hover-border: var(--color-primary);
+    --app-focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1291,9 +1936,14 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #a6adc8;
-  --app-border: rgba(108,112,134,.25);
-  --app-glow: rgba(203,166,247,.18);
+}
+@layer base {
+  [data-theme="catppuccin-default"] {
+    --app-muted: #a6adc8;
+    --app-border: rgba(108,112,134,.25);
+    --app-glow: rgba(203,166,247,.18);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-300) 60%, transparent), color-mix(in oklab, var(--color-base-300) 40%, transparent));
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1328,9 +1978,14 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #a5adce;
-  --app-border: rgba(115,121,148,.25);
-  --app-glow: rgba(202,158,230,.18);
+}
+@layer base {
+  [data-theme="catppuccin-frappe"] {
+    --app-muted: #a5adce;
+    --app-border: rgba(115,121,148,.25);
+    --app-glow: rgba(202,158,230,.18);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-300) 60%, transparent), color-mix(in oklab, var(--color-base-300) 40%, transparent));
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1365,9 +2020,14 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #6c6f85;
-  --app-border: rgba(156,160,176,.35);
-  --app-glow: rgba(136,57,239,.18);
+}
+@layer base {
+  [data-theme="catppuccin-light"] {
+    --app-muted: #6c6f85;
+    --app-border: rgba(156,160,176,.35);
+    --app-glow: rgba(136,57,239,.18);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-300) 60%, transparent), color-mix(in oklab, var(--color-base-300) 40%, transparent));
+  }
 }
 
 @plugin "../.tools/daisyui-theme.mjs" {
@@ -1402,7 +2062,12 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-  --app-muted: #a5adcb;
-  --app-border: rgba(110,115,141,.25);
-  --app-glow: rgba(198,160,246,.18);
+}
+@layer base {
+  [data-theme="catppuccin-macchiato"] {
+    --app-muted: #a5adcb;
+    --app-border: rgba(110,115,141,.25);
+    --app-glow: rgba(198,160,246,.18);
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-300) 60%, transparent), color-mix(in oklab, var(--color-base-300) 40%, transparent));
+  }
 }

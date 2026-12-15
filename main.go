@@ -30,43 +30,19 @@ var templatesFS embed.FS
 //go:embed static
 var staticFS embed.FS
 
-// ThemeMetadata represents metadata parsed from CSS template files.
-type ThemeMetadata struct {
-	Template string
-	Scheme   string
-	Accent   string
-	Display  string
-	Border   bool
-}
-
-// TemplateInfo contains information about a CSS template and its color schemes.
-type TemplateInfo struct {
-	Name    string
-	BaseCSS string
-	Schemes map[string]SchemeInfo
-}
-
-// SchemeInfo contains information about a color scheme within a template.
-type SchemeInfo struct {
-	Name    string
-	Accent  string
-	Display string
-	Border  bool
-	CSS     string
-}
-
 var (
-	templatesMap  map[string]*TemplateInfo
+	themes        []ThemeEntry
 	templatesList []string
-	themeNames    []string
 	indexTemplate *template.Template
 	appversion    = "0.4.141"
 )
 
-// ThemeEntry is one theme in static/themes.json. Its data-theme name is "<template>-<scheme>".
+// ThemeEntry is one theme in static/themes.json. Template and Scheme are what the two theme
+// dropdowns save; Theme is the data-theme value, defined in web/themes.css or built into daisyUI.
 type ThemeEntry struct {
 	Template string `json:"template"`
 	Scheme   string `json:"scheme"`
+	Theme    string `json:"theme"`
 	Display  string `json:"display"`
 	Accent   string `json:"accent"`
 	Border   bool   `json:"border"`
@@ -74,7 +50,25 @@ type ThemeEntry struct {
 
 // Name returns the theme's data-theme value.
 func (t ThemeEntry) Name() string {
-	return t.Template + "-" + t.Scheme
+	return t.Theme
+}
+
+// themeRef is what the page needs to turn a saved template and scheme into a data-theme value.
+type themeRef struct {
+	Template string `json:"t"`
+	Scheme   string `json:"s"`
+	Theme    string `json:"n"`
+}
+
+// templateOption is one entry of the theme dropdown in preferences.
+type templateOption struct {
+	Name  string
+	Label string
+}
+
+// templateLabels holds the dropdown labels that differ from the template's name.
+var templateLabels = map[string]string{
+	"daisyui": "daisyUI",
 }
 
 // loadThemes reads the theme list from static/themes.json.
@@ -83,212 +77,42 @@ func loadThemes() ([]ThemeEntry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to read themes.json: %w", err)
 	}
-	var themes []ThemeEntry
-	if err := json.Unmarshal(data, &themes); err != nil {
+	var list []ThemeEntry
+	if err := json.Unmarshal(data, &list); err != nil {
 		return nil, fmt.Errorf("failed to parse themes.json: %w", err)
 	}
-	return themes, nil
+	return list, nil
 }
 
-// findBlockEnd finds the end of a CSS block (the matching closing brace)
-func findBlockEnd(content string, startPos int) int {
-	if startPos >= len(content) {
-		return len(content)
-	}
-
-	openBrace := strings.Index(content[startPos:], "{")
-	if openBrace == -1 {
-		return len(content)
-	}
-	openBrace += startPos
-
-	depth := 1
-	pos := openBrace + 1
-	for pos < len(content) && depth > 0 {
-		switch content[pos] {
-		case '{':
-			depth++
-		case '}':
-			depth--
+// schemesFor returns a template's themes in themes.json order: default first, then alphabetical.
+func schemesFor(templateName string) []ThemeEntry {
+	var schemes []ThemeEntry
+	for _, theme := range themes {
+		if theme.Template == templateName {
+			schemes = append(schemes, theme)
 		}
-		pos++
 	}
-
-	return pos
+	return schemes
 }
 
-func parseThemeMetadata(cssContent string) ThemeMetadata {
-	meta := ThemeMetadata{
-		Template: "",
-		Scheme:   "",
-		Accent:   "rgba(136,192,208,.85)",
-		Display:  "",
-		Border:   false,
-	}
-
-	startIdx := strings.Index(cssContent, "/*")
-	if startIdx == -1 {
-		return meta
-	}
-
-	endIdx := strings.Index(cssContent[startIdx:], "*/")
-	if endIdx == -1 {
-		return meta
-	}
-
-	metadataBlock := cssContent[startIdx+2 : startIdx+endIdx]
-	lines := strings.Split(metadataBlock, "\n")
-
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "Template:") {
-			meta.Template = strings.TrimSpace(strings.TrimPrefix(line, "Template:"))
-		} else if strings.HasPrefix(line, "Scheme:") {
-			meta.Scheme = strings.TrimSpace(strings.TrimPrefix(line, "Scheme:"))
-		} else if strings.HasPrefix(line, "Accent:") {
-			meta.Accent = strings.TrimSpace(strings.TrimPrefix(line, "Accent:"))
-		} else if strings.HasPrefix(line, "Display:") {
-			meta.Display = strings.TrimSpace(strings.TrimPrefix(line, "Display:"))
-		} else if strings.HasPrefix(line, "Border:") {
-			borderVal := strings.TrimSpace(strings.TrimPrefix(line, "Border:"))
-			meta.Border = borderVal == "true" || borderVal == "1" || borderVal == "yes"
+func templateOptions() []templateOption {
+	options := make([]templateOption, 0, len(templatesList))
+	for _, name := range templatesList {
+		label, ok := templateLabels[name]
+		if !ok {
+			label = name
 		}
+		options = append(options, templateOption{Name: name, Label: label})
 	}
-
-	return meta
+	return options
 }
 
-func parseSchemesFromTemplate(cssContent string) ([]SchemeInfo, string) {
-	var schemes []SchemeInfo
-	content := cssContent
-	pos := 0
-	lastSchemeEnd := 0
-
-	for pos < len(content) {
-		metaStart := strings.Index(content[pos:], "/*")
-		if metaStart == -1 {
-			break
-		}
-		metaStart += pos
-
-		metaEnd := strings.Index(content[metaStart:], "*/")
-		if metaEnd == -1 {
-			break
-		}
-		metaEnd += metaStart
-
-		metadataBlock := content[metaStart : metaEnd+2]
-		meta := parseThemeMetadata(metadataBlock)
-
-		if meta.Template == "" || meta.Scheme == "" {
-			pos = metaEnd + 2
-			continue
-		}
-
-		schemeSelector := `[data-scheme="` + meta.Scheme + `"]`
-		schemeStart := strings.Index(content[metaEnd:], schemeSelector)
-		isWrappedFormat := true
-		if schemeStart == -1 {
-			rootStart := strings.Index(content[metaEnd:], ":root")
-			if rootStart == -1 {
-				pos = metaEnd + 2
-				continue
-			}
-			schemeStart = rootStart + metaEnd
-			isWrappedFormat = false
-		} else {
-			schemeStart += metaEnd
-		}
-
-		var schemeEnd int
-		if isWrappedFormat {
-			nextMetaStart := strings.Index(content[schemeStart:], "/*")
-			if nextMetaStart == -1 {
-				baseCSSMarker := strings.Index(content[schemeStart:], "/* Base CSS")
-				if baseCSSMarker != -1 {
-					schemeEnd = schemeStart + baseCSSMarker
-				} else {
-					schemeEnd = len(content)
-				}
-			} else {
-				nextMetaPos := schemeStart + nextMetaStart
-				nextMetaEnd := strings.Index(content[nextMetaPos:], "*/")
-				if nextMetaEnd != -1 {
-					nextMetaBlock := content[nextMetaPos : nextMetaPos+nextMetaEnd+2]
-					nextMeta := parseThemeMetadata(nextMetaBlock)
-					if nextMeta.Template != "" && nextMeta.Scheme != "" {
-						schemeEnd = nextMetaPos
-					} else {
-						schemeEnd = nextMetaPos
-					}
-				} else {
-					schemeEnd = schemeStart + nextMetaStart
-				}
-			}
-		} else {
-			rootBlockEnd := findBlockEnd(content, schemeStart)
-			schemeEnd = rootBlockEnd
-
-			bodyStart := strings.Index(content[schemeEnd:], "body{")
-			if bodyStart != -1 && bodyStart < 50 {
-				bodyBlockEnd := findBlockEnd(content, schemeEnd+bodyStart)
-				schemeEnd = bodyBlockEnd
-			}
-		}
-
-		schemeCSS := strings.TrimSpace(content[schemeStart:schemeEnd])
-		lastSchemeEnd = schemeEnd
-
-		if !strings.HasPrefix(schemeCSS, `[data-scheme="`) {
-			wrappedCSS := `[data-scheme="` + meta.Scheme + `"] ` + schemeCSS
-			schemeCSS = wrappedCSS
-		}
-
-		alreadyExists := false
-		for _, existingScheme := range schemes {
-			if existingScheme.Name == meta.Scheme {
-				alreadyExists = true
-				break
-			}
-		}
-
-		if !alreadyExists {
-			schemes = append(schemes, SchemeInfo{
-				Name:    meta.Scheme,
-				Accent:  meta.Accent,
-				Display: meta.Display,
-				Border:  meta.Border,
-				CSS:     schemeCSS,
-			})
-		}
-
-		pos = schemeEnd
+func themeRefs() []themeRef {
+	refs := make([]themeRef, 0, len(themes))
+	for _, theme := range themes {
+		refs = append(refs, themeRef{Template: theme.Template, Scheme: theme.Scheme, Theme: theme.Name()})
 	}
-
-	baseCSSStart := strings.Index(content, "/* Base CSS")
-	if baseCSSStart != -1 {
-		baseCSSEnd := strings.Index(content[baseCSSStart:], "*/")
-		if baseCSSEnd != -1 {
-			baseCSSStart = baseCSSStart + baseCSSEnd + 2
-			for baseCSSStart < len(content) && (content[baseCSSStart] == ' ' || content[baseCSSStart] == '\n' || content[baseCSSStart] == '\r' || content[baseCSSStart] == '\t') {
-				baseCSSStart++
-			}
-		}
-	} else {
-		baseCSSStart = lastSchemeEnd
-		for baseCSSStart < len(content) && (content[baseCSSStart] == ' ' || content[baseCSSStart] == '\n' || content[baseCSSStart] == '\r' || content[baseCSSStart] == '\t') {
-			baseCSSStart++
-		}
-	}
-
-	baseCSS := strings.TrimSpace(content[baseCSSStart:])
-
-	return schemes, baseCSS
-}
-
-func init() {
-	templatesMap = make(map[string]*TemplateInfo)
-	templatesList = []string{}
+	return refs
 }
 
 func loadTemplates(debug bool) error {
@@ -298,158 +122,102 @@ func loadTemplates(debug bool) error {
 	}
 	indexTemplate = template.Must(template.New("index").Parse(string(indexHTML)))
 
-	themes, err := loadThemes()
+	themes, err = loadThemes()
 	if err != nil {
 		return err
 	}
+	templatesList = nil
+	seen := make(map[string]bool)
 	for _, theme := range themes {
-		themeNames = append(themeNames, theme.Name())
-	}
-
-	entries, err := fs.ReadDir(templatesFS, "templates")
-	if err != nil {
-		return fmt.Errorf("failed to read templates directory: %w", err)
+		if !seen[theme.Template] {
+			seen[theme.Template] = true
+			templatesList = append(templatesList, theme.Template)
+		}
 	}
 
 	if debug {
-		// List all files found for debugging
-		allFiles := make([]string, 0, len(entries))
-		for _, entry := range entries {
-			allFiles = append(allFiles, entry.Name())
-		}
-		log.Printf("Found %d entries in templates directory: %v", len(entries), allFiles)
+		log.Printf("Loaded %d themes in %d templates: %s", len(themes), len(templatesList), strings.Join(templatesList, ", "))
 	}
-
-	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".css") {
-			if debug && entry.IsDir() {
-				log.Printf("Skipping directory: %s", entry.Name())
-			}
-			continue
-		}
-
-		if debug {
-			log.Printf("Processing template file: %s", entry.Name())
-		}
-		cssContent, err := templatesFS.ReadFile("templates/" + entry.Name())
-		if err != nil {
-			if debug {
-				log.Printf("Warning: failed to read template %s: %v", entry.Name(), err)
-			}
-			continue
-		}
-
-		schemes, baseCSS := parseSchemesFromTemplate(string(cssContent))
-		if len(schemes) == 0 {
-			if debug {
-				log.Printf("Warning: no schemes found in template %s", entry.Name())
-			}
-			continue
-		}
-
-		if debug {
-			schemeNames := make([]string, len(schemes))
-			for i, s := range schemes {
-				schemeNames[i] = s.Name
-			}
-			log.Printf("Found %d schemes in %s: %v", len(schemes), entry.Name(), schemeNames)
-		}
-
-		// Get template name from metadata - search for a metadata block with Template:
-		templateName := ""
-		content := string(cssContent)
-		pos := 0
-		for pos < len(content) {
-			metaStart := strings.Index(content[pos:], "/*")
-			if metaStart == -1 {
-				break
-			}
-			metaStart += pos
-			metaEnd := strings.Index(content[metaStart:], "*/")
-			if metaEnd == -1 {
-				break
-			}
-			metaEnd += metaStart
-			metadataBlock := content[metaStart+2 : metaEnd]
-			if strings.Contains(metadataBlock, "Template:") {
-				meta := parseThemeMetadata(content[metaStart : metaEnd+2])
-				if meta.Template != "" {
-					templateName = meta.Template
-					break
-				}
-			}
-			pos = metaEnd + 2
-		}
-		if templateName == "" {
-			templateName = strings.TrimSuffix(entry.Name(), ".css")
-		}
-
-		templateInfo := &TemplateInfo{
-			Name:    templateName,
-			BaseCSS: baseCSS,
-			Schemes: make(map[string]SchemeInfo),
-		}
-
-		for _, scheme := range schemes {
-			templateInfo.Schemes[scheme.Name] = scheme
-		}
-
-		templatesMap[templateName] = templateInfo
-		templatesList = append(templatesList, templateName)
-	}
-
-	templatesList = sortTemplates(templatesList)
-
-	if debug {
-		log.Printf("Loaded %d theme templates:", len(templatesMap))
-		for name, info := range templatesMap {
-			schemeNames := make([]string, 0, len(info.Schemes))
-			for schemeName := range info.Schemes {
-				schemeNames = append(schemeNames, schemeName)
-			}
-			log.Printf("  - %s: %d schemes (%s)", name, len(info.Schemes), strings.Join(schemeNames, ", "))
-		}
-	}
-
 	return nil
 }
 
-func sortTemplates(templates []string) []string {
-	preferredOrder := []string{"nordic", "modern", "minimal", "matrix", "ocean", "forest", "bladerunner", "alien", "youtube"}
-	var sorted []string
-	var others []string
-
-	for _, preferred := range preferredOrder {
-		for _, t := range templates {
-			if t == preferred {
-				sorted = append(sorted, t)
-				break
-			}
+// schemeMenuHTML renders a template's schemes as buttons, which preferences.js reads when
+// /api/schemes cannot be reached.
+func schemeMenuHTML(templateName string) template.HTML {
+	var b strings.Builder
+	for _, scheme := range schemesFor(templateName) {
+		b.WriteString(`<button data-scheme="`)
+		b.WriteString(template.HTMLEscapeString(scheme.Scheme))
+		b.WriteString(`"><i class="fas fa-circle" style="color:`)
+		b.WriteString(template.HTMLEscapeString(scheme.Accent))
+		if scheme.Border {
+			b.WriteString(`; border:1px solid rgba(136,192,208,.5);`)
 		}
+		b.WriteString(`;"></i> `)
+		b.WriteString(template.HTMLEscapeString(scheme.Display))
+		b.WriteString(`</button>`)
+	}
+	return template.HTML(b.String())
+}
+
+// handleIndex serves the page.
+func handleIndex(title string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		firstTemplate := ""
+		if len(templatesList) > 0 {
+			firstTemplate = templatesList[0]
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_ = indexTemplate.Execute(w, map[string]any{
+			"Title":          title,
+			"TemplatesList":  templateOptions(),
+			"Themes":         themeRefs(),
+			"SchemeMenuHTML": schemeMenuHTML(firstTemplate),
+			"Year":           time.Now().Year(),
+			"AppVersion":     appversion,
+		})
+	}
+}
+
+// handleSchemes returns the schemes of the template named in ?template=.
+func handleSchemes(w http.ResponseWriter, r *http.Request) {
+	templateName := r.URL.Query().Get("template")
+	if templateName == "" {
+		http.Error(w, "template parameter required", http.StatusBadRequest)
+		return
+	}
+	entries := schemesFor(templateName)
+	if len(entries) == 0 {
+		http.Error(w, "template not found", http.StatusNotFound)
+		return
 	}
 
-	for _, t := range templates {
-		found := false
-		for _, preferred := range preferredOrder {
-			if t == preferred {
-				found = true
-				break
-			}
-		}
-		if !found {
-			others = append(others, t)
-		}
+	type SchemeResponse struct {
+		Name    string `json:"name"`
+		Display string `json:"display"`
+		Accent  string `json:"accent"`
+		Border  bool   `json:"border"`
+	}
+	schemes := make([]SchemeResponse, 0, len(entries))
+	for _, entry := range entries {
+		schemes = append(schemes, SchemeResponse{
+			Name:    entry.Scheme,
+			Display: entry.Display,
+			Accent:  entry.Accent,
+			Border:  entry.Border,
+		})
 	}
 
-	for i := 0; i < len(others); i++ {
-		for j := i + 1; j < len(others); j++ {
-			if others[i] > others[j] {
-				others[i], others[j] = others[j], others[i]
-			}
-		}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	if err := json.NewEncoder(w).Encode(schemes); err != nil {
+		http.Error(w, "failed to encode schemes", http.StatusInternalServerError)
+		return
 	}
-
-	return append(sorted, others...)
 }
 
 func listEmbeddedFiles(efs embed.FS, root string, debug bool) []string {
@@ -654,203 +422,10 @@ func runServer(cmd *cobra.Command) error {
 
 	mux := http.NewServeMux()
 
-	// Index page handler
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
-		}
-
-		defaultTemplate := "nordic"
-		defaultScheme := "default"
-		if len(templatesList) > 0 {
-			defaultTemplate = templatesList[0]
-			if templateInfo, exists := templatesMap[defaultTemplate]; exists {
-				for schemeName := range templateInfo.Schemes {
-					defaultScheme = schemeName
-					break
-				}
-			}
-		}
-
-		templateName := defaultTemplate
-		schemeName := defaultScheme
-
-		themeCSS := "/* Theme CSS loaded dynamically from /api/theme */"
-
-		var templateMenuHTML strings.Builder
-		var schemeMenuHTML strings.Builder
-
-		for _, tmplName := range templatesList {
-			if _, exists := templatesMap[tmplName]; exists {
-				displayName := strings.ToUpper(tmplName[:1]) + tmplName[1:]
-				templateMenuHTML.WriteString(`<button data-template="`)
-				templateMenuHTML.WriteString(tmplName)
-				templateMenuHTML.WriteString(`"`)
-				if tmplName == templateName {
-					templateMenuHTML.WriteString(` class="active"`)
-				}
-				templateMenuHTML.WriteString(`>`)
-				templateMenuHTML.WriteString(displayName)
-				templateMenuHTML.WriteString(`</button>`)
-			}
-		}
-
-		if templateInfo, exists := templatesMap[templateName]; exists {
-			schemeNames := make([]string, 0, len(templateInfo.Schemes))
-			for name := range templateInfo.Schemes {
-				schemeNames = append(schemeNames, name)
-			}
-			for i := 0; i < len(schemeNames); i++ {
-				for j := i + 1; j < len(schemeNames); j++ {
-					if schemeNames[i] == "default" {
-						continue
-					}
-					if schemeNames[j] == "default" || (schemeNames[i] > schemeNames[j] && schemeNames[j] != "default") {
-						schemeNames[i], schemeNames[j] = schemeNames[j], schemeNames[i]
-					}
-				}
-			}
-
-			for _, schName := range schemeNames {
-				scheme := templateInfo.Schemes[schName]
-				displayName := scheme.Display
-				if displayName == "" {
-					parts := strings.Split(schName, "-")
-					for i, part := range parts {
-						if len(part) > 0 {
-							parts[i] = strings.ToUpper(part[:1]) + part[1:]
-						}
-					}
-					displayName = strings.Join(parts, " ")
-				}
-
-				schemeMenuHTML.WriteString(`<button data-scheme="`)
-				schemeMenuHTML.WriteString(schName)
-				schemeMenuHTML.WriteString(`"><i class="fas fa-circle" style="color:`)
-				schemeMenuHTML.WriteString(scheme.Accent)
-				if scheme.Border {
-					schemeMenuHTML.WriteString(`; border:1px solid rgba(136,192,208,.5);`)
-				}
-				schemeMenuHTML.WriteString(`;"></i> `)
-				schemeMenuHTML.WriteString(displayName)
-				schemeMenuHTML.WriteString(`</button>`)
-			}
-		}
-
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = indexTemplate.Execute(w, map[string]any{
-			"Title":            cfg.Title,
-			"ThemeCSS":         template.CSS(themeCSS),
-			"TemplatesList":    templatesList,
-			"ThemeNames":       themeNames,
-			"TemplateMenuHTML": template.HTML(templateMenuHTML.String()),
-			"SchemeMenuHTML":   template.HTML(schemeMenuHTML.String()),
-			"CurrentTemplate":  templateName,
-			"CurrentScheme":    schemeName,
-			"Year":             time.Now().Year(),
-			"AppVersion":       appversion,
-		})
-	})
-
-	// Theme CSS API
-	mux.HandleFunc("/api/theme", func(w http.ResponseWriter, r *http.Request) {
-		templateName := "nordic"
-		schemeName := "default"
-
-		if qTemplate := r.URL.Query().Get("template"); qTemplate != "" {
-			if _, exists := templatesMap[qTemplate]; exists {
-				templateName = qTemplate
-			}
-		}
-		if qScheme := r.URL.Query().Get("scheme"); qScheme != "" {
-			if templateInfo, exists := templatesMap[templateName]; exists {
-				if _, schemeExists := templateInfo.Schemes[qScheme]; schemeExists {
-					schemeName = qScheme
-				}
-			}
-		}
-
-		var themeCSS string
-		if templateInfo, exists := templatesMap[templateName]; exists {
-			if scheme, schemeExists := templateInfo.Schemes[schemeName]; schemeExists {
-				themeCSS = scheme.CSS + "\n" + templateInfo.BaseCSS
-			} else if defaultScheme, hasDefault := templateInfo.Schemes["default"]; hasDefault {
-				themeCSS = defaultScheme.CSS + "\n" + templateInfo.BaseCSS
-			}
-		}
-
-		w.Header().Set("Content-Type", "text/css; charset=utf-8")
-		w.Header().Set("Cache-Control", "public, max-age=3600")
-		// Below Tailwind's and daisyUI's layers; see web/app.css for the order.
-		_, _ = w.Write([]byte("@layer legacy {\n" + themeCSS + "\n}\n"))
-	})
+	mux.HandleFunc("/", handleIndex(cfg.Title))
 
 	// Schemes API - returns available schemes for a template
-	mux.HandleFunc("/api/schemes", func(w http.ResponseWriter, r *http.Request) {
-		templateName := r.URL.Query().Get("template")
-		if templateName == "" {
-			http.Error(w, "template parameter required", http.StatusBadRequest)
-			return
-		}
-
-		templateInfo, exists := templatesMap[templateName]
-		if !exists {
-			http.Error(w, "template not found", http.StatusNotFound)
-			return
-		}
-
-		schemeNames := make([]string, 0, len(templateInfo.Schemes))
-		for name := range templateInfo.Schemes {
-			schemeNames = append(schemeNames, name)
-		}
-		// Sort schemes: default first, then alphabetically
-		for i := 0; i < len(schemeNames); i++ {
-			for j := i + 1; j < len(schemeNames); j++ {
-				if schemeNames[i] == "default" {
-					continue
-				}
-				if schemeNames[j] == "default" || (schemeNames[i] > schemeNames[j] && schemeNames[j] != "default") {
-					schemeNames[i], schemeNames[j] = schemeNames[j], schemeNames[i]
-				}
-			}
-		}
-
-		type SchemeResponse struct {
-			Name    string `json:"name"`
-			Display string `json:"display"`
-			Accent  string `json:"accent"`
-			Border  bool   `json:"border"`
-		}
-
-		schemes := make([]SchemeResponse, 0, len(schemeNames))
-		for _, schName := range schemeNames {
-			scheme := templateInfo.Schemes[schName]
-			displayName := scheme.Display
-			if displayName == "" {
-				parts := strings.Split(schName, "-")
-				for i, part := range parts {
-					if len(part) > 0 {
-						parts[i] = strings.ToUpper(part[:1]) + part[1:]
-					}
-				}
-				displayName = strings.Join(parts, " ")
-			}
-			schemes = append(schemes, SchemeResponse{
-				Name:    schName,
-				Display: displayName,
-				Accent:  scheme.Accent,
-				Border:  scheme.Border,
-			})
-		}
-
-		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("Cache-Control", "public, max-age=3600")
-		if err := json.NewEncoder(w).Encode(schemes); err != nil {
-			http.Error(w, "failed to encode schemes", http.StatusInternalServerError)
-			return
-		}
-	})
+	mux.HandleFunc("/api/schemes", handleSchemes)
 
 	// Register API handlers
 	apiHandler := api.NewHandler(cfg)

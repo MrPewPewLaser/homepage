@@ -5,54 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{{.Title}}</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<!-- The theme CSS comes before app.css so that, inside the legacy layer, the page CSS still wins ties. -->
-<style>@layer theme, base, legacy, components, utilities;</style>
-<style id="theme-css">
-{{.ThemeCSS}}
-</style>
 <link rel="stylesheet" href="/static/css/app.css?v={{.AppVersion}}" />
 <script>
-// Set the theme before the first paint
+// Set the theme before the first paint. The themes are in static/themes.json and web/themes.css.
 (function() {
-  const savedTemplate = localStorage.getItem('template') || 'nordic';
-  const savedScheme = localStorage.getItem('scheme') || 'default';
-  const theme = savedTemplate + '-' + savedScheme;
+  var themes = {{.Themes}};
+  var savedTemplate = localStorage.getItem('template') || 'nordic';
+  var savedScheme = localStorage.getItem('scheme') || 'default';
+  // A scheme the template doesn't have falls back to the template's first scheme, and an unknown
+  // template to nordic-default.
+  var theme = themes.find(function(t) { return t.t === savedTemplate && t.s === savedScheme; }) ||
+    themes.find(function(t) { return t.t === savedTemplate; }) ||
+    themes.find(function(t) { return t.n === 'nordic-default'; });
 
-  document.documentElement.setAttribute('data-template', savedTemplate);
-  document.documentElement.setAttribute('data-scheme', savedScheme);
-  document.documentElement.setAttribute('data-theme', {{.ThemeNames}}.includes(theme) ? theme : 'nordic-default');
+  document.documentElement.setAttribute('data-template', theme.t);
+  document.documentElement.setAttribute('data-scheme', theme.s);
+  document.documentElement.setAttribute('data-theme', theme.n);
 })();
 </script>
 </head>
 <body>
 <script>
-// Theme management - fetch CSS based on localStorage
 (function() {
-  const savedTemplate = document.documentElement.getAttribute('data-template');
-  const savedScheme = document.documentElement.getAttribute('data-scheme');
-
-  // Fetch theme CSS from API with timeout. Browsers cache the response for an hour; "v" avoids a copy
-  // from before the CSS was layered.
-  var themeController = new AbortController();
-  var themeTimeout = setTimeout(function() { themeController.abort(); }, 2000);
-  fetch('/api/theme?template=' + encodeURIComponent(savedTemplate) + '&scheme=' + encodeURIComponent(savedScheme) + '&v=layered', {
-    signal: themeController.signal
-  })
-    .then(function(res) {
-      clearTimeout(themeTimeout);
-      return res.text();
-    })
-    .then(function(css) {
-      var style = document.getElementById('theme-css');
-      if (style) style.textContent = css;
-    })
-    .catch(function(err) {
-      clearTimeout(themeTimeout);
-      if (err.name !== 'AbortError') {
-        console.error('Failed to load theme:', err);
-      }
-    });
-
   window.addEventListener('DOMContentLoaded', function() {
     var hiddenMenus = document.createElement('div');
     hiddenMenus.style.display = 'none';
@@ -379,7 +353,7 @@ if ('serviceWorker' in navigator) {
                 <div class="pref-row">
                   <label>Theme</label>
                   <select id="pref-template">
-                    {{range .TemplatesList}}<option value="{{.}}">{{.}}</option>{{end}}
+                    {{range .TemplatesList}}<option value="{{.Name}}">{{.Label}}</option>{{end}}
                   </select>
                 </div>
                 <div class="pref-row">

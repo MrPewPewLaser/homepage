@@ -1,6 +1,5 @@
 /* Entry point. Build with scripts/build-css.sh, which writes static/css/app.css. */
 
-/* templates/index.html repeats this order, because the theme CSS there is parsed first. */
 @layer theme, base, legacy, components, utilities;
 @import "tailwindcss" source(none);
 @import "./legacy.css" layer(legacy);
@@ -11,9 +10,10 @@
 @source "../static/js";
 @source "../main.go";
 
-/* The d- prefix keeps daisyUI's class names apart from the app's own .btn, .card, .menu and others. */
+/* The d- prefix keeps daisyUI's class names apart from the app's own .btn, .card, .menu and others.
+   light and dark are daisyUI's own themes; nordic-default in web/themes.css is the default. */
 @plugin "../.tools/daisyui.mjs" {
-  themes: false;
+  themes: light, dark;
   logs: false;
   prefix: "d-";
 }
@@ -23,9 +23,45 @@
   --color-line: var(--app-border);
 }
 
+/* Defaults for the theme variables that daisyUI doesn't have. A theme in web/themes.css sets the
+   ones it changes. These have zero specificity, so any [data-theme] block wins; daisyUI's own light
+   and dark get only these. */
 @layer base {
-  /* Shown until the theme CSS arrives from /api/theme, so the page does not start out white. */
-  body {
-    background-color: var(--color-base-100);
+  :where(:root) {
+    --app-muted: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    --app-border: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    --app-glow: color-mix(in oklab, var(--color-primary) 15%, transparent);
+
+    --app-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --app-page-bg: none;
+    --app-text-glow: none;
+    --app-title-glow: none;
+    --app-heading-case: uppercase;
+    --app-heading-tracking: .25px;
+
+    /* Header and footer */
+    --app-bar-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 95%, transparent), color-mix(in oklab, var(--color-base-200) 85%, transparent));
+    --app-bar-blur: blur(10px);
+    --app-bar-shadow: none;
+
+    --app-card-bg: linear-gradient(180deg, color-mix(in oklab, var(--color-base-200) 60%, transparent), color-mix(in oklab, var(--color-base-300) 40%, transparent));
+    --app-card-blur: none;
+    --app-card-shadow: 0 2px 8px rgb(0 0 0 / .15);
+    --app-card-hover-shadow: var(--app-card-shadow);
+    --app-card-hover-border: var(--app-border);
+    /* An overlay painted over the card */
+    --app-card-sheen: none;
+
+    /* The brand dot pulses between these two shadows. */
+    --app-dot-glow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 8%, transparent), 0 0 16px var(--app-glow);
+    --app-dot-glow-peak: var(--app-dot-glow);
+
+    /* Buttons, pills and badges */
+    --app-control-bg: color-mix(in oklab, var(--color-base-content) 3%, transparent);
+    --app-control-hover-bg: var(--app-control-bg);
+    --app-control-hover-glow: none;
+    --app-hover-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+    /* The search box while it has focus */
+    --app-focus-glow: 0 4px 12px rgb(0 0 0 / .2), 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent);
   }
 }
