@@ -83,7 +83,7 @@ function renderRssContent(moduleId, items) {
       if (item.image) {
         titleHtml = `<div style="font-weight:600; margin-bottom:8px; position:relative;" class="rss-title-hover">
           <a href="${item.link}" target="_blank" rel="noreferrer" style="color:var(--txt); text-decoration:none;">${item.title || 'Untitled'}</a>
-          <div class="rss-image-preview" style="display:none; position:absolute; z-index:1000; left:0; top:100%; margin-top:8px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+          <div class="rss-image-preview" style="display:none; position:absolute; z-index:1000; left:0; top:100%; margin-top:8px; background:var(--bg); border:1px solid var(--app-border); border-radius:8px; padding:8px; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
             <img src="${item.image}" style="max-width:300px; max-height:200px; border-radius:4px;" alt="">
           </div>
         </div>`;
@@ -95,7 +95,7 @@ function renderRssContent(moduleId, items) {
     const dateHtml = showDate && item.pubDate ? `<div class="muted" style="font-size:0.85em; margin-top:4px;">${item.pubDate}</div>` : '';
 
     html += `
-      <div style="margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border);">
+      <div style="margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--app-border);">
         ${titleHtml}
         ${textHtml}
         ${dateHtml}

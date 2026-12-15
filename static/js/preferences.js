@@ -1017,7 +1017,7 @@ function renderSearchEngines() {
       item.style.alignItems = 'center';
       item.style.gap = '8px';
       item.style.padding = '8px';
-      item.style.border = '1px solid var(--border)';
+      item.style.border = '1px solid var(--app-border)';
       item.style.borderRadius = '6px';
       item.innerHTML = `
         <input type="checkbox" id="engine-${engine.name}" data-engine="${engine.name}" ${isEnabled ? 'checked' : ''} style="cursor:pointer;">

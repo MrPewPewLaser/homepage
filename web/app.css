@@ -1,0 +1,31 @@
+/* Entry point. Build with scripts/build-css.sh, which writes static/css/app.css. */
+
+/* templates/index.html repeats this order, because the theme CSS there is parsed first. */
+@layer theme, base, legacy, components, utilities;
+@import "tailwindcss" source(none);
+@import "./legacy.css" layer(legacy);
+@import "./themes.css";
+@import "./components.css" layer(components);
+
+@source "../templates/index.html";
+@source "../static/js";
+@source "../main.go";
+
+/* The d- prefix keeps daisyUI's class names apart from the app's own .btn, .card, .menu and others. */
+@plugin "../.tools/daisyui.mjs" {
+  themes: false;
+  logs: false;
+  prefix: "d-";
+}
+
+@theme inline {
+  --color-muted: var(--app-muted);
+  --color-line: var(--app-border);
+}
+
+@layer base {
+  /* Shown until the theme CSS arrives from /api/theme, so the page does not start out white. */
+  body {
+    background-color: var(--color-base-100);
+  }
+}

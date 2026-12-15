@@ -32,7 +32,7 @@
 
     // Add styles
     const style = document.createElement('style');
-    style.textContent = `
+    style.textContent = `@layer legacy {
       #popup-container {
         position: fixed;
         top: 0;
@@ -59,7 +59,7 @@
       .popup-dialog {
         position: relative;
         background: var(--bg, #fff);
-        border: 1px solid var(--border, #ddd);
+        border: 1px solid var(--app-border, #ddd);
         border-radius: 8px;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         min-width: 300px;
@@ -85,7 +85,7 @@
         align-items: center;
         justify-content: space-between;
         padding: 16px 20px;
-        border-bottom: 1px solid var(--border, #ddd);
+        border-bottom: 1px solid var(--app-border, #ddd);
       }
       .popup-title {
         margin: 0;
@@ -127,11 +127,11 @@
         gap: 10px;
         justify-content: flex-end;
         padding: 16px 20px;
-        border-top: 1px solid var(--border, #ddd);
+        border-top: 1px solid var(--app-border, #ddd);
       }
       .popup-btn {
         padding: 8px 16px;
-        border: 1px solid var(--border, #ddd);
+        border: 1px solid var(--app-border, #ddd);
         border-radius: 4px;
         font-size: 14px;
         cursor: pointer;
@@ -154,7 +154,7 @@
       .popup-btn-secondary:hover {
         background: var(--hover-bg, #f5f5f5);
       }
-    `;
+    }`;
     document.head.appendChild(style);
 
     // Setup event listeners

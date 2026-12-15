@@ -3,7 +3,7 @@
   --bg:#0a0a0f;
   --panel:#151520;
   --panel2:#1a1a2e;
-  --border:rgba(255,107,157,.15);
+  --app-border:rgba(255,107,157,.15);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(255,255,255,.65);
   --glow:rgba(255,107,157,.3);
@@ -23,7 +23,7 @@ Display: Default
   --bg:#0a0a0f;
   --panel:#151520;
   --panel2:#1a1a2e;
-  --border:rgba(255,107,157,.15);
+  --app-border:rgba(255,107,157,.15);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(255,255,255,.65);
   --glow:rgba(255,107,157,.3);
@@ -53,7 +53,7 @@ body{
     padding:12px 20px;
     background:rgba(21,21,32,.85);
     backdrop-filter: blur(20px) saturate(180%);
-    border-bottom:1px solid var(--border);
+    border-bottom:1px solid var(--app-border);
     z-index:10;
     transition:background 0.3s ease, border-color 0.3s ease;
     box-shadow:0 4px 20px rgba(0,0,0,.3);
@@ -61,7 +61,7 @@ body{
   .footer{
     bottom:0; top:auto;
     border-bottom:none;
-    border-top:1px solid var(--border);
+    border-top:1px solid var(--app-border);
     box-shadow:0 -4px 20px rgba(0,0,0,.3);
   }
   .header{top:0}
@@ -90,7 +90,7 @@ body{
     flex:1;
     display:flex; align-items:center; flex-wrap:nowrap; gap:10px;
     background:rgba(26,26,46,.6);
-    border:2px solid var(--border);
+    border:2px solid var(--app-border);
     border-radius:20px;
     padding:10px 10px 10px 16px;
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
@@ -109,7 +109,7 @@ body{
     font-size:14px;
   }
   .pill{
-    border:2px solid var(--border);
+    border:2px solid var(--app-border);
     background:linear-gradient(135deg, rgba(255,107,157,.1), rgba(255,107,157,.05));
     color:var(--txt);
     padding:8px 14px;
@@ -138,7 +138,7 @@ body{
     margin-bottom:10px;
     width:240px;
     background:rgba(21,21,32,.95);
-    border:2px solid var(--border);
+    border:2px solid var(--app-border);
     border-radius:20px;
     padding:12px;
     display:none;
@@ -182,7 +182,7 @@ body{
   }
   .card{
     background:linear-gradient(135deg, rgba(21,21,32,.8), rgba(26,26,46,.6));
-    border:2px solid var(--border);
+    border:2px solid var(--app-border);
     border-radius:24px;
     padding:20px;
     box-shadow:0 8px 32px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05);
@@ -269,14 +269,14 @@ body{
   .kv:first-of-type{border-top:none; padding-top:0}
   .k{color:var(--muted); font-weight:500}
   .v{font-weight:600; color:var(--txt)}
-  .kv-vertical{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--border);transition:border-color 0.3s ease;}
+  .kv-vertical{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--app-border);transition:border-color 0.3s ease;}
   .kv-vertical:first-of-type{border-top:none;padding-top:0}
   .k-small{font-size:0.75em;color:var(--muted);opacity:0.7;}
   .badge{
     display:inline-flex; align-items:center; gap:8px;
     padding:8px 14px;
     border-radius:20px;
-    border:2px solid var(--border);
+    border:2px solid var(--app-border);
     background:linear-gradient(135deg, rgba(255,107,157,.1), rgba(255,107,157,.05));
     font-weight:500;
   }
@@ -301,7 +301,7 @@ body{
     align-items:center;
     gap:10px;
     padding:6px 0;
-    border-top:1px solid var(--border);
+    border-top:1px solid var(--app-border);
   }
   .weather-row:first-of-type{border-top:none; padding-top:0}
   .weather-label{
@@ -351,7 +351,7 @@ body{
   .week-calendar-grid .week-header{display:grid;gap:4px;margin-bottom:8px;}
   .week-calendar-grid .week-day-name{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;padding:4px 0;}
   .week-calendar-grid .week-days{display:grid;gap:4px;}
-  .week-calendar-grid .week-day{min-height:80px;padding:8px;background:var(--panel);border-radius:6px;border:1px solid var(--border);cursor:pointer;}
+  .week-calendar-grid .week-day{min-height:80px;padding:8px;background:var(--panel);border-radius:6px;border:1px solid var(--app-border);cursor:pointer;}
   .week-calendar-grid .week-day:hover{border-color:var(--accent);}
   .week-calendar-grid .week-day.today{border-color:var(--accent);border-width:2px;}
   .week-calendar-grid .week-day.today .week-day-num{color:var(--accent);font-weight:600;}
@@ -385,7 +385,7 @@ body{
   .footer .left{display:flex; align-items:center; gap:10px}
   .footer .right{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
   .btn{
-    border:2px solid var(--border);
+    border:2px solid var(--app-border);
     background:linear-gradient(135deg, rgba(255,107,157,.1), rgba(255,107,157,.05));
     color:var(--txt);
     padding:10px 14px;

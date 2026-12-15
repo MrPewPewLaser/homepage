@@ -3,7 +3,7 @@
   --bg:#0A0A14;
   --panel:#1A1A2E;
   --panel2:#2A2A3E;
-  --border:rgba(255,20,147,.3);
+  --app-border:rgba(255,20,147,.3);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(200,200,255,.7);
   --glow:rgba(255,20,147,.4);
@@ -23,7 +23,7 @@ Display: Default
   --bg:#0A0A14;
   --panel:#1A1A2E;
   --panel2:#2A2A3E;
-  --border:rgba(255,20,147,.3);
+  --app-border:rgba(255,20,147,.3);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(200,200,255,.7);
   --glow:rgba(255,20,147,.4);
@@ -44,7 +44,7 @@ Border: true
   --bg:#050508;
   --panel:#0F0F1A;
   --panel2:#1A1A2E;
-  --border:rgba(255,105,180,.25);
+  --app-border:rgba(255,105,180,.25);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(180,180,255,.6);
   --glow:rgba(255,105,180,.3);
@@ -64,7 +64,7 @@ Display: Neon
   --bg:#0A0A14;
   --panel:#1A1A2E;
   --panel2:#2A2A3E;
-  --border:rgba(255,0,255,.35);
+  --app-border:rgba(255,0,255,.35);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(200,200,255,.7);
   --glow:rgba(255,0,255,.5);
@@ -84,7 +84,7 @@ Display: Cyberpunk
   --bg:#0A0A14;
   --panel:#1A1A2E;
   --panel2:#2A2A3E;
-  --border:rgba(0,255,255,.3);
+  --app-border:rgba(0,255,255,.3);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(200,255,255,.7);
   --glow:rgba(0,255,255,.4);
@@ -104,7 +104,7 @@ Display: Purple
   --bg:#0F0A1A;
   --panel:#1F0F2E;
   --panel2:#2F1F3E;
-  --border:rgba(157,78,221,.3);
+  --app-border:rgba(157,78,221,.3);
   --txt:rgba(255,255,255,.95);
   --muted:rgba(200,180,255,.7);
   --glow:rgba(157,78,221,.4);
@@ -135,7 +135,7 @@ a{color:inherit}
   padding:10px 18px;
   background:linear-gradient(180deg, rgba(26,26,46,.92), rgba(26,26,46,.88));
   backdrop-filter: blur(15px) saturate(180%);
-  border-bottom:1px solid var(--border);
+  border-bottom:1px solid var(--app-border);
   z-index:10;
   transition:background 0.3s ease, border-color 0.3s ease;
   box-shadow:0 2px 20px rgba(0,0,0,.4), 0 0 40px var(--glow), inset 0 1px 0 rgba(255,255,255,.05);
@@ -146,7 +146,7 @@ a{color:inherit}
 .footer{
   bottom:0; top:auto;
   border-bottom:none;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
   background:linear-gradient(0deg, rgba(26,26,46,.92), rgba(26,26,46,.88));
   box-shadow:0 -2px 20px rgba(0,0,0,.4), 0 0 40px var(--glow), inset 0 -1px 0 rgba(255,255,255,.05);
 }
@@ -179,7 +179,7 @@ a{color:inherit}
   flex:1;
   display:flex; align-items:center; flex-wrap:nowrap; gap:10px;
   background:rgba(42,42,62,.5);
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   border-radius:12px;
   padding:9px 10px 9px 14px;
   box-shadow:0 4px 20px rgba(0,0,0,.4), 0 0 20px var(--glow), inset 0 1px 0 rgba(255,255,255,.05);
@@ -202,7 +202,7 @@ a{color:inherit}
   text-shadow:0 0 5px var(--glow);
 }
 .pill{
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   background:linear-gradient(135deg, rgba(255,20,147,.1), rgba(0,255,255,.05));
   color:var(--txt);
   padding:7px 12px;
@@ -232,7 +232,7 @@ a{color:inherit}
   margin-bottom:10px;
   width:230px;
   background:rgba(26,26,46,.96);
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   border-radius:12px;
   padding:8px;
   display:none;
@@ -280,7 +280,7 @@ a{color:inherit}
 }
 .card{
   background:linear-gradient(180deg, rgba(26,26,46,.8), rgba(42,42,62,.6));
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   border-radius:12px;
   padding:16px;
   box-shadow:0 4px 20px rgba(0,0,0,.4), 0 0 20px var(--glow), inset 0 1px 0 rgba(255,255,255,.05);
@@ -333,7 +333,7 @@ a{color:inherit}
   width:14px;
   height:14px;
   border-radius:50%;
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   background:rgba(255,20,147,.1);
   margin-left:auto;
   cursor:pointer;
@@ -367,20 +367,20 @@ a{color:inherit}
   justify-content:space-between;
   gap:12px;
   padding:10px 0;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
   transition:border-color 0.3s ease;
 }
 .kv:first-of-type{border-top:none; padding-top:0}
 .k{color:var(--muted); font-weight:500; text-shadow:0 0 5px var(--glow)}
 .v{font-weight:600; color:var(--txt); text-shadow:0 0 8px var(--glow)}
-.kv-vertical{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--border);transition:border-color 0.3s ease;}
+.kv-vertical{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--app-border);transition:border-color 0.3s ease;}
 .kv-vertical:first-of-type{border-top:none;padding-top:0}
 .k-small{font-size:0.75em;color:var(--muted);opacity:0.7;}
 .badge{
   display:inline-flex; align-items:center; gap:8px;
   padding:6px 12px;
   border-radius:12px;
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   background:linear-gradient(135deg, rgba(255,20,147,.1), rgba(0,255,255,.05));
   font-weight:500;
   text-shadow:0 0 5px var(--glow);
@@ -405,7 +405,7 @@ a{color:inherit}
   align-items:center;
   gap:10px;
   padding:6px 0;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
 }
 .weather-row:first-of-type{border-top:none; padding-top:0}
 .weather-label{
@@ -458,7 +458,7 @@ a{color:inherit}
 .week-calendar-grid .week-header{display:grid;gap:4px;margin-bottom:8px;}
 .week-calendar-grid .week-day-name{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;padding:4px 0;}
 .week-calendar-grid .week-days{display:grid;gap:4px;}
-.week-calendar-grid .week-day{min-height:80px;padding:8px;background:var(--panel);border-radius:6px;border:1px solid var(--border);cursor:pointer;}
+.week-calendar-grid .week-day{min-height:80px;padding:8px;background:var(--panel);border-radius:6px;border:1px solid var(--app-border);cursor:pointer;}
 .week-calendar-grid .week-day:hover{border-color:var(--accent);}
 .week-calendar-grid .week-day.today{border-color:var(--accent);border-width:2px;}
 .week-calendar-grid .week-day.today .week-day-num{color:var(--accent);font-weight:600;}
@@ -492,7 +492,7 @@ a{color:inherit}
 .footer .left{display:flex; align-items:center; gap:10px}
 .footer .right{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
 .btn{
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   background:linear-gradient(135deg, rgba(255,20,147,.1), rgba(0,255,255,.05));
   color:var(--txt);
   padding:8px 14px;
@@ -520,7 +520,7 @@ a{color:inherit}
 }
 .repo-item{
   padding:12px 0;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
   transition:border-color 0.3s ease;
 }
 .repo-item:first-child{border-top:none; padding-top:0}

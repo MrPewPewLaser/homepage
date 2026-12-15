@@ -58,9 +58,37 @@ type SchemeInfo struct {
 var (
 	templatesMap  map[string]*TemplateInfo
 	templatesList []string
+	themeNames    []string
 	indexTemplate *template.Template
 	appversion    = "0.4.141"
 )
+
+// ThemeEntry is one theme in static/themes.json. Its data-theme name is "<template>-<scheme>".
+type ThemeEntry struct {
+	Template string `json:"template"`
+	Scheme   string `json:"scheme"`
+	Display  string `json:"display"`
+	Accent   string `json:"accent"`
+	Border   bool   `json:"border"`
+}
+
+// Name returns the theme's data-theme value.
+func (t ThemeEntry) Name() string {
+	return t.Template + "-" + t.Scheme
+}
+
+// loadThemes reads the theme list from static/themes.json.
+func loadThemes() ([]ThemeEntry, error) {
+	data, err := staticFS.ReadFile("static/themes.json")
+	if err != nil {
+		return nil, fmt.Errorf("failed to read themes.json: %w", err)
+	}
+	var themes []ThemeEntry
+	if err := json.Unmarshal(data, &themes); err != nil {
+		return nil, fmt.Errorf("failed to parse themes.json: %w", err)
+	}
+	return themes, nil
+}
 
 // findBlockEnd finds the end of a CSS block (the matching closing brace)
 func findBlockEnd(content string, startPos int) int {
@@ -269,6 +297,14 @@ func loadTemplates(debug bool) error {
 		return fmt.Errorf("failed to read index.html: %w", err)
 	}
 	indexTemplate = template.Must(template.New("index").Parse(string(indexHTML)))
+
+	themes, err := loadThemes()
+	if err != nil {
+		return err
+	}
+	for _, theme := range themes {
+		themeNames = append(themeNames, theme.Name())
+	}
 
 	entries, err := fs.ReadDir(templatesFS, "templates")
 	if err != nil {
@@ -707,6 +743,7 @@ func runServer(cmd *cobra.Command) error {
 			"Title":            cfg.Title,
 			"ThemeCSS":         template.CSS(themeCSS),
 			"TemplatesList":    templatesList,
+			"ThemeNames":       themeNames,
 			"TemplateMenuHTML": template.HTML(templateMenuHTML.String()),
 			"SchemeMenuHTML":   template.HTML(schemeMenuHTML.String()),
 			"CurrentTemplate":  templateName,
@@ -745,7 +782,8 @@ func runServer(cmd *cobra.Command) error {
 
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=3600")
-		_, _ = w.Write([]byte(themeCSS))
+		// Below Tailwind's and daisyUI's layers; see web/app.css for the order.
+		_, _ = w.Write([]byte("@layer legacy {\n" + themeCSS + "\n}\n"))
 	})
 
 	// Schemes API - returns available schemes for a template

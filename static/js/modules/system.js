@@ -249,7 +249,7 @@ async function refreshCPUInfo() {
           l1Parts.push(`Instruction: ${sizeStr}`);
         }
         if (l1Parts.length > 0) {
-          cacheHtml += `<div class="kv" style="border-top:1px solid var(--border); padding-top:12px;"><div class="k">L1</div><div class="v mono">${l1Parts.join(', ')}</div></div>`;
+          cacheHtml += `<div class="kv" style="border-top:1px solid var(--app-border); padding-top:12px;"><div class="k">L1</div><div class="v mono">${l1Parts.join(', ')}</div></div>`;
         }
       }
 
@@ -292,7 +292,7 @@ async function refreshRAMInfo() {
 
     // Modules
     if (j.modules && j.modules.length > 0) {
-      html += `<div class="kv" style="border-top:1px solid var(--border); padding-top:12px;"><div class="k">Modules</div><div class="v mono" style="font-size:0.9em;">`;
+      html += `<div class="kv" style="border-top:1px solid var(--app-border); padding-top:12px;"><div class="k">Modules</div><div class="v mono" style="font-size:0.9em;">`;
       j.modules.forEach((module, idx) => {
         // First line: Size, Type, Form Factor, Max Speed/Current Speed
         const line1Parts = [];

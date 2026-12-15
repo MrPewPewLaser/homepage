@@ -3,7 +3,7 @@
   --bg:#0D1B0F;
   --panel:#1A2E1F;
   --panel2:#2A3F2F;
-  --border:rgba(74,222,128,.2);
+  --app-border:rgba(74,222,128,.2);
   --txt:rgba(240,253,244,.95);
   --muted:rgba(156,163,175,.7);
   --glow:rgba(34,197,94,.2);
@@ -23,7 +23,7 @@ Display: Default
   --bg:#0D1B0F;
   --panel:#1A2E1F;
   --panel2:#2A3F2F;
-  --border:rgba(74,222,128,.2);
+  --app-border:rgba(74,222,128,.2);
   --txt:rgba(240,253,244,.95);
   --muted:rgba(156,163,175,.7);
   --glow:rgba(34,197,94,.2);
@@ -44,7 +44,7 @@ Border: true
   --bg:#030705;
   --panel:#0A120D;
   --panel2:#0D1B0F;
-  --border:rgba(74,222,128,.15);
+  --app-border:rgba(74,222,128,.15);
   --txt:rgba(240,253,244,.95);
   --muted:rgba(156,163,175,.6);
   --glow:rgba(34,197,94,.15);
@@ -64,7 +64,7 @@ Display: Light
   --bg:#F0FDF4;
   --panel:#DCFCE7;
   --panel2:#BBF7D0;
-  --border:rgba(22,163,74,.25);
+  --app-border:rgba(22,163,74,.25);
   --txt:#052E16;
   --muted:#166534;
   --glow:rgba(22,163,74,.1);
@@ -84,7 +84,7 @@ Display: Emerald
   --bg:#0D1B0F;
   --panel:#1A2E1F;
   --panel2:#2A3F2F;
-  --border:rgba(16,185,129,.25);
+  --app-border:rgba(16,185,129,.25);
   --txt:rgba(240,253,244,.95);
   --muted:rgba(156,163,175,.7);
   --glow:rgba(16,185,129,.2);
@@ -104,7 +104,7 @@ Display: Moss
   --bg:#1A1F0D;
   --panel:#2A331A;
   --panel2:#3A4A2A;
-  --border:rgba(101,163,13,.25);
+  --app-border:rgba(101,163,13,.25);
   --txt:rgba(247,254,231,.95);
   --muted:rgba(190,242,100,.7);
   --glow:rgba(101,163,13,.2);
@@ -134,7 +134,7 @@ a{color:inherit}
   padding:10px 18px;
   background:linear-gradient(180deg, rgba(26,46,31,.92), rgba(26,46,31,.88));
   backdrop-filter: blur(12px) saturate(150%);
-  border-bottom:1px solid var(--border);
+  border-bottom:1px solid var(--app-border);
   z-index:10;
   transition:background 0.3s ease, border-color 0.3s ease;
   box-shadow:0 2px 12px rgba(0,0,0,.2);
@@ -149,7 +149,7 @@ a{color:inherit}
 .footer{
   bottom:0; top:auto;
   border-bottom:none;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
   background:linear-gradient(0deg, rgba(26,46,31,.92), rgba(26,46,31,.88));
 }
 [data-scheme="dark"] .footer{
@@ -184,7 +184,7 @@ a{color:inherit}
   flex:1;
   display:flex; align-items:center; flex-wrap:nowrap; gap:10px;
   background:rgba(42,63,47,.4);
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   border-radius:16px;
   padding:9px 10px 9px 14px;
   box-shadow:0 4px 16px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.05);
@@ -213,7 +213,7 @@ a{color:inherit}
   font-size:14px;
 }
 .pill{
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   background:rgba(34,197,94,.08);
   color:var(--txt);
   padding:7px 12px;
@@ -239,7 +239,7 @@ a{color:inherit}
   margin-bottom:10px;
   width:230px;
   background:rgba(26,46,31,.96);
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   border-radius:16px;
   padding:8px;
   display:none;
@@ -286,7 +286,7 @@ a{color:inherit}
 }
 .card{
   background:linear-gradient(180deg, rgba(26,46,31,.7), rgba(42,63,47,.5));
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   border-radius:14px;
   padding:16px;
   box-shadow:0 4px 16px rgba(0,0,0,.2);
@@ -345,7 +345,7 @@ a{color:inherit}
   width:14px;
   height:14px;
   border-radius:50%;
-  border:2px solid var(--border);
+  border:2px solid var(--app-border);
   background:rgba(34,197,94,.1);
   margin-left:auto;
   cursor:pointer;
@@ -376,20 +376,20 @@ a{color:inherit}
   justify-content:space-between;
   gap:12px;
   padding:10px 0;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
   transition:border-color 0.3s ease;
 }
 .kv:first-of-type{border-top:none; padding-top:0}
 .k{color:var(--muted); font-weight:500}
 .v{font-weight:600; color:var(--txt)}
-.kv-vertical{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--border);transition:border-color 0.3s ease;}
+.kv-vertical{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--app-border);transition:border-color 0.3s ease;}
 .kv-vertical:first-of-type{border-top:none;padding-top:0}
 .k-small{font-size:0.75em;color:var(--muted);opacity:0.7;}
 .badge{
   display:inline-flex; align-items:center; gap:8px;
   padding:6px 12px;
   border-radius:12px;
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   background:rgba(34,197,94,.1);
   font-weight:500;
 }
@@ -414,7 +414,7 @@ a{color:inherit}
   align-items:center;
   gap:10px;
   padding:6px 0;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
 }
 .weather-row:first-of-type{border-top:none; padding-top:0}
 .weather-label{
@@ -464,7 +464,7 @@ a{color:inherit}
 .week-calendar-grid .week-header{display:grid;gap:4px;margin-bottom:8px;}
 .week-calendar-grid .week-day-name{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;padding:4px 0;}
 .week-calendar-grid .week-days{display:grid;gap:4px;}
-.week-calendar-grid .week-day{min-height:80px;padding:8px;background:var(--panel);border-radius:6px;border:1px solid var(--border);cursor:pointer;}
+.week-calendar-grid .week-day{min-height:80px;padding:8px;background:var(--panel);border-radius:6px;border:1px solid var(--app-border);cursor:pointer;}
 .week-calendar-grid .week-day:hover{border-color:var(--accent);}
 .week-calendar-grid .week-day.today{border-color:var(--accent);border-width:2px;}
 .week-calendar-grid .week-day.today .week-day-num{color:var(--accent);font-weight:600;}
@@ -498,7 +498,7 @@ a{color:inherit}
 .footer .left{display:flex; align-items:center; gap:10px}
 .footer .right{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
 .btn{
-  border:1px solid var(--border);
+  border:1px solid var(--app-border);
   background:rgba(34,197,94,.1);
   color:var(--txt);
   padding:8px 14px;
@@ -523,7 +523,7 @@ a{color:inherit}
 }
 .repo-item{
   padding:12px 0;
-  border-top:1px solid var(--border);
+  border-top:1px solid var(--app-border);
   transition:border-color 0.3s ease;
 }
 .repo-item:first-child{border-top:none; padding-top:0}
