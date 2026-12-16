@@ -1005,6 +1005,20 @@ func (h *Handler) HandleStorageSync(w http.ResponseWriter, r *http.Request) {
 
 	switch syncData.Key {
 	case "layoutConfig":
+		// The current format (a modules list, and the Grid mode's places) is stored as sent;
+		// the frontend removes disabled modules itself. Only the old rows format is processed.
+		if value, ok := syncData.Value.(map[string]interface{}); ok {
+			if _, hasModules := value["modules"]; hasModules {
+				if valid, errorMsg := ValidateModulesLayoutConfig(value); !valid {
+					WriteJSON(w, map[string]any{
+						"error": "Invalid layout configuration: " + errorMsg,
+						"valid": false,
+					})
+					return
+				}
+				break
+			}
+		}
 		var layoutConfig LayoutConfig
 		configJSON, err := json.Marshal(syncData.Value)
 		if err == nil {
@@ -1704,6 +1718,52 @@ func ValidateLayoutConfig(config LayoutConfig) (bool, string) {
 		}
 	}
 
+	return true, ""
+}
+
+// ValidateModulesLayoutConfig checks the current layout format:
+// {maxWidth, columns, modules: [{id, span}], mode: "flow"|"grid", grid: {id: {x, y, w, h}}}.
+// It checks the structure only; the frontend clamps the numbers when it loads the layout.
+func ValidateModulesLayoutConfig(config map[string]interface{}) (bool, string) {
+	if mw, exists := config["maxWidth"]; exists {
+		n, ok := mw.(float64)
+		if !ok || n < 0 || n > 100 {
+			return false, "maxWidth must be a number between 0 and 100"
+		}
+	}
+	modules, ok := config["modules"].([]interface{})
+	if !ok {
+		return false, "modules must be an array"
+	}
+	for i, entry := range modules {
+		m, ok := entry.(map[string]interface{})
+		if !ok {
+			return false, fmt.Sprintf("module %d must be an object", i+1)
+		}
+		if id, ok := m["id"].(string); !ok || strings.TrimSpace(id) == "" {
+			return false, fmt.Sprintf("module %d: id must be a non-empty string", i+1)
+		}
+	}
+	if mode, exists := config["mode"]; exists && mode != "flow" && mode != "grid" {
+		return false, `mode must be "flow" or "grid"`
+	}
+	if g, exists := config["grid"]; exists {
+		places, ok := g.(map[string]interface{})
+		if !ok {
+			return false, "grid must be an object"
+		}
+		for id, p := range places {
+			place, ok := p.(map[string]interface{})
+			if !ok {
+				return false, fmt.Sprintf("grid place of %q must be an object", id)
+			}
+			for _, field := range []string{"x", "y", "w", "h"} {
+				if _, ok := place[field].(float64); !ok {
+					return false, fmt.Sprintf("grid place of %q: %s must be a number", id, field)
+				}
+			}
+		}
+	}
 	return true, ""
 }
 

@@ -199,6 +199,7 @@ function loadLayoutConfig() {
   if (gridInteraction) return;
   try {
     const saved = window.loadFromStorage('layoutConfig');
+    lastSavedLayoutJson = saved ? layoutJsonForCompare(saved) : null;
     if (saved) {
       layoutConfig = migrateLegacyRowsToModules(saved) || saved;
     } else {
@@ -213,7 +214,26 @@ function loadLayoutConfig() {
   }
 }
 
+// The layout as last loaded or saved. renderLayout saves on every render, and a render follows
+// every sync from another browser: without this check the browsers would send each other the
+// same layout back and forth, each time with a new version.
+// Compared with sorted keys: the backend returns the layout with its keys sorted.
+let lastSavedLayoutJson = null;
+
+function layoutJsonForCompare(value) {
+  return JSON.stringify(value, (key, v) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+    const sorted = {};
+    Object.keys(v).sort().forEach(k => { sorted[k] = v[k]; });
+    return sorted;
+  });
+}
+
 function saveLayoutConfig() {
+  const json = layoutJsonForCompare(layoutConfig);
+  if (json === lastSavedLayoutJson) return;
+  lastSavedLayoutJson = json;
+  const snapshot = JSON.parse(JSON.stringify(layoutConfig));
   (async () => {
     try {
       if (window.alignLocalStorageVersionWithBackendKey) {
@@ -223,7 +243,7 @@ function saveLayoutConfig() {
       if (window.debugError) window.debugError('layout', 'Version align before layout save:', e);
     }
     try {
-      window.saveToStorage('layoutConfig', layoutConfig);
+      window.saveToStorage('layoutConfig', snapshot);
     } catch (e) {
       if (window.debugError) window.debugError('layout', 'Failed to save layout config:', e);
     }
@@ -563,8 +583,11 @@ function renderLayout() {
     return;
   }
 
-  if (normalizeLayoutConfig()) saveLayoutConfig();
-  if (cleanupLayoutConfig()) saveLayoutConfig();
+  // Saved once at the end: cleanup drops hidden modules that are added back below, and saving
+  // that in-between state would send a change to other browsers on every render
+  normalizeLayoutConfig();
+  const entriesBeforeCleanup = layoutConfig.modules.slice();
+  cleanupLayoutConfig();
 
   const allCards = Array.from(document.querySelectorAll('.card[data-module]'));
   const cardsMap = new Map();
@@ -575,13 +598,27 @@ function renderLayout() {
     if (enabled) cardsMap.set(id, card);
   });
 
-  // Ensure layout includes all currently enabled cards.
+  // Ensure layout includes all currently enabled cards. Cards that cleanup just took out (the
+  // hidden SNMP and monitoring cards) go back at the end in their saved order and span, not in
+  // page order: Grid mode orders the page differently, and every browser must get the same list.
   const present = new Set(layoutConfig.modules.map(m => m.id));
+  const missing = [];
   cardsMap.forEach((card, id) => {
-    if (!present.has(id)) {
-      layoutConfig.modules.push({ id, span: getDefaultSpanForCard(card) });
-    }
+    if (!present.has(id)) missing.push(id);
   });
+  const savedIndex = id => entriesBeforeCleanup.findIndex(e => e.id === id);
+  missing
+    .map((id, domIndex) => ({ id, domIndex, saved: savedIndex(id) }))
+    .sort((a, b) => {
+      if (a.saved !== -1 && b.saved !== -1) return a.saved - b.saved;
+      if (a.saved !== -1) return -1;
+      if (b.saved !== -1) return 1;
+      return a.domIndex - b.domIndex;
+    })
+    .forEach(({ id, saved }) => {
+      const span = saved !== -1 ? entriesBeforeCleanup[saved].span : getDefaultSpanForCard(cardsMap.get(id));
+      layoutConfig.modules.push({ id, span });
+    });
 
   grid.innerHTML = '';
   grid.className = 'layout-grid';
