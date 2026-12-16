@@ -1,6 +1,6 @@
 // Service Worker for Homepage Dashboard
 // Only caches static assets (JS, CSS) - does not intercept navigation or API requests
-const STATIC_CACHE_NAME = 'homepage-static-v5'; // Bump version to force update
+const STATIC_CACHE_NAME = 'homepage-static-v6'; // Bump version to force update
 
 // Debug utility for service worker
 // CRITICAL: Default to NO logging - only log when explicitly enabled via checkbox
@@ -141,6 +141,7 @@ const STATIC_ASSETS = [
   '/static/js/core.js',
   '/static/js/graphs.js',
   '/static/js/app.js',
+  '/static/js/layout-grid.js',
   '/static/js/layout.js',
   '/static/js/preferences.js',
   '/static/js/modules/system.js',

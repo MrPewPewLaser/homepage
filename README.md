@@ -28,8 +28,7 @@ A comprehensive, customizable dashboard application built with Go and vanilla Ja
 - **SNMP Support**: Query SNMP devices on your network
 - **Quick Links**: Customizable bookmark collection with favicon support
 - **Search**: Global search with history
-- **Drag-and-Drop Layout**: Fully customizable module arrangement with split columns
-- **Quick Module Actions**: Drag to left edge to disable, drag to right edge to temporarily pin
+- **Two Layout Modes**: Flow packs cards into 1-4 columns in a list order you change by dragging; Grid lets you place and size each card freely on a 12-column grid
 - **Theme System**: Multiple themes with color scheme variations
 
 ## Installation
@@ -206,10 +205,10 @@ All configuration is managed through the dashboard's Preferences system (accessi
 - Switch between a line and a bar graph for CPU, RAM and each disk, with optional lines and percentages in the bar graph
 
 #### Layout Tab
-- Grid configuration (columns per row)
+- Layout mode: Flow or Grid
 - Maximum dashboard width percentage
-- Visual layout editor showing current module arrangement
-- Drag-and-drop module reordering
+- Flow: number of columns (1-4); each module's span is set in the Modules tab
+- Grid: Tidy up and Reset grid buttons
 
 #### Weather Tab
 - Location search and selection
@@ -554,41 +553,25 @@ Every theme is a [daisyUI](https://daisyui.com) theme. There are 40, from 11 the
 
 #### Module Layout
 
-- **Drag and Drop**: Click and drag modules by the grip handle (⋮⋮ icon) to reorder
-- **Layout Editor**: Access via Preferences > Layout tab
-  - Visual representation of current layout
-  - Shows split modules as "ModuleA/ModuleB"
-  - Remove modules from layout
-- **Grid Configuration**: Set number of columns per row (1-6)
-- **Max Width**: Adjust dashboard maximum width percentage (50-100%)
+Choose a layout mode in Preferences > Layout. Each mode keeps its own arrangement, so switching back and forth loses nothing. The layout is saved to the server and shared with your other browsers.
 
-#### Advanced Drag Features
+- **Max Width**: the dashboard's maximum width as a percentage of the window (30-100%), in both modes
 
-- **Quick Disable**:
-  - Drag a module to the left edge of the screen
-  - Background turns muted red with disable icon
-  - Module is disabled and removed from layout and preferences
-  - Can be re-enabled from Preferences > Modules tab
+**Flow** (the default) packs the cards into columns in a list order:
+- **Columns**: 1-4, set in the Layout tab
+- **Span and height**: set per module in the Modules tab
+- **Reorder**: drag a card by its grip handle (⋮⋮ icon). Drop it on another card to swap the two, or on the "Insert before" or "Insert after" zone to move it there
 
-- **Temporary Pin**:
-  - Drag a module to the right edge of the screen
-  - Background turns soft green with pin icon
-  - Module is pinned temporarily and:
-    - Stays fixed on screen while you scroll
-    - Can be dragged from the pin to a new location
-    - Has a close button (×) to unpin without moving
-    - If dropped in invalid area, stays pinned instead of disappearing
-  - Useful for repositioning modules while viewing other parts of the dashboard
-
-- **Column Splitting**: Create vertically-stacked modules in a single column:
-  1. Drag a module over an existing module's column
-  2. Hold for 5 seconds until the split overlay appears (shows top/bottom zones)
-  3. Drop on the top or bottom zone
-  4. Both modules now share the column height equally
-  5. Split modules show as "ModuleA/ModuleB" in the layout editor
-  6. Drag additional modules to empty split slots to fill them
-  7. Empty split slots can receive drops directly
-  8. Remove split modules individually from layout editor
+**Grid** lets you place and size each card on a 12-column grid. The first time you switch to Grid, it copies the Flow layout, so nothing moves.
+- **Edit layout**: the button in the footer turns editing on. Cards then get a dashed outline and a resize handle in their bottom-right corner, and links and buttons inside cards don't react
+  - **Move**: drag a card. It snaps to the cell under the pointer, and cards in the way move down
+  - **Resize**: drag the corner handle; the size snaps to the grid. Double-click the handle to fit the height to the content. Content that doesn't fit scrolls inside the card
+  - **Done** or **Escape** ends editing. Escape during a drag puts the card back
+  - Mouse, touch and pen all work
+- **Gaps stay** where you leave them. **Tidy up** (in the footer while editing, or in the Layout tab) moves every card up to close the gaps above it
+- **Reset grid** (Layout tab) copies the Flow layout into the grid again
+- **New and re-enabled modules** go back to their old place if it's free, or else to the first free spot
+- **Narrow screens** (below 640 px) show the cards in one column, in reading order, and Edit layout is hidden
 
 ### Weather Configuration
 
@@ -717,7 +700,8 @@ homepage/
 │       ├── app.js          # Application initialization and intervals
 │       ├── core.js         # Core utilities, and the card, preference and dialog helpers
 │       ├── graphs.js       # History graph rendering (CPU, RAM, Disk)
-│       ├── layout.js       # Layout system and drag-and-drop
+│       ├── layout.js       # Layout system: Flow and Grid modes, drag-and-drop, Grid edit mode
+│       ├── layout-grid.js  # Grid placement rules (push down, tidy up, free spot), no page access
 │       ├── popup.js        # Alert and confirm popups
 │       ├── preferences.js  # Preferences modal management
 │       └── modules/        # Module-specific code

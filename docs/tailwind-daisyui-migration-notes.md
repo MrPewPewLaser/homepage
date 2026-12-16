@@ -2,9 +2,11 @@
 
 These notes summarise how the app's UI was moved to Tailwind CSS v4 and daisyUI v5, in seven phases. They merge the report written at the end of each phase and sort it by topic. Where a later phase changed or undid something an earlier one reported, only the final state is described.
 
+After the migration, the same branch gained a second layout mode, Grid, next to the existing Flow. It is described in [Layout modes](#layout-modes-added-after-the-migration).
+
 ## Status
 
-All seven phases are done on the branch `tailwind-daisyui`, as of 2026-12-16.
+All seven phases are done on the branch `tailwind-daisyui`, as of 2026-12-16. The Grid layout followed in four commits (`b70acd4` to `432ea57`) and a documentation commit.
 
 | Phase | Commit | What it did |
 | --- | --- | --- |
@@ -55,12 +57,12 @@ Each phase ended with `go vet`, `go test` and `go build` passing, and with a reb
 
 ### Custom parts
 - The timer, graphs and graph tooltip, card drag styles, drop zones, layout grid and slots, and `.span-*` are in `components.css`, using daisyUI's colour variables. No class names changed.
-- The app has no `!important` rules left. Tailwind's own `[hidden]` rule is the only one in the built file.
+- The migration left no `!important` rules in the app. The Grid layout added three, all in `components.css`: the narrow-screen override of each card's inline grid place, `pointer-events: none` on card contents in edit mode, and the rule that hides controls for the other layout mode. Apart from those, Tailwind's own `[hidden]` rule is the only one in the built file.
 
 ### Clean-up
 - `web/legacy.css` is deleted, with its reset undo and the old colour variable names. Nothing used them any more. The page-wide rules it still held are in a small `page` layer at the end of `web/app.css`: the page height, the body font, background, colour and glow, and the scrollbars.
 - `data-template` and `data-scheme` are no longer set on `<html>`.
-- The service worker precaches `app.css`, and its cache is renamed `homepage-static-v5` so browsers pick up the new files.
+- The service worker precaches `app.css`, and its cache is renamed so browsers pick up the new files: `homepage-static-v5` in phase 7, then `homepage-static-v6` when `layout-grid.js` was added to the list.
 - About 500 lines of dead code are gone:
   - `monitoring.js`: the old monitor list and form, including a first `initMonitoring` that never ran because a second one replaced it;
   - `layout.js`: the layout and height editors, their helpers, and every call to `renderLayoutEditor`.
@@ -173,7 +175,7 @@ Phases 2 to 7 also compared the phase 0 screenshot set for layout and readabilit
 
 ## Not verified
 
-- Browsers other than Chromium (Firefox, Safari), real phones, and touch dragging.
+- Browsers other than Chromium (Firefox, Safari), real phones, and touch dragging. Moving and resizing in Grid mode was tested with emulated touch, but not on a real device.
 - The build script on macOS or ARM.
 - Live data from real servers: monitors, SNMP, RSS, Speedplane and DNSPlane all ran against mocks. Disk cards, and filled-in RAM, firmware, system and baseboard cards, had no data on the test machine.
 - Adding an ICS calendar (blocked by an old bug, below) or a disk module.
@@ -192,15 +194,65 @@ All of these were already present before the migration, in the old build as well
 - **Escape with a popup over an edit dialog** closes the edit dialog underneath first.
 - **Escape doesn't close preferences** while the cursor is in the event-title field.
 - **Dragging a world clock zone** in preferences does nothing. The up and down buttons work.
-- **Phone width.** The dashboard keeps the saved column count (3 by default), so cards are about 80 px wide. Their headings, timers and drag handles are cut off, cards can't be dragged, and the todo checkbox can't be clicked.
+- **Phone width.** The dashboard keeps the saved column count (3 by default), so cards are about 80 px wide. Their headings, timers and drag handles are cut off, cards can't be dragged, and the todo checkbox can't be clicked. This is still so in Flow mode. Grid mode shows one column on narrow screens.
 - **Pressing on a timer and moving the mouse** starts a card drag, although `layout.js` tries to prevent it.
 - **The service worker's precache list** misses `popup.js`, `dnsplane.js`, `speedplane.js`, `websocket.js` and `worldclock.js`. They are still cached when first loaded.
 - **minimal-green and minimal-orange** have low-contrast primary-coloured text: today's date, week events, links, the active tab, Save buttons and the "Insert" label, at 2.4 to 2.8:1. Their primary colour is the same as their old accent, so this would be fixed in the theme colours.
 - **daisyUI 5.8.3 with a prefix** breaks its `rotator` keyframes. That only affects `d-text-rotate`, which the app doesn't use.
 
+## Layout modes (added after the migration)
+
+The dashboard has two layout modes, chosen in Preferences > Layout. Flow is the old layout and is unchanged. Grid lets you put each card where you want it.
+
+| Commit | What it did |
+| --- | --- |
+| `b70acd4` | Grid mode: saved places, display, copying the Flow layout on the first switch, the mode switch, Tidy up and Reset grid in the Layout tab, one column on narrow screens |
+| `c4c080f` | Backend: store the current layout format (see below) |
+| `f010c32` | Edit mode: move and resize cards with the pointer, live push-down, Tidy up in the footer, Escape, double-click to fit the height |
+| `432ea57` | The edit-mode look, and a smooth edge on the resize handle |
+| (docs) | Service worker, README and these notes |
+
+### How it works
+- **Saved data.** Grid extends the existing `layoutConfig` key with `mode` (`flow` or `grid`; missing means `flow`) and `grid` (`{moduleId: {x, y, w, h}}` in cells). Each mode keeps its own data, so switching back and forth loses nothing. Config export and import already included the key.
+- **Display.** In Grid mode `#moduleGrid` is a CSS grid of 12 columns and 20 px rows with the usual 16 px gap. Each slot gets an inline `grid-column` and `grid-row`, and the card fills it and scrolls its content. The browser handles window resizes; the Flow height logic and its observers don't run.
+- **Placement rules** are in `static/js/layout-grid.js`, with no page access: push down (the moved card wins, cards in the way move below it), tidy up, first free spot, copying from Flow, and reading order. `layout.js` does everything that touches the page.
+- **First switch to Grid** copies each card's Flow column, span, top and height, rounded to cells, so nothing appears to move. A card with no saved place, or whose place is taken, goes to the first free spot.
+- **Edit mode** uses pointer events, so mouse, touch and pen work. Moving and resizing preview the result live and save once on drop. Flow keeps its HTML5 drag-and-drop; Grid doesn't bind it.
+- **Narrow screens** (under 640 px of grid width) show one column in reading order, without changing the saved places, and hide Edit layout.
+
+### Fixed along the way
+- **The layout never reached the server.** Since `dc5e800` (masonry layout), the server checked `layoutConfig` against the old rows format and rejected the current `{maxWidth, columns, modules}` format. So the layout was only ever kept in the browser it was made in. `c4c080f` adds a check for the current format (`ValidateModulesLayoutConfig`, with tests) and keeps the old check for the rows format.
+- **Saves bouncing between browsers.** Once the server accepted layouts, two open browsers saved back and forth, up to 213 times for one mode switch. Three causes, all fixed in `b70acd4`:
+  - `renderLayout` saved twice in the middle of its clean-up; it now saves once at the end.
+  - The comparison that skips unchanged saves used `JSON.stringify`. Go returns object keys sorted, so the server's copy never compared equal. Keys are now sorted before comparing.
+  - Cards that were re-added (monitoring, SNMP) were put back in page order, which differed from the saved order. They now go back in their saved order.
+- Now a mode switch saves once, and a reload two or three times.
+
+### Traps
+- **Top-level functions are already `window` globals.** The scripts are classic scripts, so `function loadLayoutConfig` already makes `window.loadLayoutConfig`. A wrapper assigned to `window.loadLayoutConfig` replaced the original and then called itself, endlessly. The plan had listed missing exports of `loadLayoutConfig` and `renderLayout` as a bug, but there was none. The guard against re-rendering mid-drag went into `loadLayoutConfig` itself.
+- **A hard gradient stop isn't antialiased.** The handle's triangle was `linear-gradient(135deg, transparent 50%, primary 50%)`. Column widths are rarely whole pixels, and at some fractional positions Chrome drew the diagonal in 2 px steps. It is now a `clip-path` on a `::before`, whose edge Chrome antialiases. The handle itself stays a full square, so the whole corner still starts a resize.
+- **`dblclick` doesn't fire on the handle.** Pointer capture and the re-render after each press stop the browser from pairing the clicks, so `layout.js` detects two presses within 400 ms itself.
+- **Measure Flow after it settles.** Reset grid copies from Flow, and the calendar card grows after its first paint. The copy waits a frame and 250 ms.
+
+### How it was checked
+Playwright in headless Chromium against the running app, with seeded storage and mocked APIs, as in the migration phases.
+
+| Check | Result |
+| --- | --- |
+| Flow compared with `b8ab8c7` at 1600, 1000 and 390 px wide, with 1, 2 and 4 columns, including a drag swap | Identical |
+| Grid display: switching modes both ways, copying from Flow (within one row), reloading, Tidy up, Reset grid, which controls each mode shows, narrow screens | 24 checks pass |
+| Edit mode: moving, resizing and their limits, push-down, Tidy up, Escape mid-drag and to leave, links blocked only while editing, double-click to fit, one save per drop, reloading, modules turned off and on, added and removed, emulated touch, narrow screens | 40 checks pass |
+| Two browsers open at once | The change shows in the other browser, with no repeated saves |
+| The edit look in all 40 themes, measured from screenshot pixels and on a contact sheet | Visible in every theme; see below |
+
+The handle is the theme's primary colour on the card. It reaches 3:1 or more in 37 themes. It is weaker in minimal-green (2.5:1), minimal-orange (2.8:1) and forest-light (2.0:1), from the same primary colours as the text contrast problem above. The dashed outlines are the primary colour at 65%, the strength chosen by eye, and measure between 1.2:1 and 6.6:1. On dark themes, the darker shade around the edit area barely differs from the page, so the dashed outline is what marks the area there.
+
+Not covered: moving cards with the keyboard; Firefox and Safari; real touch devices.
+
 ## Open decisions
 
 - **Matrix timer:** the old one was rotated 45° into a diamond. Should that come back? It's a one-line change.
-- **minimal-green and minimal-orange:** should their primary colours change for better contrast?
+- **minimal-green and minimal-orange:** should their primary colours change for better contrast? forest-light's resize handle has the same weakness.
 - **Old problems:** should any of the list above be fixed, as separate commits?
+- **Phone width in Flow mode:** Grid mode now shows one column on narrow screens. Should Flow do the same?
 - **The branch:** it is ready for a pull request into `main`.
