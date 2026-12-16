@@ -326,7 +326,9 @@ function getCardNaturalHeight(card, body) {
   const prevBodyMaxHeight = body.style.maxHeight;
   const prevBodyFlex = body.style.flex;
 
-  // Measure unconstrained "natural" height.
+  // Measure unconstrained "natural" height. layout-measuring turns off CSS that makes content fill
+  // a Grid card's fixed height (the month calendar), so the content shows at its own size.
+  card.classList.add('layout-measuring');
   card.style.height = 'auto';
   card.style.minHeight = '0px';
   card.style.maxHeight = 'none';
@@ -348,6 +350,7 @@ function getCardNaturalHeight(card, body) {
   body.style.height = prevBodyHeight;
   body.style.maxHeight = prevBodyMaxHeight;
   body.style.flex = prevBodyFlex;
+  card.classList.remove('layout-measuring');
 
   return natural;
 }

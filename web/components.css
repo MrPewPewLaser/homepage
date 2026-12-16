@@ -614,6 +614,24 @@ html:not([data-layout-editing]) .layout-edit-only {
 .calendar-grid .cal-day-name.dim {
   opacity: .4;
 }
+/* In Grid mode the card's height is fixed, so the month fills it: the weeks share the height below
+   the day names, instead of each day being as tall as it is wide, which overflowed and scrolled
+   whenever the card wasn't tall enough for square days. Too little height still scrolls, below
+   20px a week. layout.js sets layout-measuring while it measures the natural height, so fitting
+   the height gives square days. */
+.layout-grid-mode:not(.layout-grid-narrow) > .layout-slot > .app-card:not(.layout-measuring) .calendar-grid {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.layout-grid-mode:not(.layout-grid-narrow) > .layout-slot > .app-card:not(.layout-measuring) .calendar-grid .cal-days {
+  flex: 1 1 auto;
+  grid-auto-rows: minmax(20px, 1fr);
+}
+.layout-grid-mode:not(.layout-grid-narrow) > .layout-slot > .app-card:not(.layout-measuring) .calendar-grid .cal-day {
+  aspect-ratio: auto;
+}
 
 /* Week calendar. data-cols on the grid is 5 for a work week, otherwise 7. */
 .week-calendar-grid .week-header,
