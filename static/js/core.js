@@ -1162,6 +1162,13 @@ function initGlobalEscapeToClose() {
       e.preventDefault();
       e.stopPropagation();
       if (window.closePreferencesModal) window.closePreferencesModal();
+      return;
+    }
+    // Grid layout edit mode: Escape cancels a drag in progress, otherwise leaves edit mode
+    const layout = window.layoutSystem;
+    if (layout && layout.handleEscape && layout.handleEscape()) {
+      e.preventDefault();
+      e.stopPropagation();
     }
   }, true);
 }

@@ -236,9 +236,71 @@
   grid-row: auto !important;
 }
 
-/* Controls that only apply to one layout mode; layout.js sets data-layout-mode on <html> */
+/* Grid edit mode (layout.js). The cells show as a pattern, empty rows below the cards leave room
+   to move a card further down, and each card is a dashed box that can be grabbed anywhere: its
+   contents take no pointer events. One column step is the grid width plus a gap, divided by 12. */
+.layout-grid-mode.layout-editing {
+  --layout-cell: color-mix(in oklab, var(--app-border) 40%, transparent);
+  padding-bottom: 216px;
+  background-image:
+    linear-gradient(to right, var(--layout-cell) calc(100% - 16px), transparent 0),
+    linear-gradient(to bottom, var(--layout-cell) calc(100% - 16px), transparent 0);
+  background-size: calc((100% + 16px) / 12) 100%, 100% 36px;
+  border-radius: var(--radius-box);
+  user-select: none;
+}
+.layout-editing > .layout-slot {
+  touch-action: none;
+  cursor: grab;
+}
+.layout-editing > .layout-slot > .app-card {
+  outline: 2px dashed color-mix(in oklab, var(--color-primary) 65%, transparent);
+  outline-offset: -2px;
+}
+.layout-editing > .layout-slot > .app-card * {
+  pointer-events: none !important;
+}
+/* The card being moved floats above the others; the placeholder shows where it will land */
+.layout-editing > .layout-slot.layout-slot-dragging {
+  z-index: 20;
+  cursor: grabbing;
+  opacity: .85;
+  filter: drop-shadow(0 12px 24px rgb(0 0 0 / .35));
+}
+.layout-editing > .layout-slot.layout-slot-resizing {
+  z-index: 20;
+}
+.layout-slot-placeholder {
+  z-index: 1;
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-box);
+  background: color-mix(in oklab, var(--color-primary) 14%, transparent);
+  pointer-events: none;
+}
+/* The corner handle that resizes a card; double-click fits the height to the content */
+.layout-resize-handle {
+  display: none;
+}
+.layout-editing > .layout-slot > .layout-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-bottom-right-radius: var(--radius-box);
+  background: linear-gradient(135deg, transparent 50%, var(--color-primary) 50%);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+/* Controls that only apply to one layout mode; layout.js sets data-layout-mode on <html>, and
+   data-layout-narrow and data-layout-editing in Grid mode */
 html[data-layout-mode="grid"] .layout-flow-only,
-html:not([data-layout-mode="grid"]) .layout-grid-only {
+html:not([data-layout-mode="grid"]) .layout-grid-only,
+html[data-layout-narrow] .layout-wide-only,
+html:not([data-layout-editing]) .layout-edit-only {
   display: none !important;
 }
 

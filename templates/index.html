@@ -318,6 +318,8 @@ if ('serviceWorker' in navigator) {
       </div>
     </div>
     <div class="ml-auto flex flex-wrap justify-end gap-2">
+      <button type="button" class="layout-edit-only d-btn d-btn-sm app-control font-normal" id="layoutTidyUpFooterBtn" title="Move cards up to close the gaps above them"><i class="fas fa-arrows-up-to-line"></i> Tidy up</button>
+      <button type="button" class="layout-grid-only layout-wide-only d-btn d-btn-sm app-control font-normal" id="layoutEditBtn" aria-pressed="false" title="Move and resize cards"><i class="fas fa-up-down-left-right"></i> <span class="layout-edit-label">Edit layout</span></button>
       <a class="d-btn d-btn-sm app-control font-normal" href="/api/summary" target="_blank" rel="noreferrer"><i class="fas fa-code"></i> API</a>
       <a class="d-btn d-btn-sm app-control font-normal" href="/healthz" target="_blank" rel="noreferrer"><i class="fas fa-heartbeat"></i> Health</a>
       <button type="button" class="d-btn d-btn-sm app-control font-normal" id="prefsBtn"><i class="fas fa-cog"></i> Preferences</button>

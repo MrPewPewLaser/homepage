@@ -1,4 +1,6 @@
-// Layout system and drag-and-drop (flat columns + per-module span)
+// Layout system. Flow: cards in list order, packed into 1–4 columns with per-module spans and
+// height modes, reordered by HTML5 drag-and-drop. Grid: cards at saved places on a 12-column
+// grid, moved and resized with the pointer in edit mode.
 
 const LAYOUT_MIN_COLS = 1;
 const LAYOUT_MAX_COLS = 4;
@@ -677,6 +679,8 @@ function renderLayout() {
     applyGridLayout();
     return;
   }
+  // Edit mode is Grid only; this also covers a switch to Flow synced from another browser
+  if (layoutEditing) setLayoutEditMode(false);
   setLayoutNarrow(false);
   requestAnimationFrame(() => {
     applyModuleHeights();
@@ -750,7 +754,10 @@ function setLayoutNarrow(narrow) {
 function updateGridNarrow() {
   if (!grid) return;
   const width = grid.clientWidth;
-  setLayoutNarrow(width > 0 && width < GRID_NARROW_PX);
+  const narrow = width > 0 && width < GRID_NARROW_PX;
+  setLayoutNarrow(narrow);
+  // There is no editing in the one-column view
+  if (narrow && layoutEditing) setLayoutEditMode(false);
 }
 
 // The positions of the slots; `items` overrides the saved places (used while dragging)
@@ -792,6 +799,8 @@ function applyGridLayout() {
     if (slot) grid.appendChild(slot);
   });
   positionGridSlots(items);
+  ensureResizeHandles();
+  grid.classList.toggle('layout-editing', layoutEditing);
   updateGridNarrow();
 }
 
@@ -831,7 +840,6 @@ function setLayoutMode(mode) {
     applyModuleHeights();
     layoutConfig.grid = seedGridFromFlow();
   }
-  if (next === LAYOUT_MODE_FLOW && typeof setLayoutEditMode === 'function') setLayoutEditMode(false);
   layoutConfig.mode = next;
   saveLayoutConfig();
   renderLayout();
@@ -859,17 +867,240 @@ function resetGrid() {
   }, 250));
 }
 
-// Pulls the shown cards up to close the gaps above them
-function tidyUpGrid() {
-  if (!isGridMode() || !layoutConfig.grid) return;
-  const shown = {};
+// Copies of the Grid places of the cards shown now
+function shownGridItems() {
+  const out = {};
+  if (!grid || !layoutConfig.grid) return out;
   grid.querySelectorAll(':scope > .layout-slot').forEach(slot => {
     const id = slot.dataset.module;
-    if (slot.style.display !== 'none' && layoutConfig.grid[id]) shown[id] = layoutConfig.grid[id];
+    const item = layoutConfig.grid[id];
+    if (slot.style.display !== 'none' && item) out[id] = { ...item };
   });
-  Object.assign(layoutConfig.grid, window.layoutGrid.tidyUp(shown));
+  return out;
+}
+
+// Pulls the shown cards up to close the gaps above them
+function tidyUpGrid() {
+  if (!isGridMode() || !layoutConfig.grid || gridInteraction) return;
+  Object.assign(layoutConfig.grid, window.layoutGrid.tidyUp(shownGridItems()));
   saveLayoutConfig();
   applyGridLayout();
+}
+
+// ---- Grid edit mode: cards are moved and resized with the pointer (mouse, touch or pen) ----
+// While editing, the cards' contents don't take clicks (CSS), so a card can be grabbed anywhere.
+// A move or resize changes only a working copy; the drop saves it once.
+
+let layoutEditing = false;
+// The last press on a resize handle that didn't move it, for the double press that fits the height
+let lastHandlePress = null;
+
+function setLayoutEditMode(on) {
+  const narrow = !!(grid && grid.classList.contains('layout-grid-narrow'));
+  const next = !!on && isGridMode() && !narrow;
+  if (!next && gridInteraction) cancelGridInteraction();
+  layoutEditing = next;
+  document.documentElement.toggleAttribute('data-layout-editing', next);
+  if (grid) grid.classList.toggle('layout-editing', next);
+  const btn = document.getElementById('layoutEditBtn');
+  if (btn) {
+    // app-control sets its own background, so it gives way to the primary colour while editing
+    btn.classList.toggle('app-control', !next);
+    btn.classList.toggle('d-btn-primary', next);
+    btn.setAttribute('aria-pressed', String(next));
+    const label = btn.querySelector('.layout-edit-label');
+    if (label) label.textContent = next ? 'Done' : 'Edit layout';
+  }
+}
+
+// Escape (core.js): cancels a move or resize, otherwise leaves edit mode. True if handled.
+function handleLayoutEscape() {
+  if (gridInteraction) {
+    cancelGridInteraction();
+    return true;
+  }
+  if (layoutEditing) {
+    setLayoutEditMode(false);
+    return true;
+  }
+  return false;
+}
+
+function ensureResizeHandles() {
+  grid.querySelectorAll(':scope > .layout-slot').forEach(slot => {
+    if (slot.querySelector(':scope > .layout-resize-handle')) return;
+    const handle = document.createElement('div');
+    handle.className = 'layout-resize-handle';
+    handle.title = 'Drag to resize. Double-click to fit the height to the content.';
+    handle.setAttribute('aria-hidden', 'true');
+    slot.appendChild(handle);
+  });
+}
+
+function sameGridItem(a, b) {
+  return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+}
+
+// Shows the working copy: the other cards at their pushed-down places and the placeholder at the
+// target. A moved card stays at its start place and follows the pointer with a transform; a
+// resized card takes its new size at once.
+function showGridPreview(items) {
+  const it = gridInteraction;
+  const target = items[it.id];
+  positionGridSlots(it.kind === 'move' ? { ...items, [it.id]: it.startItems[it.id] } : items);
+  it.placeholder.style.gridColumn = `${target.x + 1} / span ${target.w}`;
+  it.placeholder.style.gridRow = `${target.y + 1} / span ${target.h}`;
+}
+
+// Scrolls the page while the pointer is near its top or bottom edge (the footer covers the bottom)
+function autoScrollNearEdge(clientY) {
+  if (clientY > window.innerHeight - 90) window.scrollBy(0, 18);
+  else if (clientY < 40) window.scrollBy(0, -18);
+}
+
+function onGridPointerDown(e) {
+  if (!layoutEditing || gridInteraction || !isGridMode()) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const slot = e.target.closest('.layout-slot');
+  if (!slot || slot.parentElement !== grid) return;
+  const startItems = shownGridItems();
+  const id = slot.dataset.module;
+  if (!startItems[id]) return;
+  e.preventDefault();
+
+  const resizing = !!e.target.closest('.layout-resize-handle');
+  // A second press on the same handle soon after a press that didn't move fits the height.
+  // Detected here, not with dblclick: pointer capture and the re-render after each press keep
+  // the browser from pairing the presses into clicks.
+  const now = Date.now();
+  if (resizing && lastHandlePress && lastHandlePress.id === id && now - lastHandlePress.time < 400) {
+    lastHandlePress = null;
+    fitGridItemHeight(slot);
+    return;
+  }
+  lastHandlePress = null;
+  const placeholder = document.createElement('div');
+  placeholder.className = 'layout-slot-placeholder';
+  grid.appendChild(placeholder);
+  gridInteraction = {
+    kind: resizing ? 'resize' : 'move',
+    id,
+    slot,
+    placeholder,
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY + window.scrollY,
+    startItems,
+    items: startItems,
+    target: { ...startItems[id] },
+    moved: false
+  };
+  try {
+    grid.setPointerCapture(e.pointerId);
+  } catch (err) {
+    // The pointer may already be gone; the move then simply doesn't start
+  }
+  slot.classList.add(resizing ? 'layout-slot-resizing' : 'layout-slot-dragging');
+  grid.classList.add('layout-interacting');
+  showGridPreview(startItems);
+}
+
+function onGridPointerMove(e) {
+  const it = gridInteraction;
+  if (!it || e.pointerId !== it.pointerId) return;
+  e.preventDefault();
+  autoScrollNearEdge(e.clientY);
+  const dx = e.clientX - it.startX;
+  const dy = e.clientY + window.scrollY - it.startY;
+  if (!it.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+  it.moved = true;
+
+  const lg = window.layoutGrid;
+  const colStep = (grid.clientWidth + LAYOUT_GAP_PX) / lg.GRID_COLS;
+  const start = it.startItems[it.id];
+  let target;
+  if (it.kind === 'move') {
+    it.slot.style.transform = `translate(${dx}px, ${dy}px)`;
+    target = lg.clampItem({
+      ...start,
+      x: start.x + Math.round(dx / colStep),
+      y: start.y + Math.round(dy / GRID_ROW_STEP)
+    });
+  } else {
+    // A resize keeps the left edge, so the width stops at the grid's right edge
+    const w = Math.min(lg.GRID_COLS - start.x, Math.max(lg.GRID_MIN_W, start.w + Math.round(dx / colStep)));
+    target = lg.clampItem({ ...start, w, h: start.h + Math.round(dy / GRID_ROW_STEP) });
+  }
+  if (!target || sameGridItem(target, it.target)) return;
+  it.target = target;
+  it.items = lg.pushDown({ ...it.startItems, [it.id]: target }, it.id);
+  showGridPreview(it.items);
+}
+
+function finishGridInteraction(commit) {
+  const it = gridInteraction;
+  if (!it) return;
+  gridInteraction = null;
+  try {
+    grid.releasePointerCapture(it.pointerId);
+  } catch (err) {
+    // Already released
+  }
+  it.slot.style.transform = '';
+  it.slot.classList.remove('layout-slot-dragging', 'layout-slot-resizing');
+  grid.classList.remove('layout-interacting');
+  it.placeholder.remove();
+  if (commit && it.moved) {
+    Object.assign(layoutConfig.grid, it.items);
+    saveLayoutConfig();
+  }
+  lastHandlePress = commit && !it.moved && it.kind === 'resize' ? { id: it.id, time: Date.now() } : null;
+  if (renderPendingAfterInteraction) {
+    renderPendingAfterInteraction = false;
+    renderLayout();
+  } else {
+    applyGridLayout();
+  }
+}
+
+function cancelGridInteraction() {
+  finishGridInteraction(false);
+}
+
+// Double-click on the resize handle: the height that shows all of the card's content
+function fitGridItemHeight(slot) {
+  const id = slot.dataset.module;
+  const card = slot.querySelector(':scope > .card[data-module]');
+  const items = shownGridItems();
+  if (!card || !items[id]) return;
+  const natural = getCardNaturalHeight(card, ensureCardBodyWrapper(card));
+  if (!natural) return;
+  // h rows are h * 20px plus (h - 1) gaps of 16px high
+  const h = Math.ceil((natural + LAYOUT_GAP_PX) / GRID_ROW_STEP);
+  const target = window.layoutGrid.clampItem({ ...items[id], h });
+  if (!target) return;
+  Object.assign(layoutConfig.grid, window.layoutGrid.pushDown({ ...items, [id]: target }, id));
+  saveLayoutConfig();
+  applyGridLayout();
+}
+
+function bindGridEditPointer() {
+  if (!grid || grid.dataset.gridEditBound === '1') return;
+  grid.dataset.gridEditBound = '1';
+  grid.addEventListener('pointerdown', onGridPointerDown);
+  grid.addEventListener('pointermove', onGridPointerMove);
+  grid.addEventListener('pointerup', e => {
+    if (gridInteraction && e.pointerId === gridInteraction.pointerId) finishGridInteraction(true);
+  });
+  grid.addEventListener('pointercancel', e => {
+    if (gridInteraction && e.pointerId === gridInteraction.pointerId) cancelGridInteraction();
+  });
+  // Nothing inside a card reacts to clicks while editing (CSS also turns off its pointer events)
+  grid.addEventListener('click', e => {
+    if (!layoutEditing) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 }
 
 function adjustRowHeights() {
@@ -936,9 +1167,15 @@ function bindLayoutModeControlsDelegated() {
     if (input && input.name === 'layoutMode' && input.checked) setLayoutMode(input.value);
   });
   document.addEventListener('click', async function(e) {
-    const btn = e.target && e.target.closest ? e.target.closest('#layoutTidyUpBtn, #layoutResetGridBtn') : null;
+    const btn = e.target && e.target.closest
+      ? e.target.closest('#layoutTidyUpBtn, #layoutTidyUpFooterBtn, #layoutResetGridBtn, #layoutEditBtn')
+      : null;
     if (!btn) return;
-    if (btn.id === 'layoutTidyUpBtn') {
+    if (btn.id === 'layoutEditBtn') {
+      setLayoutEditMode(!layoutEditing);
+      return;
+    }
+    if (btn.id === 'layoutTidyUpBtn' || btn.id === 'layoutTidyUpFooterBtn') {
       tidyUpGrid();
       return;
     }
@@ -1208,6 +1445,8 @@ function initLayout() {
   bindLayoutMaxWidthSelectDelegated();
   loadModuleHeightModes();
   bindModuleSpanSelectDelegated();
+  bindLayoutModeControlsDelegated();
+  bindGridEditPointer();
 
   loadLayoutConfig();
   setTimeout(() => {
@@ -1250,7 +1489,10 @@ window.layoutSystem = {
   getMode: getLayoutMode,
   setMode: setLayoutMode,
   tidyUp: tidyUpGrid,
-  resetGrid
+  resetGrid,
+  setEditMode: setLayoutEditMode,
+  isEditing: () => layoutEditing,
+  handleEscape: handleLayoutEscape
 };
 window.initDragAndDrop = initDragAndDrop;
 window.initLayout = initLayout;
