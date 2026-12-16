@@ -60,8 +60,8 @@
 }
 
 /* Cards. The d-card class gives the shape and padding comes from a utility; this adds the theme's
-   background, border, shadow and overlay. layout.js sets the height, and the drag-over state is
-   still in web/legacy.css. */
+   background, border, shadow and overlay. layout.js sets the height; the layout and drag rules
+   come after the card heading below. */
 .app-card {
   background: var(--app-card-bg);
   backdrop-filter: var(--app-card-blur);
@@ -101,6 +101,353 @@
   color: var(--color-primary);
   opacity: .85;
   font-size: 14px;
+}
+
+/* The refresh timer in a card heading. core.js toggles paused and sets --progress-percent. Square
+   themes set --app-timer-radius to 0. */
+.timer-circle {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  border: 2px solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
+  border-radius: var(--app-timer-radius);
+  background: color-mix(in oklab, var(--color-base-content) 5%, transparent);
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity .2s;
+}
+.timer-circle:hover {
+  opacity: .8;
+  border-color: var(--color-primary);
+}
+/* No radius of its own: the timer's overflow clips it to the inside of the border, so it fills
+   the corners of a square timer and stays round in a round one. */
+.timer-circle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, var(--color-primary) 0%, var(--color-primary) var(--progress-percent, 0%), transparent var(--progress-percent, 0%));
+  opacity: .7;
+  transition: background .5s linear;
+}
+.timer-circle.paused::before {
+  background: var(--app-muted);
+}
+
+/* Card widths in a 12-column grid: the holding containers under the dashboard, and the default
+   span that layout.js reads from a card's class. Inside the dashboard layout.js sizes the slots. */
+.span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+@media (max-width: 980px) {
+  .span-4, .span-6, .span-8 { grid-column: span 12; }
+}
+
+/* Dragging cards (layout.js). The heading's grip is the handle; the card under the pointer gets
+   drag-over. This comes after .app-card:hover so it wins over it while dragging. */
+.app-card[data-module] {
+  user-select: none;
+}
+.app-card[data-module] .drag-handle {
+  font-size: 12px;
+  opacity: .3;
+  cursor: grab;
+  pointer-events: auto;
+  transition: opacity .2s ease;
+}
+.app-card[data-module]:hover .drag-handle {
+  opacity: .6;
+}
+.app-card[data-module] .drag-handle:active {
+  opacity: .8;
+  cursor: grabbing;
+}
+.app-card.drag-over {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary);
+  transform: scale(1.02);
+}
+
+/* The dashboard grid. layout.js turns #moduleGrid into .layout-grid and puts each card in an
+   absolutely placed .layout-slot, setting its position and size and the grid's height. */
+.layout-grid {
+  position: relative;
+  display: block;
+  min-height: 80px;
+}
+.layout-slot {
+  position: absolute;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* The default height range of a card; layout.js sets the height inline for each height mode.
+   :where() keeps these below any utility on the card, as when they were in web/legacy.css (the
+   todo card's min-h-0 has to win). */
+:where(.layout-slot) {
+  --card-min-h: 220px;
+}
+:where(.layout-slot > .app-card) {
+  width: 100%;
+  height: auto;
+  min-height: var(--card-min-h);
+  max-height: calc(var(--card-min-h) * 2);
+  margin: 0;
+}
+/* The card's content below its heading, wrapped by layout.js so that it scrolls inside the card */
+:where(.layout-slot > .app-card > .card-body-scroll) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* The before and after drop targets on each slot, shown while a card is dragged */
+.insert-drop-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.insert-drop-zone.insert-before {
+  top: -6px;
+}
+.insert-drop-zone.insert-after {
+  bottom: -6px;
+}
+.layout-grid.dragging-active .insert-drop-zone {
+  opacity: .45;
+  pointer-events: auto;
+}
+.insert-drop-zone::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 2px dashed var(--app-border);
+}
+.insert-drop-zone.drag-over::before {
+  border-top-color: var(--color-primary);
+  border-top-style: solid;
+}
+.insert-drop-zone::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.insert-drop-zone.insert-before.drag-over::after {
+  content: "Insert before";
+  opacity: 1;
+}
+.insert-drop-zone.insert-after.drag-over::after {
+  content: "Insert after";
+  opacity: 1;
+}
+/* The large position number over each slot while dragging */
+.drag-order-badge {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+  font-size: clamp(34px, 6vw, 74px);
+  font-weight: 800;
+  text-shadow: 0 0 1px rgb(0 0 0 / .45);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The CPU, RAM and disk graphs (graphs.js). The graph fills the height the card's height mode
+   leaves free. */
+.cpu-graph,
+.usage-graph {
+  position: relative;
+  /* Strip on the right reserved for the percentage labels; the plot ends before it */
+  --graph-label-width: 34px;
+  /* Space around the plot, so dots at its edges aren't clipped */
+  --graph-inset: 5px;
+  /* 32px is the minimum, used by "Fit" */
+  flex: 1 0 32px;
+  container-type: size;
+  width: 100%;
+  margin-top: 8px;
+  padding: 0 var(--graph-label-width) 0 var(--graph-inset);
+  background: rgb(0 0 0 / .1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cpu-graph svg,
+.usage-graph svg {
+  /* Out of flow, so the graph never adds to the card's measured natural height */
+  position: absolute;
+  top: var(--graph-inset);
+  left: var(--graph-inset);
+  width: calc(100% - var(--graph-inset) - var(--graph-label-width));
+  height: calc(100% - 2 * var(--graph-inset));
+  overflow: visible;
+}
+.grid-labels {
+  position: absolute;
+  top: var(--graph-inset);
+  bottom: var(--graph-inset);
+  right: 4px;
+  color: var(--app-muted);
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
+}
+.grid-labels span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+/* Too short for every label to fit without overlapping */
+@container (max-height: 53px) {
+  .grid-labels .minor {
+    display: none;
+  }
+}
+.cpu-graph .grid-line,
+.usage-graph .grid-line {
+  stroke: var(--app-muted);
+  stroke-width: 1;
+  opacity: .1;
+  shape-rendering: crispEdges;
+  vector-effect: non-scaling-stroke;
+}
+.cpu-graph .line,
+.usage-graph .line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.cpu-graph .area,
+.usage-graph .area {
+  fill: var(--color-primary);
+  opacity: .1;
+}
+.cpu-graph .dot,
+.usage-graph .dot {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.cpu-graph .hover-line,
+.usage-graph .hover-line {
+  stroke: var(--app-muted);
+  stroke-width: 1;
+  opacity: .6;
+  shape-rendering: crispEdges;
+  vector-effect: non-scaling-stroke;
+}
+.bars {
+  position: absolute;
+  top: var(--graph-inset);
+  bottom: var(--graph-inset);
+  left: var(--graph-inset);
+  right: var(--graph-label-width);
+  display: flex;
+  gap: 2px;
+}
+/* A full-height slot filled from the bottom (graphs.js sets --fill-pct), with the unused part
+   dimmed. The unused part is a tint of the text colour, so it shows in light themes too. */
+.bars .bar {
+  --fill-pct: 0%;
+  --unused: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px;
+  opacity: .8;
+  background: linear-gradient(to top, var(--color-primary) var(--fill-pct), var(--unused) var(--fill-pct));
+}
+.bars .bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, transparent var(--fill-pct), var(--color-primary) var(--fill-pct));
+  opacity: .15;
+}
+.bars .bar:last-child,
+.bars .bar[data-hover] {
+  --unused: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  opacity: 1;
+}
+.bars .bar:last-child::after {
+  opacity: .2;
+}
+.bars .bar[data-hover]::after {
+  opacity: .3;
+}
+[data-graph-type="line"] .bars,
+[data-graph-type="bar"] :is(.area, .line, .dot, .hover-line),
+[data-grid-lines="off"] :is(.grid-line, .grid-labels) {
+  display: none;
+}
+/* Without labels the plot uses the full width */
+[data-grid-lines="off"] {
+  --graph-inset: 3px;
+  --graph-label-width: 3px;
+}
+/* The slots are full height, so grid lines have to be drawn over them */
+[data-graph-type="bar"] svg {
+  z-index: 1;
+  pointer-events: none;
+}
+[data-graph-type="bar"] .grid-line {
+  stroke: var(--color-base-content);
+  opacity: .3;
+}
+/* The value shown over a graph on hover, placed by graphs.js */
+.graph-tooltip {
+  position: fixed;
+  z-index: 100;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 3px 7px;
+  background: var(--color-base-200);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .25);
+  color: var(--color-base-content);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.graph-tooltip[hidden] {
+  display: none;
 }
 
 /* The pulsing dot in the Status card. Its colour comes from a text-* class. */
