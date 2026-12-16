@@ -620,6 +620,13 @@ if ('serviceWorker' in navigator) {
               <div class="mb-6 last:mb-0">
                 <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Layout Settings</h3>
                 <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <span class="text-[13px] font-medium" id="layoutModeLabel">Layout Mode</span>
+                  <div class="d-join" role="radiogroup" aria-labelledby="layoutModeLabel">
+                    <input class="d-join-item d-btn d-btn-sm" type="radio" name="layoutMode" value="flow" aria-label="Flow" title="Cards flow into columns in a list order">
+                    <input class="d-join-item d-btn d-btn-sm" type="radio" name="layoutMode" value="grid" aria-label="Grid" title="Place and size each card freely on a 12-column grid">
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                   <label class="text-[13px] font-medium" for="layoutMaxWidth">Max Width</label>
                   <select class="d-select d-select-sm w-auto min-w-0" id="layoutMaxWidth">
                     <option value="30">30%</option>
@@ -632,7 +639,7 @@ if ('serviceWorker' in navigator) {
                     <option value="100">100%</option>
                   </select>
                 </div>
-                <div class="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+                <div class="layout-flow-only flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
                   <label class="text-[13px] font-medium" for="layoutColumns">Total Columns</label>
                   <select class="d-select d-select-sm w-auto min-w-0" id="layoutColumns">
                     <option value="1">1</option>
@@ -644,9 +651,17 @@ if ('serviceWorker' in navigator) {
               </div>
             </div>
             <div class="flex min-w-0 flex-col gap-5 lg:col-span-2">
-              <div class="mb-6 last:mb-0">
+              <div class="layout-flow-only mb-6 last:mb-0">
                 <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Spans</h3>
                 <p class="mt-2.5 max-w-[52em] text-xs text-muted">Set each module span next to its height mode in the Modules tab.</p>
+              </div>
+              <div class="layout-grid-only mb-6 last:mb-0">
+                <h3 class="mb-3 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">Grid</h3>
+                <div class="flex flex-wrap gap-2">
+                  <button class="d-btn d-btn-sm" type="button" id="layoutTidyUpBtn" title="Move cards up to close the gaps above them">Tidy up</button>
+                  <button class="d-btn d-btn-sm" type="button" id="layoutResetGridBtn" title="Copy the Flow layout into the grid again">Reset grid</button>
+                </div>
+                <p class="mt-2.5 max-w-[52em] text-xs text-muted">Grid: use Edit layout in the footer to drag and resize cards. Reset grid copies the Flow layout again. On narrow screens the cards show in one column.</p>
               </div>
             </div>
           </div>
@@ -923,6 +938,7 @@ if ('serviceWorker' in navigator) {
 <script src="/static/js/modules/todo.js"></script>
 <script src="/static/js/modules/worldclock.js"></script>
 <script src="/static/js/modules/config.js"></script>
+<script src="/static/js/layout-grid.js"></script>
 <script src="/static/js/layout.js"></script>
 <script src="/static/js/preferences.js"></script>
 <script src="/static/js/app.js"></script>

@@ -25,6 +25,29 @@ const MODULE_HEIGHT_MODE_DOUBLE = 'double';
 const MODULE_HEIGHT_MODE_FIT = 'fit';
 const UNIVERSAL_CARD_DEFAULT_HEIGHT = 230;
 
+// Two layout modes. Flow packs cards into 1–4 columns in list order. Grid puts each card at a
+// saved place on a 12-column grid of 20px rows (layout-grid.js does the placing).
+const LAYOUT_MODE_FLOW = 'flow';
+const LAYOUT_MODE_GRID = 'grid';
+const LAYOUT_GAP_PX = 16;
+const GRID_ROW_PX = 20;
+const GRID_ROW_STEP = GRID_ROW_PX + LAYOUT_GAP_PX;
+const GRID_DEFAULT_H = 7; // about UNIVERSAL_CARD_DEFAULT_HEIGHT
+// Below this grid width, Grid mode shows one column in reading order
+const GRID_NARROW_PX = 640;
+
+// Set while a card is being moved or resized in Grid mode; renders wait until it ends
+let gridInteraction = null;
+let renderPendingAfterInteraction = false;
+
+function getLayoutMode() {
+  return layoutConfig && layoutConfig.mode === LAYOUT_MODE_GRID ? LAYOUT_MODE_GRID : LAYOUT_MODE_FLOW;
+}
+
+function isGridMode() {
+  return getLayoutMode() === LAYOUT_MODE_GRID;
+}
+
 async function loadModuleMetadata() {
   try {
     const res = await fetch("/api/modules", { cache: "no-store" });
@@ -101,6 +124,24 @@ function normalizeLayoutConfig() {
   });
   if (normalizedModules.length !== layoutConfig.modules.length) changed = true;
   layoutConfig.modules = normalizedModules;
+
+  // mode and grid are only written once Grid mode has been used; missing means Flow
+  if (layoutConfig.mode !== undefined && layoutConfig.mode !== LAYOUT_MODE_FLOW && layoutConfig.mode !== LAYOUT_MODE_GRID) {
+    layoutConfig.mode = LAYOUT_MODE_FLOW;
+    changed = true;
+  }
+  if (layoutConfig.grid !== undefined) {
+    const saved = layoutConfig.grid;
+    const normalizedGrid = {};
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+      Object.keys(saved).forEach(id => {
+        const item = window.layoutGrid.clampItem(saved[id]);
+        if (id && item) normalizedGrid[id] = item;
+      });
+    }
+    if (JSON.stringify(normalizedGrid) !== JSON.stringify(saved)) changed = true;
+    layoutConfig.grid = normalizedGrid;
+  }
   return changed;
 }
 
@@ -152,7 +193,10 @@ function buildDefaultLayoutFromDom() {
   };
 }
 
+// Also called by app.js and websocket.js (as a global) after a backend sync. A sync that arrives
+// during a Grid drag is ignored: the drop saves a newer layout right after.
 function loadLayoutConfig() {
+  if (gridInteraction) return;
   try {
     const saved = window.loadFromStorage('layoutConfig');
     if (saved) {
@@ -333,6 +377,8 @@ function applyModuleHeightForCard(card) {
 }
 
 function applyModuleHeights() {
+  // In Grid mode a card's size comes from its grid cells
+  if (isGridMode()) return;
   const cards = document.querySelectorAll('.card[data-module]');
   cards.forEach(card => applyModuleHeightForCard(card));
   applyPackedLayout();
@@ -351,10 +397,10 @@ function applyPackedLayout() {
   if (!grid) {
     grid = document.getElementById('moduleGrid');
   }
-  if (!grid) return;
+  if (!grid || isGridMode()) return;
   const slots = Array.from(grid.querySelectorAll(':scope > .layout-slot'));
   const cols = clampInt(layoutConfig.columns, LAYOUT_MIN_COLS, LAYOUT_MAX_COLS, LAYOUT_DEFAULT_COLS);
-  const gap = 16;
+  const gap = LAYOUT_GAP_PX;
   const gridWidth = grid.clientWidth;
   if (!gridWidth || slots.length === 0) return;
 
@@ -403,6 +449,8 @@ function setupModuleHeightObserver() {
   if (moduleResizeObserver) {
     moduleResizeObserver.disconnect();
   }
+  // Grid mode doesn't measure cards, so it needs no observers
+  if (isGridMode()) return;
   moduleHeightObserver = new MutationObserver(() => {
     debouncedApplyModuleHeights();
   });
@@ -432,7 +480,7 @@ function setupModuleHeightObserver() {
 
 // The height mode and span selects in a module's preferences row; their first classes are hooks
 const MODULE_LAYOUT_CONTROL_CLASS = {
-  wrap: 'inline-flex items-center gap-1.5',
+  wrap: 'layout-flow-only inline-flex items-center gap-1.5',
   height: 'module-height-mode-select d-select d-select-xs w-auto min-w-0',
   span: 'module-span-select d-select d-select-xs w-auto min-w-0'
 };
@@ -458,12 +506,17 @@ function getModuleHeightModeSelectHtml(moduleId) {
   `;
 }
 
-/** Remove a module id from all layout slots (including split columns). Returns true if layout changed. */
+/** Remove a module id from the Flow order and its Grid place. Returns true if layout changed. */
 function removeModuleFromLayout(moduleId) {
   if (!moduleId || !Array.isArray(layoutConfig.modules)) return false;
   const before = layoutConfig.modules.length;
   layoutConfig.modules = layoutConfig.modules.filter(entry => entry && entry.id !== moduleId);
-  return before !== layoutConfig.modules.length;
+  let changed = before !== layoutConfig.modules.length;
+  if (layoutConfig.grid && layoutConfig.grid[moduleId]) {
+    delete layoutConfig.grid[moduleId];
+    changed = true;
+  }
+  return changed;
 }
 
 // Helper function to check if a module is enabled
@@ -475,19 +528,21 @@ function isModuleEnabled(moduleId) {
   return true; // Default to enabled if not in config
 }
 
-// Clean up layout config: remove disabled/non-visible modules
+// Clean up layout config: remove disabled/non-visible modules from the Flow order. Their Grid
+// places are kept, so a card that comes back returns to its old place if it's still free.
 function cleanupLayoutConfig() {
   if (!Array.isArray(layoutConfig.modules)) return false;
   let changed = false;
+  const removeFromFlowOrder = (moduleId) => {
+    const before = layoutConfig.modules.length;
+    layoutConfig.modules = layoutConfig.modules.filter(entry => entry && entry.id !== moduleId);
+    if (before !== layoutConfig.modules.length) changed = true;
+  };
   if (typeof window.shouldSnmpOccupyLayout === 'function' && !window.shouldSnmpOccupyLayout()) {
-    if (removeModuleFromLayout('snmp')) {
-      changed = true;
-    }
+    removeFromFlowOrder('snmp');
   }
   if (typeof window.shouldMonitoringOccupyLayout === 'function' && !window.shouldMonitoringOccupyLayout()) {
-    if (removeModuleFromLayout('monitoring')) {
-      changed = true;
-    }
+    removeFromFlowOrder('monitoring');
   }
   const before = layoutConfig.modules.length;
   layoutConfig.modules = layoutConfig.modules.filter(entry => {
@@ -501,6 +556,12 @@ function renderLayout() {
   const gridEl = document.getElementById('moduleGrid');
   if (!gridEl) return;
   grid = gridEl;
+
+  // Rebuilding the slots mid-drag would drop the card being moved
+  if (gridInteraction) {
+    renderPendingAfterInteraction = true;
+    return;
+  }
 
   if (normalizeLayoutConfig()) saveLayoutConfig();
   if (cleanupLayoutConfig()) saveLayoutConfig();
@@ -564,13 +625,214 @@ function renderLayout() {
   const mainContainer = document.getElementById('mainContainer');
   if (mainContainer) mainContainer.style.maxWidth = layoutConfig.maxWidth + '%';
 
+  // Flow-only controls (columns, spans, height modes) are hidden through this attribute
+  const mode = getLayoutMode();
+  document.documentElement.dataset.layoutMode = mode;
+  syncLayoutModeControls();
+  grid.querySelectorAll(':scope > .layout-slot > .card[data-module]').forEach(card => {
+    card.draggable = mode === LAYOUT_MODE_FLOW;
+  });
+
   saveLayoutConfig();
   initDragAndDrop();
+  if (mode === LAYOUT_MODE_GRID) {
+    setupModuleHeightObserver(); // disconnects the Flow observers
+    applyGridLayout();
+    return;
+  }
+  setLayoutNarrow(false);
   requestAnimationFrame(() => {
     applyModuleHeights();
     setTimeout(() => applyModuleHeights(), 200);
     setupModuleHeightObserver();
   });
+}
+
+// Undo the inline sizes Flow's height modes put on a card and its body
+function clearFlowCardSizing(card) {
+  const body = ensureCardBodyWrapper(card);
+  card.style.height = '';
+  card.style.minHeight = '';
+  card.style.maxHeight = '';
+  if (!body) return;
+  body.style.height = '';
+  body.style.maxHeight = '';
+  body.style.flex = '';
+  body.style.overflowY = '';
+  body.style.overflowX = '';
+}
+
+function getGridSlot(moduleId) {
+  return grid ? grid.querySelector(`:scope > .layout-slot[data-module="${moduleId}"]`) : null;
+}
+
+// The default Grid width of a card that has no saved place yet: half the grid for wide cards
+function getDefaultGridWidth(moduleId) {
+  const slot = getGridSlot(moduleId);
+  const card = slot && slot.querySelector(':scope > .card[data-module]');
+  return getDefaultSpanForCard(card) === 2 ? 6 : 4;
+}
+
+// Places for the cards shown now. A card keeps its saved place if no card placed before it
+// (top to bottom) is there; otherwise, or if it has no place yet, it goes to the first free
+// spot. Changed places are saved. Places of cards not shown are kept.
+function placeGridItems(shownIds) {
+  const lg = window.layoutGrid;
+  if (!layoutConfig.grid || typeof layoutConfig.grid !== 'object') layoutConfig.grid = {};
+  const saved = layoutConfig.grid;
+  const placed = {};
+  let changed = false;
+
+  const withPlace = {};
+  shownIds.forEach(id => { if (saved[id]) withPlace[id] = saved[id]; });
+  lg.readingOrder(withPlace).forEach(id => {
+    const item = saved[id];
+    const taken = Object.keys(placed).some(other => lg.collides(item, placed[other]));
+    if (taken) {
+      saved[id] = lg.firstFreeSpot(placed, item.w, item.h);
+      changed = true;
+    }
+    placed[id] = { ...saved[id] };
+  });
+  shownIds.filter(id => !saved[id]).forEach(id => {
+    saved[id] = lg.firstFreeSpot(placed, getDefaultGridWidth(id), GRID_DEFAULT_H);
+    placed[id] = { ...saved[id] };
+    changed = true;
+  });
+
+  if (changed) saveLayoutConfig();
+  return placed;
+}
+
+// Below GRID_NARROW_PX Grid mode shows one column; the attribute also hides Edit layout
+function setLayoutNarrow(narrow) {
+  if (grid) grid.classList.toggle('layout-grid-narrow', narrow);
+  document.documentElement.toggleAttribute('data-layout-narrow', narrow);
+}
+
+function updateGridNarrow() {
+  if (!grid) return;
+  const width = grid.clientWidth;
+  setLayoutNarrow(width > 0 && width < GRID_NARROW_PX);
+}
+
+// The positions of the slots; `items` overrides the saved places (used while dragging)
+function positionGridSlots(items) {
+  if (!grid) return;
+  grid.querySelectorAll(':scope > .layout-slot').forEach(slot => {
+    const item = items[slot.dataset.module];
+    slot.style.gridColumn = item ? `${item.x + 1} / span ${item.w}` : '';
+    slot.style.gridRow = item ? `${item.y + 1} / span ${item.h}` : '';
+  });
+}
+
+// Grid mode: each slot is placed in CSS grid cells, and the card fills its slot
+function applyGridLayout() {
+  if (!grid) return;
+  grid.classList.add('layout-grid-mode');
+  grid.style.height = '';
+
+  const slots = Array.from(grid.querySelectorAll(':scope > .layout-slot'));
+  const shownIds = [];
+  slots.forEach(slot => {
+    slot.style.position = '';
+    slot.style.left = '';
+    slot.style.top = '';
+    slot.style.width = '';
+    slot.style.height = '';
+    const card = slot.querySelector(':scope > .card[data-module]');
+    if (!card) return;
+    clearFlowCardSizing(card);
+    const shown = card.style.display !== 'none';
+    slot.style.display = shown ? '' : 'none';
+    if (shown) shownIds.push(slot.dataset.module);
+  });
+
+  const items = placeGridItems(shownIds);
+  // Keep the page order the same as the reading order, for the narrow view and screen readers
+  window.layoutGrid.readingOrder(items).forEach(id => {
+    const slot = getGridSlot(id);
+    if (slot) grid.appendChild(slot);
+  });
+  positionGridSlots(items);
+  updateGridNarrow();
+}
+
+// Grid places that copy the Flow layout on screen. Flow must be rendered and measured.
+function seedGridFromFlow() {
+  if (!grid) return {};
+  const slots = Array.from(grid.querySelectorAll(':scope > .layout-slot'))
+    .filter(slot => {
+      const card = slot.querySelector(':scope > .card[data-module]');
+      return card && card.style.display !== 'none' && slot.offsetHeight > 1;
+    })
+    .map(slot => ({
+      id: slot.dataset.module,
+      left: slot.offsetLeft,
+      top: slot.offsetTop,
+      width: slot.offsetWidth,
+      height: slot.offsetHeight
+    }));
+  return window.layoutGrid.seedFromFlow(slots, {
+    gridWidth: grid.clientWidth,
+    flowCols: clampInt(layoutConfig.columns, LAYOUT_MIN_COLS, LAYOUT_MAX_COLS, LAYOUT_DEFAULT_COLS),
+    gap: LAYOUT_GAP_PX,
+    rowStep: GRID_ROW_STEP
+  });
+}
+
+function hasGridPlaces() {
+  return !!(layoutConfig.grid && Object.keys(layoutConfig.grid).length);
+}
+
+// Switches between Flow and Grid. The first switch to Grid copies the Flow layout, so no card
+// moves; after that each mode keeps its own arrangement.
+function setLayoutMode(mode) {
+  const next = mode === LAYOUT_MODE_GRID ? LAYOUT_MODE_GRID : LAYOUT_MODE_FLOW;
+  if (getLayoutMode() === next) return;
+  if (next === LAYOUT_MODE_GRID && !hasGridPlaces()) {
+    applyModuleHeights();
+    layoutConfig.grid = seedGridFromFlow();
+  }
+  if (next === LAYOUT_MODE_FLOW && typeof setLayoutEditMode === 'function') setLayoutEditMode(false);
+  layoutConfig.mode = next;
+  saveLayoutConfig();
+  renderLayout();
+}
+
+// Copies the Flow layout into Grid again, replacing the Grid places. From Grid mode, Flow is
+// rendered first and measured once its heights have settled (renderLayout applies them again
+// after 200ms), then Grid is shown again.
+function resetGrid() {
+  if (!isGridMode()) {
+    applyModuleHeights();
+    layoutConfig.grid = seedGridFromFlow();
+    saveLayoutConfig();
+    return;
+  }
+  layoutConfig.mode = LAYOUT_MODE_FLOW;
+  renderLayout();
+  requestAnimationFrame(() => setTimeout(() => {
+    if (getLayoutMode() !== LAYOUT_MODE_FLOW) return; // the mode was changed meanwhile
+    applyModuleHeights();
+    layoutConfig.grid = seedGridFromFlow();
+    layoutConfig.mode = LAYOUT_MODE_GRID;
+    saveLayoutConfig();
+    renderLayout();
+  }, 250));
+}
+
+// Pulls the shown cards up to close the gaps above them
+function tidyUpGrid() {
+  if (!isGridMode() || !layoutConfig.grid) return;
+  const shown = {};
+  grid.querySelectorAll(':scope > .layout-slot').forEach(slot => {
+    const id = slot.dataset.module;
+    if (slot.style.display !== 'none' && layoutConfig.grid[id]) shown[id] = layoutConfig.grid[id];
+  });
+  Object.assign(layoutConfig.grid, window.layoutGrid.tidyUp(shown));
+  saveLayoutConfig();
+  applyGridLayout();
 }
 
 function adjustRowHeights() {
@@ -628,15 +890,49 @@ function bindLayoutColumnsSelectDelegated() {
   });
 }
 
+// Layout mode radios and the Grid buttons in the Layout tab
+function bindLayoutModeControlsDelegated() {
+  if (window._layoutModeDelegatedBound) return;
+  window._layoutModeDelegatedBound = true;
+  document.addEventListener('change', function(e) {
+    const input = e.target;
+    if (input && input.name === 'layoutMode' && input.checked) setLayoutMode(input.value);
+  });
+  document.addEventListener('click', async function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('#layoutTidyUpBtn, #layoutResetGridBtn') : null;
+    if (!btn) return;
+    if (btn.id === 'layoutTidyUpBtn') {
+      tidyUpGrid();
+      return;
+    }
+    const confirmed = window.popup && window.popup.confirm
+      ? await window.popup.confirm('Replace the grid with a copy of the Flow layout?', 'Reset Grid')
+      : true;
+    if (confirmed) resetGrid();
+  });
+}
+
+function syncLayoutModeControls() {
+  const mode = getLayoutMode();
+  document.querySelectorAll('input[name="layoutMode"]').forEach(input => {
+    input.checked = input.value === mode;
+  });
+  const tidyBtn = document.getElementById('layoutTidyUpBtn');
+  if (tidyBtn) tidyBtn.disabled = mode !== LAYOUT_MODE_GRID;
+}
+
 function initLayoutEditor() {
   bindLayoutMaxWidthSelectDelegated();
   bindLayoutColumnsSelectDelegated();
+  bindLayoutModeControlsDelegated();
 
   const maxWidthSelect = document.getElementById('layoutMaxWidth');
   if (maxWidthSelect) maxWidthSelect.value = String(layoutConfig.maxWidth);
 
   const colsSelect = document.getElementById('layoutColumns');
   if (colsSelect) colsSelect.value = String(layoutConfig.columns);
+
+  syncLayoutModeControls();
 }
 
 function bindModuleSpanSelectDelegated() {
@@ -749,6 +1045,11 @@ function initDragAndDrop() {
 
     card.addEventListener('dragstart', function(e) {
       const target = e.target;
+      // Grid mode moves cards with pointer events in edit mode instead
+      if (isGridMode()) {
+        e.preventDefault();
+        return false;
+      }
       if (target.classList.contains('drag-handle') || target.closest('.drag-handle')) {
         // Allow dragging
       } else if (target.classList.contains('timer-circle') ||
@@ -887,7 +1188,8 @@ function initLayout() {
     window.addEventListener('resize', () => {
       if (resizeDebounce) clearTimeout(resizeDebounce);
       resizeDebounce = setTimeout(() => {
-        applyPackedLayout();
+        if (isGridMode()) updateGridNarrow();
+        else applyPackedLayout();
       }, 80);
     });
   }
@@ -907,7 +1209,11 @@ window.layoutSystem = {
   cleanupLayoutConfig,
   adjustRowHeights,
   removeModuleFromLayout,
-  getLayoutConfig: () => layoutConfig
+  getLayoutConfig: () => layoutConfig,
+  getMode: getLayoutMode,
+  setMode: setLayoutMode,
+  tidyUp: tidyUpGrid,
+  resetGrid
 };
 window.initDragAndDrop = initDragAndDrop;
 window.initLayout = initLayout;
