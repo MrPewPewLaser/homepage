@@ -283,9 +283,6 @@ async function initApp() {
         if (window.renderLayout) {
           window.renderLayout();
         }
-        if (window.renderLayoutEditor) {
-          window.renderLayoutEditor();
-        }
       }
 
       // Reload graphs settings

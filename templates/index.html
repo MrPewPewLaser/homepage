@@ -18,8 +18,6 @@
     themes.find(function(t) { return t.t === savedTemplate; }) ||
     themes.find(function(t) { return t.n === 'nordic-default'; });
 
-  document.documentElement.setAttribute('data-template', theme.t);
-  document.documentElement.setAttribute('data-scheme', theme.s);
   document.documentElement.setAttribute('data-theme', theme.n);
 })();
 </script>

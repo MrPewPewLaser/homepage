@@ -1,8 +1,9 @@
 /* Entry point. Build with scripts/build-css.sh, which writes static/css/app.css. */
 
-@layer theme, base, legacy, components, utilities;
+/* "page" holds the page rules at the end of this file. It comes after "base" so that they win over
+   daisyUI's base styles for the root element. */
+@layer theme, base, page, components, utilities;
 @import "tailwindcss" source(none);
-@import "./legacy.css" layer(legacy);
 @import "./themes.css";
 /* daisyUI 5 puts its components in sublayers of "utilities", which outrank the whole "components"
    layer, so overrides of daisyUI parts have to sit directly in "utilities" too. */
@@ -72,5 +73,50 @@
     --app-hover-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
     /* The search box while it has focus */
     --app-focus-glow: 0 4px 12px rgb(0 0 0 / .2), 0 0 0 3px color-mix(in oklab, var(--color-primary) 12%, transparent);
+  }
+}
+
+/* The page itself. Tailwind's preflight already sets box-sizing, body margin and link colour. */
+@layer page {
+  /* Fill the visible viewport, so the background and the fixed footer reach the bottom on phones
+     with a dynamic toolbar. */
+  html,
+  body {
+    height: 100%;
+    min-height: 100%;
+    min-height: 100dvh;
+  }
+  /* daisyUI paints the root element, which would stop the body's background from filling the page.
+     App-wide scrollbars: a thin primary-coloured thumb on a transparent track. */
+  html {
+    background: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) transparent;
+  }
+  body {
+    font: 14px/1.4 var(--app-font);
+    background-color: var(--color-base-100);
+    background-image: var(--app-page-bg);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    color: var(--color-base-content);
+    text-shadow: var(--app-text-glow);
+    transition: background-color .3s ease, color .3s ease;
+  }
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: 5px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    filter: brightness(1.08);
   }
 }

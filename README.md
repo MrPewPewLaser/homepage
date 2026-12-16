@@ -45,6 +45,15 @@ A comprehensive, customizable dashboard application built with Go and vanilla Ja
 go build -o homepage
 ```
 
+The stylesheet, `static/css/app.css`, is built from `web/` with Tailwind CSS v4 and daisyUI v5 and committed, so `go build` is all a build needs. After changing markup in `templates/index.html` or `static/js`, or anything in `web/`, rebuild it and commit the result:
+
+```bash
+scripts/build-css.sh          # one minified build
+scripts/build-css.sh --watch  # rebuild on change
+```
+
+The script downloads pinned versions of the Tailwind standalone CLI and daisyUI into `.tools/` on first use and checks their checksums. It needs `bash` and `curl`, and runs on Linux (x86-64, arm64) and macOS. There is no npm or Node.js step.
+
 ### Run
 
 ```bash
@@ -176,7 +185,7 @@ All configuration is managed through the dashboard's Preferences system (accessi
 
 #### General Tab
 - **Appearance**:
-  - Theme selection (Nordic, Modern, Minimal, Forest, Ocean, Matrix, Blade Runner, Alien)
+  - Theme selection (Nordic, Modern, Minimal, Matrix, Ocean, Forest, Blade Runner, Alien, YouTube, Catppuccin, daisyUI)
   - Color scheme selection (varies by theme)
 - **Timers**:
   - Disk Refresh interval (5-3600 seconds, default: 15)
@@ -501,7 +510,7 @@ Preferences are stored in browser localStorage and can be exported/imported via 
 
 ### Theme Endpoints
 
-- `GET /api/theme?template={template}&scheme={scheme}` - Get theme CSS
+- `GET /api/schemes?template={template}` - List a theme's color schemes (from `static/themes.json`)
 
 ### Health Endpoints
 
@@ -509,33 +518,28 @@ Preferences are stored in browser localStorage and can be exported/imported via 
 
 ## Themes
 
-The dashboard includes multiple themes with various color schemes:
+Every theme is a [daisyUI](https://daisyui.com) theme. There are 40, from 11 theme families, each with one or more color schemes:
 
-### Available Themes
-
-1. **Nordic** - Clean, modern design with Nordic color palette
-2. **Modern** - Contemporary design with smooth gradients
-3. **Minimal** - Minimalist design with clean lines
-4. **Forest** - Nature-inspired green theme
-5. **Ocean** - Blue ocean-inspired theme
-6. **Matrix** - Cyberpunk matrix-style theme
-7. **Blade Runner** - Neon cyberpunk theme
-8. **Alien** - Sci-fi inspired theme
-
-### Color Schemes
-
-Each theme includes multiple color schemes:
-- Default
-- Dark
-- Light (where applicable)
-- Various accent color variations
+| Theme | Color schemes |
+| --- | --- |
+| Nordic (default) | Default, Dark |
+| Modern | Default |
+| Minimal | Default, Dark, Green, Orange |
+| Matrix | Default, Dark, Emerald, Neon, Terminal |
+| Ocean | Default, Cyan, Dark, Light, Teal |
+| Forest | Default, Dark, Emerald, Light, Moss |
+| Blade Runner | Default, Cyberpunk, Dark, Neon, Purple |
+| Alien | Default, Amber, Dark, Industrial, Rust |
+| YouTube | Default, Dark |
+| Catppuccin | Mocha, Frappé, Latte (light), Macchiato |
+| daisyUI | Dark, Light (daisyUI's own themes) |
 
 ### Theme Customization
 
-- Themes are stored in `templates/*.css`
-- Each theme can have multiple color schemes
-- Themes use CSS variables for easy customization
-- Theme selection is saved in browser localStorage
+- Each theme sets daisyUI's colors and corner radii, plus `--app-*` variables for its font and effects (glows, gradients, blur, square or round timers).
+- The themes are in `web/themes.css`; the defaults for the `--app-*` variables are in `web/app.css`.
+- `static/themes.json` lists them for the two dropdowns in Preferences (Theme and Color Scheme).
+- The chosen theme is saved in browser localStorage (`template` and `scheme`), synced to the server, and applied before the page is first drawn.
 
 ## Usage
 
@@ -688,46 +692,54 @@ Each theme includes multiple color schemes:
 
 ```
 homepage/
-├── main.go                 # Main application code and API endpoints
+├── main.go                 # Main application code, page rendering and theme endpoints
+├── main_test.go            # Theme list and page tests
 ├── config.go               # Configuration file handling and validation
 ├── go.mod                  # Go module dependencies
 ├── go.sum                  # Go module checksums
 ├── README.md               # This file - project documentation
 ├── TODO.md                 # Development todo list
-├── configs/                # Saved configuration files
-│   └── Default.json       # Default configuration template
-├── static/                 # Static assets
+├── api/                    # API handlers (system, network, weather, GitHub, RSS, monitoring, storage…)
+├── deploy/                 # Install script, systemd unit and nginx example
+├── examples/               # Example data (public holiday lists for the calendar)
+├── scripts/
+│   └── build-css.sh        # Builds static/css/app.css with Tailwind CSS and daisyUI
+├── web/                    # Stylesheet sources, built into static/css/app.css
+│   ├── app.css             # Entry point: layers, daisyUI setup, defaults and page rules
+│   ├── themes.css          # The 38 app themes (daisyUI themes plus --app-* variables)
+│   └── components.css      # The custom parts daisyUI doesn't cover (cards, graphs, drag and drop, calendar…)
+├── static/                 # Static assets, embedded in the binary
+│   ├── css/
+│   │   └── app.css         # Built stylesheet (committed; rebuild with scripts/build-css.sh)
+│   ├── themes.json         # Theme list for the Theme and Color Scheme dropdowns
+│   ├── sw.js               # Service worker (caches static assets)
 │   └── js/                 # JavaScript modules
 │       ├── app.js          # Application initialization and intervals
-│       ├── core.js         # Core utilities and helpers
+│       ├── core.js         # Core utilities, and the card, preference and dialog helpers
 │       ├── graphs.js       # History graph rendering (CPU, RAM, Disk)
 │       ├── layout.js       # Layout system and drag-and-drop
-│       ├── preferences.js # Preferences modal management
-│       └── modules/         # Module-specific code
-│           ├── calendar.js  # Calendar and events management
-│           ├── config.js   # Configuration import/export
-│           ├── github.js   # GitHub integration (repos, PRs, commits, issues)
+│       ├── popup.js        # Alert and confirm popups
+│       ├── preferences.js  # Preferences modal management
+│       └── modules/        # Module-specific code
+│           ├── calendar.js   # Calendar and events management
+│           ├── config.js     # Configuration import/export
+│           ├── dnsplane.js   # DNSPlane status
+│           ├── github.js     # GitHub integration (repos, PRs, commits, issues)
 │           ├── monitoring.js # Service monitoring
-│           ├── network.js  # Network IP and PTR lookups
+│           ├── network.js    # Network IP and PTR lookups
 │           ├── quicklinks.js # Quick links management
-│           ├── rss.js      # RSS feed parsing and display
-│           ├── search.js   # Search functionality
-│           ├── snmp.js    # SNMP device queries
-│           ├── system.js   # System metrics (CPU, RAM, Disk, SMBIOS)
-│           ├── todo.js    # Todo list management
-│           └── weather.js # Weather data fetching and display
-└── templates/              # HTML and CSS templates
-    ├── index.html         # Main HTML template
-    ├── index.html.old     # Backup of previous template version
-    └── *.css              # Theme CSS files
-        ├── alien.css      # Alien theme
-        ├── bladerunner.css # Blade Runner theme
-        ├── forest.css     # Forest theme
-        ├── matrix.css     # Matrix theme
-        ├── minimal.css    # Minimal theme
-        ├── modern.css     # Modern theme
-        ├── nordic.css     # Nordic theme (default)
-        └── ocean.css      # Ocean theme
+│           ├── rss.js        # RSS feed parsing and display
+│           ├── search.js     # Search functionality
+│           ├── snmp.js       # SNMP device queries
+│           ├── speedplane.js # Speedplane speed test results
+│           ├── system.js     # System metrics (CPU, RAM, Disk, SMBIOS)
+│           ├── todo.js       # Todo list management
+│           ├── weather.js    # Weather data fetching and display
+│           ├── websocket.js  # Live updates from the server
+│           └── worldclock.js # World clock
+└── templates/
+    ├── index.html          # Main HTML template
+    └── index.html.old      # Backup of an older template version
 ```
 
 ### Adding a New Module
@@ -749,26 +761,35 @@ const moduleConfig = {
 
 2. Create module JavaScript file in `static/js/modules/mymodule.js`
 3. Add API endpoint in `main.go` if needed
-4. Add module card HTML in `templates/index.html`
+4. Add module card HTML in `templates/index.html`. Style it with daisyUI classes (prefixed `d-`, such as `d-card` and `d-btn`) and Tailwind utilities, and use the card helpers in `static/js/core.js` (`CARD_CLASS`, `cardHeaderHTML`) for the card itself; then run `scripts/build-css.sh`
 5. Register module refresh function in `static/js/app.js`
 
 ### Adding a New Theme
 
-1. Create CSS file in `templates/` directory
-2. Follow theme structure with CSS variables
-3. Add theme metadata comments:
+1. Add a daisyUI theme block to `web/themes.css`, named `<theme>-<scheme>` (for example `mytheme-default`), with its colors and radii:
 ```css
-/*
-Template: mytheme
-Scheme: default
-Accent: #FF0000
-Display: Default
-*/
+@plugin "../.tools/daisyui-theme.mjs" {
+  name: "mytheme-default";
+  default: false;
+  color-scheme: dark;
+  --color-base-100: #101418;
+  --color-base-content: #e6e6e6;
+  --color-primary: #ff0000;
+  --color-primary-content: #101418;
+  /* … the other daisyUI colors, radii, sizes and --border (a width) */
+}
 ```
-
-4. Theme will be automatically detected and available in preferences
+2. If the theme changes its font or effects, add a `[data-theme="mytheme-default"]` rule after the block that sets the `--app-*` variables it changes (the defaults are in `web/app.css`). Keep these out of the `@plugin` block: daisyUI cuts values at commas there.
+3. Add an entry to `static/themes.json`:
+```json
+{ "template": "mytheme", "scheme": "default", "theme": "mytheme-default", "display": "Default", "accent": "#FF0000", "border": false }
+```
+   `accent` is the dot shown next to the color scheme's name; `border` gives that dot an outline, for very dark accents.
+4. Run `scripts/build-css.sh` and `go test ./...`. The tests check that every theme in `static/themes.json` is in the built CSS.
 
 ### Dependencies
+
+The stylesheet is built with [Tailwind CSS](https://tailwindcss.com) v4 and [daisyUI](https://daisyui.com) v5, which `scripts/build-css.sh` downloads; neither is needed at run time. Icons are [Font Awesome](https://fontawesome.com), loaded from a CDN.
 
 Key Go dependencies:
 - `github.com/spf13/cobra` - Command-line argument parsing and CLI framework

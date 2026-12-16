@@ -547,9 +547,6 @@ function renderGitHubModuleList() {
           if (window.layoutSystem.removeModuleFromLayout(removedId)) {
             window.layoutSystem.saveLayoutConfig();
             window.layoutSystem.renderLayout();
-            if (window.layoutSystem.renderLayoutEditor) {
-              window.layoutSystem.renderLayoutEditor();
-            }
           }
         }
         renderGitHubModuleList();

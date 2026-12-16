@@ -247,7 +247,8 @@ function escapeHtml(text) {
 }
 
 // Card markup shared by the modules. Class names are written out in full so that Tailwind finds
-// them; never build one from parts (docs/tailwind-daisyui-migration.md, trap 7).
+// them in the source (scripts/build-css.sh only generates CSS for class names it can see); never
+// build one from parts.
 const CARD_CLASS = {
   // Card shells built in JavaScript; layout.js reads span-4 and span-6.
   span4: 'card d-card app-card span-4 p-3.5',
@@ -357,8 +358,8 @@ function cardHeaderHTML({ icon = '', titleHtml, link = null, timerId = '', extra
   return `<h3 class="app-card-title">${iconHtml}${titleHtml}<div class="${CARD_CLASS.headerIcons}">${extraHtml}${linkHtml}${timerHtml}<i class="fas fa-grip-vertical drag-handle" title="Drag to reorder"></i></div></h3>`;
 }
 
-// Preferences and edit dialogs (docs/tailwind-daisyui-migration.md, trap 22). templates/index.html
-// writes the same strings out by hand. Hook classes that JavaScript looks for (module-list,
+// Preferences and edit dialogs: the classes for preference rows, lists and controls, and the shared
+// dialog shell (editDialogHTML). templates/index.html writes the same strings out by hand. Hook classes that JavaScript looks for (module-list,
 // module-item, module-info, drag-handle…) are part of the strings; the item states (disabled,
 // completed, dragging, drag-over) are classes set by the modules and styled here with variants.
 const PREF_CLASS = {

@@ -107,11 +107,6 @@ function initPreferencesModal() {
         }
       }
 
-      // Render layout editor when layout tab is opened
-      if (tabName === 'layout' && window.layoutSystem && window.layoutSystem.renderLayoutEditor) {
-        window.layoutSystem.renderLayoutEditor();
-      }
-
       // Render events list when calendar tab is opened
       if (tabName === 'calendar' && window.renderEventsPreferenceList) {
         window.renderEventsPreferenceList();
@@ -166,8 +161,8 @@ function initThemeSelection() {
   const schemeSelect = document.getElementById('pref-scheme');
 
   // Set current values from localStorage
-  const currentTemplate = window.loadFromStorage('template') || document.documentElement.getAttribute('data-template') || 'nordic';
-  const currentScheme = window.loadFromStorage('scheme') || document.documentElement.getAttribute('data-scheme') || 'default';
+  const currentTemplate = window.loadFromStorage('template') || 'nordic';
+  const currentScheme = window.loadFromStorage('scheme') || 'default';
 
   if (templateSelect) {
     templateSelect.value = currentTemplate;
@@ -256,8 +251,8 @@ function populateSchemeDropdownForTemplate(templateName) {
 function populateSchemeDropdown() {
   const templateSelect = document.getElementById('pref-template');
   const schemeSelect = document.getElementById('pref-scheme');
-  const currentTemplate = window.loadFromStorage('template') || document.documentElement.getAttribute('data-template') || 'nordic';
-  const currentScheme = window.loadFromStorage('scheme') || document.documentElement.getAttribute('data-scheme') || 'default';
+  const currentTemplate = window.loadFromStorage('template') || 'nordic';
+  const currentScheme = window.loadFromStorage('scheme') || 'default';
 
   // Set template value
   if (templateSelect) {
@@ -596,7 +591,6 @@ function renderModuleList() {
             if (window.layoutSystem) {
               window.layoutSystem.saveLayoutConfig();
               window.layoutSystem.renderLayout();
-              window.layoutSystem.renderLayoutEditor();
             }
           }
         }
@@ -1130,7 +1124,6 @@ function renderCalendarModuleList() {
             if (window.layoutSystem) {
               window.layoutSystem.saveLayoutConfig();
               window.layoutSystem.renderLayout();
-              window.layoutSystem.renderLayoutEditor();
             }
           }
         }
@@ -1203,7 +1196,6 @@ function renderTodoModuleList() {
             if (window.layoutSystem) {
               window.layoutSystem.saveLayoutConfig();
               window.layoutSystem.renderLayout();
-              window.layoutSystem.renderLayoutEditor();
             }
           }
         }
@@ -1281,7 +1273,6 @@ function renderHistoryModuleList() {
             if (window.layoutSystem) {
               window.layoutSystem.saveLayoutConfig();
               window.layoutSystem.renderLayout();
-              window.layoutSystem.renderLayoutEditor();
             }
           }
         }
@@ -1355,7 +1346,6 @@ function renderSMBIOSModuleList() {
             if (window.layoutSystem) {
               window.layoutSystem.saveLayoutConfig();
               window.layoutSystem.renderLayout();
-              window.layoutSystem.renderLayoutEditor();
             }
           }
         }
@@ -1403,7 +1393,6 @@ function renderWorldClockModuleList() {
           if (window.layoutSystem) {
             window.layoutSystem.saveLayoutConfig();
             window.layoutSystem.renderLayout();
-            window.layoutSystem.renderLayoutEditor();
           }
         }
       }

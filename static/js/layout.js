@@ -430,64 +430,6 @@ function setupModuleHeightObserver() {
   }
 }
 
-function getAllKnownModuleIds() {
-  const ids = new Set();
-  const cards = document.querySelectorAll('.card[data-module]');
-  cards.forEach(card => {
-    const moduleId = card.getAttribute('data-module');
-    if (moduleId) ids.add(moduleId);
-  });
-  if (window.moduleConfig) {
-    Object.keys(window.moduleConfig).forEach(id => ids.add(id));
-  }
-  return Array.from(ids);
-}
-
-function renderModuleHeightModesEditor() {
-  const list = document.getElementById('moduleHeightModesList');
-  if (!list) return;
-  const moduleIds = getAllKnownModuleIds();
-  moduleIds.sort((a, b) => getModuleName(a).localeCompare(getModuleName(b)));
-  list.innerHTML = '';
-  moduleIds.forEach(moduleId => {
-    const row = document.createElement('div');
-    row.className = 'pref-row';
-    row.innerHTML = `
-      <label>${getModuleName(moduleId)}</label>
-      <select class="module-height-mode-select" data-module="${moduleId}">
-        <option value="${MODULE_HEIGHT_MODE_AUTO}">Auto</option>
-        <option value="${MODULE_HEIGHT_MODE_ONE_X}">1x</option>
-        <option value="${MODULE_HEIGHT_MODE_DOUBLE}">2x</option>
-        <option value="${MODULE_HEIGHT_MODE_FIT}">Fit</option>
-      </select>
-    `;
-    const select = row.querySelector('select');
-    select.value = getModuleHeightMode(moduleId);
-    select.addEventListener('change', () => {
-      setModuleHeightMode(moduleId, select.value);
-      applyModuleHeights();
-    });
-    list.appendChild(row);
-  });
-}
-
-function bindModuleHeightModeBulkControls() {
-  const modeSelect = document.getElementById('moduleHeightModeAll');
-  const applyBtn = document.getElementById('applyModuleHeightModeAllBtn');
-  if (!modeSelect || !applyBtn || applyBtn.dataset.bound === '1') return;
-  applyBtn.dataset.bound = '1';
-
-  applyBtn.addEventListener('click', () => {
-    const mode = modeSelect.value;
-    const moduleIds = getAllKnownModuleIds();
-    moduleIds.forEach(moduleId => {
-      setModuleHeightMode(moduleId, mode);
-    });
-    renderModuleHeightModesEditor();
-    applyModuleHeights();
-  });
-}
-
 // The height mode and span selects in a module's preferences row; their first classes are hooks
 const MODULE_LAYOUT_CONTROL_CLASS = {
   wrap: 'inline-flex items-center gap-1.5',
@@ -628,7 +570,6 @@ function renderLayout() {
     applyModuleHeights();
     setTimeout(() => applyModuleHeights(), 200);
     setupModuleHeightObserver();
-    renderModuleHeightModesEditor();
   });
 }
 
@@ -638,23 +579,6 @@ function adjustRowHeights() {
 
 function setupCardResizeObserver() {
   setupModuleHeightObserver();
-}
-
-function getModuleName(moduleId) {
-  if (moduleConfig[moduleId]) return moduleConfig[moduleId].name;
-  if (moduleId && moduleId.startsWith('github-')) {
-    const m = window.githubModules ? window.githubModules.find(x => x.id === moduleId) : null;
-    if (m) return m.name;
-  }
-  if (moduleId && moduleId.startsWith('rss-')) {
-    const m = window.rssModules ? window.rssModules.find(x => x.id === moduleId) : null;
-    if (m) return m.name || 'RSS Feed';
-  }
-  if (moduleId && moduleId.startsWith('disk-')) {
-    const m = window.diskModules ? window.diskModules.find(x => x.id === moduleId) : null;
-    if (m) return m.mountPoint === '/' ? 'Disk' : `Disk ${m.mountPoint}`;
-  }
-  return moduleId || 'Empty';
 }
 
 function setModuleSpan(moduleId, span) {
@@ -667,43 +591,6 @@ function getModuleSpan(moduleId) {
   const entry = layoutConfig.modules.find(m => m.id === moduleId);
   if (!entry) return 1;
   return clampInt(entry.span, 1, LAYOUT_MAX_COLS, 1);
-}
-
-function renderLayoutEditor() {
-  const editor = document.getElementById('layoutEditor');
-  if (!editor) return;
-  editor.innerHTML = '';
-
-  const ids = layoutConfig.modules.map(m => m.id).filter(Boolean);
-  ids.sort((a, b) => getModuleName(a).localeCompare(getModuleName(b)));
-
-  ids.forEach(moduleId => {
-    const entry = layoutConfig.modules.find(m => m.id === moduleId);
-    if (!entry) return;
-    const row = document.createElement('div');
-    row.className = 'layout-row-editor';
-    row.innerHTML = `
-      <div class="layout-row-controls">
-        <span>${getModuleName(moduleId)}</span>
-        <select class="module-span-select" data-module="${moduleId}" title="Module span">
-          <option value="1" ${entry.span === 1 ? 'selected' : ''}>Span 1</option>
-          <option value="2" ${entry.span === 2 ? 'selected' : ''}>Span 2</option>
-          <option value="3" ${entry.span === 3 ? 'selected' : ''}>Span 3</option>
-          <option value="4" ${entry.span === 4 ? 'selected' : ''}>Span 4</option>
-        </select>
-      </div>
-    `;
-    const select = row.querySelector('.module-span-select');
-    select.addEventListener('change', (e) => {
-      setModuleSpan(moduleId, parseInt(e.target.value, 10));
-      saveLayoutConfig();
-      renderLayout();
-      renderLayoutEditor();
-    });
-    editor.appendChild(row);
-  });
-
-  renderModuleHeightModesEditor();
 }
 
 function bindLayoutMaxWidthSelectDelegated() {
@@ -735,7 +622,6 @@ function bindLayoutColumnsSelectDelegated() {
     });
     saveLayoutConfig();
     renderLayout();
-    renderLayoutEditor();
   }
   document.addEventListener('change', function(e) {
     if (e.target && e.target.id === 'layoutColumns') applyFromSelect(e.target);
@@ -764,9 +650,6 @@ function bindModuleSpanSelectDelegated() {
     setModuleSpan(moduleId, parseInt(sel.value, 10));
     saveLayoutConfig();
     renderLayout();
-    if (window.layoutSystem && window.layoutSystem.renderLayoutEditor) {
-      window.layoutSystem.renderLayoutEditor();
-    }
   });
 }
 
@@ -921,7 +804,6 @@ function initDragAndDrop() {
         if (swapModulePositions(draggedModuleId, targetModuleId)) {
           saveLayoutConfig();
           renderLayout();
-          renderLayoutEditor();
         }
       }
 
@@ -973,7 +855,6 @@ function initDragAndDrop() {
       if (insertModuleRelative(sourceId, targetId, where === 'before')) {
         saveLayoutConfig();
         renderLayout();
-        renderLayoutEditor();
       }
     });
   });
@@ -993,7 +874,6 @@ function initLayout() {
   loadLayoutConfig();
   setTimeout(() => {
     renderLayout();
-    renderLayoutEditor();
     initLayoutEditor();
     // Apply module visibility after layout is rendered
     if (window.applyModuleVisibility) {
@@ -1018,8 +898,6 @@ window.moduleConfig = moduleConfig;
 window.loadModuleMetadata = loadModuleMetadata;
 window.layoutSystem = {
   renderLayout,
-  renderLayoutEditor,
-  renderModuleHeightModesEditor,
   getModuleHeightMode,
   setModuleHeightMode,
   getModuleHeightModeSelectHtml,

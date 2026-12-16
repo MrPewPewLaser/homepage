@@ -185,8 +185,8 @@
   box-sizing: border-box;
 }
 /* The default height range of a card; layout.js sets the height inline for each height mode.
-   :where() keeps these below any utility on the card, as when they were in web/legacy.css (the
-   todo card's min-h-0 has to win). */
+   :where() keeps these below any utility on the card, since rules in this file otherwise compete
+   with utilities by specificity (the todo card's min-h-0 has to win). */
 :where(.layout-slot) {
   --card-min-h: 220px;
 }
