@@ -236,16 +236,17 @@
   grid-row: auto !important;
 }
 
-/* Grid edit mode (layout.js). The cells show as a pattern, empty rows below the cards leave room
-   to move a card further down, and each card is a dashed box that can be grabbed anywhere: its
-   contents take no pointer events. One column step is the grid width plus a gap, divided by 12. */
+/* Grid edit mode (layout.js). The editing area is shaded darker and framed by a dashed line like
+   the cards' outlines; the shadow carries the shade out to the line. Empty rows below the cards
+   leave room to move a card further down, and each card is a dashed box that can be grabbed
+   anywhere: its contents take no pointer events. */
 .layout-grid-mode.layout-editing {
-  --layout-cell: color-mix(in oklab, var(--app-border) 40%, transparent);
   padding-bottom: 216px;
-  background-image:
-    linear-gradient(to right, var(--layout-cell) calc(100% - 16px), transparent 0),
-    linear-gradient(to bottom, var(--layout-cell) calc(100% - 16px), transparent 0);
-  background-size: calc((100% + 16px) / 12) 100%, 100% 36px;
+  background-color: color-mix(in oklab, black 10%, transparent);
+  background-image: none;
+  box-shadow: 0 0 0 8px color-mix(in oklab, black 10%, transparent);
+  outline: 2px dashed color-mix(in oklab, var(--color-primary) 65%, transparent);
+  outline-offset: 6px;
   border-radius: var(--radius-box);
   user-select: none;
 }
@@ -289,10 +290,20 @@
   display: block;
   width: 22px;
   height: 22px;
-  border-bottom-right-radius: var(--radius-box);
-  background: linear-gradient(135deg, transparent 50%, var(--color-primary) 50%);
   cursor: nwse-resize;
   touch-action: none;
+}
+/* The triangle is a clip-path on a pseudo-element: Chrome antialiases
+   clip-path edges, while a hard gradient stop showed uneven steps on
+   handles at fractional pixel positions. The handle itself stays a full
+   square, so the whole corner can be grabbed. */
+.layout-editing > .layout-slot > .layout-resize-handle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-bottom-right-radius: var(--radius-box);
+  background: var(--color-primary);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
 /* Controls that only apply to one layout mode; layout.js sets data-layout-mode on <html>, and
