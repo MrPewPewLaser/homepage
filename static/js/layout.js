@@ -195,10 +195,17 @@ function buildDefaultLayoutFromDom() {
   };
 }
 
+// False until loadLayoutConfig has read the saved layout. Until then layoutConfig is only the
+// default above, and app.js already shows and hides cards (applyModuleVisibility, the monitoring
+// and SNMP cards) before initLayout runs. A render or save in that window would store the default
+// over the saved layout; initLayout renders right after loading instead.
+let layoutLoaded = false;
+
 // Also called by app.js and websocket.js (as a global) after a backend sync. A sync that arrives
 // during a Grid drag is ignored: the drop saves a newer layout right after.
 function loadLayoutConfig() {
   if (gridInteraction) return;
+  layoutLoaded = true;
   try {
     const saved = window.loadFromStorage('layoutConfig');
     lastSavedLayoutJson = saved ? layoutJsonForCompare(saved) : null;
@@ -232,6 +239,7 @@ function layoutJsonForCompare(value) {
 }
 
 function saveLayoutConfig() {
+  if (!layoutLoaded) return;
   const json = layoutJsonForCompare(layoutConfig);
   if (json === lastSavedLayoutJson) return;
   lastSavedLayoutJson = json;
@@ -578,6 +586,8 @@ function cleanupLayoutConfig() {
 }
 
 function renderLayout() {
+  // Before the saved layout is loaded there is nothing to render: see layoutLoaded
+  if (!layoutLoaded) return;
   const gridEl = document.getElementById('moduleGrid');
   if (!gridEl) return;
   grid = gridEl;
